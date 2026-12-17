@@ -1,0 +1,73 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "fissioncore:block/reactor_casing",
+    "strip": "fissioncore:block/reactor_shell_frame"
+  },
+  "elements": [
+    {
+      "from": [
+        -0.25,
+        0.0,
+        12.0
+      ],
+      "to": [
+        0.0,
+        16.0,
+        16.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            15.0,
+            0.0,
+            16.0,
+            16.0
+          ],
+          "texture": "#strip"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            16.0
+          ],
+          "texture": "#strip",
+          "cullface": "south"
+        },
+        "west": {
+          "uv": [
+            12.0,
+            0.0,
+            16.0,
+            16.0
+          ],
+          "texture": "#strip",
+          "cullface": "west"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            12.0,
+            1.0,
+            16.0
+          ],
+          "texture": "#strip",
+          "cullface": "up"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            4.0
+          ],
+          "texture": "#strip",
+          "cullface": "down"
+        }
+      },
+      "name": "frame_west_south"
+    }
+  ]
+}

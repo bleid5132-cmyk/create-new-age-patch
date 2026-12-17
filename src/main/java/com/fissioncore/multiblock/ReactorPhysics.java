@@ -19,35 +19,19 @@ public final class ReactorPhysics {
     /** Seconds above {@link #MELTDOWN} before the core turns into corium (no explosion). */
     public static final int MELTDOWN_SECONDS = 30;
 
-    // --- fuel ---
+    // --- fuel: exclusively Create: New Age (nuclear_fuel via the Reactor Fuel Acceptor) ---
     /**
-     * Base heat of one working Create: New Age Reactor Rod inside the formed multiblock, HU/s
+     * Heat of one working Create: New Age Reactor Rod inside the formed reactor at 0 % control rod insertion, HU/s
      * (CNA default: 30 heat/tick = 600 CNA heat/s, converted with {@link #CNA_HEAT_TO_HU}).
-     * A full 3-tier column = 600 HU/s, like the old single-block reactor.
      */
     public static final double HEAT_PER_ROD_BLOCK = 200.0;
     /** Default Create: New Age "ReactorRodHeat" server config value (heat per tick per rod). */
     public static final double CNA_DEFAULT_ROD_HEAT_PER_TICK = 30.0;
     /** Conversion of Create: New Age rod heat into FissionCore heat units: 600 CNA heat/s -> 200 HU/s. */
     public static final double CNA_HEAT_TO_HU = HEAT_PER_ROD_BLOCK / (CNA_DEFAULT_ROD_HEAT_PER_TICK * 20.0);
-    /** Create: New Age fuel units (= rod ticks) per create_new_age:nuclear_fuel item (tag create_new_age:nuclear/energy_28800). */
-    public static final int CNA_FUEL_PER_ITEM = 28800;
-    /** One durability point of a FissionCore fuel rod item = 1 s of rod operation = 20 Create: New Age fuel ticks. */
-    public static final int CNA_FUEL_PER_ROD_POINT = 20;
-    /** Heat of a full 3-block vertical fuel column (documentation / tooltips). */
-    public static final double HEAT_PER_ROD = HEAT_PER_ROD_BLOCK * 3;
-    /** +10 % heat per Graphite Moderator block horizontally adjacent to a Fuel Rod block (max 4 sides = +40 %). */
-    public static final double MODERATOR_BONUS_PER_SIDE = 0.10;
-    /** Largest possible interior of a 5x7x5 reactor = 3x5x3 = 45 reactor rods (= controller fuel slots). */
-    public static final int MAX_FUEL_RODS = 45;
-    /** Fuel rod durability = seconds of full-power operation. */
-    public static final int FUEL_ROD_LIFETIME = 3600;
-    public static final double GRAPHITE_BONUS = 1.25;
     /** Negative temperature reactivity coefficient (per °C above NORMAL_MIN). */
     public static final double TEMPERATURE_COEFFICIENT = 0.0004;
     public static final double MIN_FEEDBACK = 0.4;
-    /** Burnup multiplier in the critical zone (fuel cladding degrades). */
-    public static final double CRITICAL_BURNUP_MULTIPLIER = 2.0;
     public static final int CONTROL_ROD_STEP = 10;
 
     // --- thermal capacities (HU per °C) and conduction ---
@@ -110,22 +94,9 @@ public final class ReactorPhysics {
         return Math.max(MIN_FEEDBACK, 1.0 - TEMPERATURE_COEFFICIENT * (t - NORMAL_MIN));
     }
 
-    /** Relative power 0..~1.25 for burnup and heat. */
-    public static double powerFraction(double insertion, boolean graphite, double t) {
-        return (1.0 - insertion) * (graphite ? GRAPHITE_BONUS : 1.0) * reactivityFeedback(t);
-    }
-
-    /** Heat multiplier of one fuel rod block with {@code adjacentModerators} (0..4) horizontal graphite neighbours. */
-    public static double rodFactor(int adjacentModerators) {
-        return 1.0 + MODERATOR_BONUS_PER_SIDE * Math.max(0, Math.min(4, adjacentModerators));
-    }
-
-    /**
-     * Multiblock heat output, HU/s: 200 * sum(rod factors of the fuelled rods) * (1 - insertion)
-     * * (graphite insert in the controller ? 1.25 : 1) * temperature feedback.
-     */
-    public static double heatOutput(double moderatedRodSum, double insertion, boolean graphite, double t) {
-        return moderatedRodSum * HEAT_PER_ROD_BLOCK * powerFraction(insertion, graphite, t);
+    /** Fraction of the captured rod heat that reaches the core: (1 - insertion) * temperature feedback. */
+    public static double powerFraction(double insertion, double t) {
+        return (1.0 - insertion) * reactivityFeedback(t);
     }
 
     public static double reactorCapacity(int fuelRodBlocks) {

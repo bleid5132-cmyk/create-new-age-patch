@@ -1,13 +1,46 @@
 package com.fissioncore.block;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.TransparentBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
 
 /**
- * Reinforced armored viewing window. Allowed only on the non-edge faces of the side walls so the glowing
- * vertical fuel rod columns inside stay visible. Rendered translucent (see the block model's render_type).
+ * Reinforced reactor glass with connected textures: touching glass blocks cull their shared faces and drop the
+ * steel frame on shared edges, so any window (1x1, 1x3, 2x2 ...) is one seamless pane with a bolted outer frame.
  */
 public class ReactorGlassBlock extends TransparentBlock {
     public ReactorGlassBlock(Properties properties) {
         super(properties);
+        registerDefaultState(ConnectedTextures.disconnected(stateDefinition.any()));
+    }
+
+    private static boolean connects(BlockState s) {
+        return s.getBlock() instanceof ReactorGlassBlock;
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        ConnectedTextures.addProperties(builder);
+    }
+
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext ctx) {
+        return ConnectedTextures.connectAll(defaultBlockState(), ctx.getLevel(), ctx.getClickedPos(), ReactorGlassBlock::connects);
+    }
+
+    @Override
+    protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level,
+                                     BlockPos pos, BlockPos neighborPos) {
+        return ConnectedTextures.update(state, direction, neighborState, ReactorGlassBlock::connects);
+    }
+
+    @Override
+    protected boolean skipRendering(BlockState state, BlockState adjacent, Direction side) {
+        return adjacent.getBlock() instanceof ReactorGlassBlock || super.skipRendering(state, adjacent, side);
     }
 }

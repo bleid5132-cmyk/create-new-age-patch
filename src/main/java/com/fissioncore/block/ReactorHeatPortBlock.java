@@ -19,7 +19,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 
 /**
- * Reactor hull plate with a flanged thermal socket. Allowed on any non-edge face of the side walls, floor or roof.
+ * Reactor floor plate with a flanged thermal socket (at least one in the 3x3 floor of the reactor).
  * Once the multiblock is formed it is linked to the controller and exchanges the core's heat with adjacent
  * {@link HeatPipeBlock}s. FACING = the side the copper socket points to (towards the player when placed).
  */
@@ -49,6 +49,17 @@ public class ReactorHeatPortBlock extends Block implements EntityBlock {
     @Override
     protected BlockState mirror(BlockState state, Mirror mirror) {
         return state.rotate(mirror.getRotation(state.getValue(FACING)));
+    }
+
+    @Override
+    protected net.minecraft.world.InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
+                                                                   net.minecraft.world.entity.player.Player player,
+                                                                   net.minecraft.world.phys.BlockHitResult hit) {
+        if (!level.isClientSide && level.getBlockEntity(pos) instanceof ReactorHeatPortBlockEntity hp) {
+            if (hp.getController() != null) hp.getController().reportTo(player);
+            else player.displayClientMessage(hp.getStatusLine(), true);
+        }
+        return net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide);
     }
 
     @Override

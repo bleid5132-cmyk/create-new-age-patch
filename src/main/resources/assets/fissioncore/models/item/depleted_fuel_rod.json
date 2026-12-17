@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "fissioncore:item/depleted_fuel_rod"
-  }
-}

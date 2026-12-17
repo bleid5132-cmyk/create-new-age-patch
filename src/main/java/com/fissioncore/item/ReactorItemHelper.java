@@ -16,8 +16,4 @@ final class ReactorItemHelper {
         return null;
     }
 
-    static void give(Player player, ItemStack stack) {
-        if (stack.isEmpty()) return;
-        if (!player.addItem(stack)) player.drop(stack, false);
-    }
 }

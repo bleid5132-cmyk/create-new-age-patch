@@ -1,13 +1,10 @@
 {
   "parent": "minecraft:block/block",
-  "ambientocclusion": true,
   "textures": {
-    "particle": "fissioncore:block/reactor_casing_side",
-    "casing": "fissioncore:block/reactor_casing_side",
-    "top": "fissioncore:block/reactor_casing_top",
-    "face": "fissioncore:block/reactor_heat_port_face",
-    "flange": "fissioncore:block/reactor_heat_port_flange",
-    "socket": "fissioncore:block/heat_pipe_flange"
+    "particle": "fissioncore:block/reactor_casing",
+    "base": "fissioncore:block/reactor_casing",
+    "port": "fissioncore:block/reactor_heat_port",
+    "copper": "fissioncore:block/reactor_copper"
   },
   "elements": [
     {
@@ -23,63 +20,63 @@
       ],
       "faces": {
         "north": {
-          "texture": "#face",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            0.0,
+            0.0,
+            16.0,
+            16.0
           ],
+          "texture": "#port",
           "cullface": "north"
         },
         "south": {
-          "texture": "#casing",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            0.0,
+            0.0,
+            16.0,
+            16.0
           ],
+          "texture": "#base",
           "cullface": "south"
         },
         "east": {
-          "texture": "#casing",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            0.0,
+            0.0,
+            16.0,
+            16.0
           ],
+          "texture": "#base",
           "cullface": "east"
         },
         "west": {
-          "texture": "#casing",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            0.0,
+            0.0,
+            16.0,
+            16.0
           ],
+          "texture": "#base",
           "cullface": "west"
         },
         "up": {
-          "texture": "#top",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            0.0,
+            0.0,
+            16.0,
+            16.0
           ],
+          "texture": "#base",
           "cullface": "up"
         },
         "down": {
-          "texture": "#top",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            0.0,
+            0.0,
+            16.0,
+            16.0
           ],
+          "texture": "#base",
           "cullface": "down"
         }
       },
@@ -97,113 +94,44 @@
         0
       ],
       "faces": {
-        "north": {
-          "texture": "#flange",
-          "uv": [
-            3,
-            3,
-            13,
-            13
-          ]
-        },
         "east": {
-          "texture": "#flange",
           "uv": [
-            -1,
-            3,
-            0,
-            13
-          ]
+            15.0,
+            3.0,
+            16.0,
+            13.0
+          ],
+          "texture": "#copper"
         },
         "west": {
-          "texture": "#flange",
           "uv": [
-            -1,
-            3,
-            0,
-            13
-          ]
+            0.0,
+            3.0,
+            1.0,
+            13.0
+          ],
+          "texture": "#copper"
         },
         "up": {
-          "texture": "#flange",
           "uv": [
-            3,
-            -1,
-            13,
-            0
-          ]
+            3.0,
+            0.0,
+            13.0,
+            1.0
+          ],
+          "texture": "#copper"
         },
         "down": {
-          "texture": "#flange",
           "uv": [
-            3,
-            -1,
-            13,
-            0
-          ]
+            3.0,
+            15.0,
+            13.0,
+            16.0
+          ],
+          "texture": "#copper"
         }
       },
-      "name": "copper_flange"
-    },
-    {
-      "from": [
-        5.5,
-        5.5,
-        -1.75
-      ],
-      "to": [
-        10.5,
-        10.5,
-        -1
-      ],
-      "faces": {
-        "north": {
-          "texture": "#socket",
-          "uv": [
-            5.5,
-            5.5,
-            10.5,
-            10.5
-          ]
-        },
-        "east": {
-          "texture": "#socket",
-          "uv": [
-            -1.75,
-            5.5,
-            -1,
-            10.5
-          ]
-        },
-        "west": {
-          "texture": "#socket",
-          "uv": [
-            -1.75,
-            5.5,
-            -1,
-            10.5
-          ]
-        },
-        "up": {
-          "texture": "#socket",
-          "uv": [
-            5.5,
-            -1.75,
-            10.5,
-            -1
-          ]
-        },
-        "down": {
-          "texture": "#socket",
-          "uv": [
-            5.5,
-            -1.75,
-            10.5,
-            -1
-          ]
-        }
-      },
-      "name": "thermal_socket"
+      "name": "flange_ring"
     }
   ]
 }

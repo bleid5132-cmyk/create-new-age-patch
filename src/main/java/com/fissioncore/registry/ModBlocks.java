@@ -60,11 +60,6 @@ public final class ModBlocks {
                     .isValidSpawn((s, l, p, e) -> false).isRedstoneConductor((s, l, p) -> false)
                     .isSuffocating((s, l, p) -> false).isViewBlocking((s, l, p) -> false)));
 
-    public static final DeferredBlock<GraphiteModeratorBlock> GRAPHITE_MODERATOR_BLOCK = BLOCKS.register("graphite_moderator_block",
-            () -> new GraphiteModeratorBlock(BlockBehaviour.Properties.of()
-                    .mapColor(MapColor.COLOR_BLACK).strength(3.5F, 6.0F).requiresCorrectToolForDrops()
-                    .sound(SoundType.DEEPSLATE)));
-
     public static final DeferredBlock<ReactorHeatPortBlock> REACTOR_HEAT_PORT = BLOCKS.register("reactor_heat_port",
             () -> new ReactorHeatPortBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.COLOR_GRAY).strength(6.0F, 12.0F).requiresCorrectToolForDrops()

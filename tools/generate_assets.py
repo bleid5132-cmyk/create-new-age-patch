@@ -31,34 +31,41 @@ def hexc(h, a=255):
     h = h.lstrip("#")
     return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16), a)
 
-STEEL_DARK = hexc("#1E2226")
-STEEL = hexc("#2B3036")
-STEEL_MID = hexc("#3A4149")
-STEEL_LIGHT = hexc("#58626D")
-STEEL_HI = hexc("#7D8894")
-RUST = hexc("#6B3A1E")
-RUST_LIGHT = hexc("#8A4F27")
-GRIME = hexc("#15181B")
+# Create industrial + nuclear palette
+STEEL_DARK = hexc("#23272D")
+STEEL = hexc("#2F353E")
+STEEL_MID = hexc("#3D4550")
+STEEL_LIGHT = hexc("#5B6574")
+STEEL_HI = hexc("#7A8594")
+GRIME = hexc("#14171B")          # seams
+RUST = hexc("#7A3B1E")
+RUST_LIGHT = hexc("#9C4F28")
+RUST_DARK = hexc("#5A2C16")
+RUST_HI = hexc("#B56532")
 HAZARD_Y = hexc("#E8B923")
-HAZARD_Y_DARK = hexc("#B88E14")
-HAZARD_K = hexc("#1B1D20")
-U_GLOW = hexc("#39FF14")      # uranium core glow
+HAZARD_Y_DARK = hexc("#B08A16")
+HAZARD_K = hexc("#181A1E")
+U_GLOW = hexc("#39FF14")
 U_MID = hexc("#5CE638")
-U_DARK = hexc("#1D8A24")
-U_DEEP = hexc("#0E4A14")
-COPPER = hexc("#C46A3C")
-COPPER_LIGHT = hexc("#E8955E")
-COPPER_DARK = hexc("#7E3F22")
-BRASS = hexc("#D9A441")
-BRASS_LIGHT = hexc("#F5D27A")
-BRASS_DARK = hexc("#8C6420")
+U_DARK = hexc("#1E7A14")
+U_DEEP = hexc("#0C3A0E")
+COPPER = hexc("#B87333")
+COPPER_LIGHT = hexc("#D49B54")
+COPPER_DARK = hexc("#8C5220")
+BRASS = hexc("#D4A24C")
+BRASS_MID = hexc("#B88635")
+BRASS_LIGHT = hexc("#F0CA75")
+BRASS_DARK = hexc("#7A531C")
 HOT = hexc("#FF6A1A")
 HOT_LIGHT = hexc("#FFB347")
 HOT_DARK = hexc("#9C2E0B")
-WATER = hexc("#2F6FD6", 190)
-WATER_LIGHT = hexc("#6FA8FF", 200)
-WATER_DARK = hexc("#1B3F8A", 200)
-
+RED = hexc("#C8231E")
+RED_LIGHT = hexc("#FF5A4A")
+RED_DARK = hexc("#6E1010")
+AMBER = hexc("#FFB000")
+WATER = hexc("#2F6FD6", 150)
+WATER_LIGHT = hexc("#6FA8FF", 170)
+WATER_DARK = hexc("#1B3F8A", 170)
 
 def mix(a, b, t):
     t = max(0.0, min(1.0, t))
@@ -162,104 +169,8 @@ class Tex:
         return path
 
 
-def armored_plate(seed, base=STEEL, heavy=True):
-    t = Tex(seed=seed)
-    t.brushed(0, 0, 15, 15, base)
-    t.bevel(0, 0, 15, 15, STEEL_LIGHT, GRIME, 1)
-    if heavy:
-        t.bevel(1, 1, 14, 14, STEEL_MID, STEEL_DARK, 1)
-        for (x, y) in ((2, 2), (12, 2), (2, 12), (12, 12)):
-            t.rivet(x, y, heavy=True)
-    else:
-        for (x, y) in ((1, 1), (13, 1), (1, 13), (13, 13)):
-            t.rivet(x, y)
-    return t
 
-# ----------------------------------------------------------------------------- block textures
-def reactor_side():
-    t = armored_plate(11)
-    t.trefoil(8, 8, 4.2)
-    t.grime(16)
-    for y in (4, 11):  # weld seams
-        for x in (2, 13):
-            t.px(x, y, STEEL_HI)
-    return t
-
-
-def reactor_plate():
-    t = armored_plate(12)
-    for y in (5, 10):
-        for x in range(2, 14):
-            t.px(x, y, STEEL_DARK)
-            t.px(x, y + 1, STEEL_MID)
-    t.grime(20)
-    return t
-
-
-def reactor_top():
-    t = armored_plate(13)
-    # brass hatch ring
-    for y in range(16):
-        for x in range(16):
-            d = math.hypot(x + 0.5 - 8, y + 0.5 - 8)
-            if 3.6 <= d <= 5.4:
-                t.px(x, y, mix(BRASS, BRASS_DARK, (x + y) / 30.0))
-            elif d < 3.6:
-                t.px(x, y, STEEL_DARK)
-    for (x, y) in ((8, 3), (3, 8), (12, 8), (8, 12)):
-        t.px(x, y, BRASS_LIGHT)
-    # green inspection cross
-    for i in range(-2, 3):
-        t.px(8 + i - (1 if i < 0 else 0), 8, U_DARK)
-        t.px(8, 8 + i - (1 if i < 0 else 0), U_DARK)
-    t.px(7, 7, U_MID); t.px(8, 8, U_GLOW); t.px(7, 8, U_MID); t.px(8, 7, U_MID)
-    t.grime(14)
-    return t
-
-
-def reactor_bottom():
-    t = armored_plate(14, base=STEEL_DARK)
-    t.grime(24)
-    return t
-
-
-def reactor_trim():
-    t = Tex(seed=15)
-    t.hazard(0, 0, 15, 15, phase=0, width=2)
-    t.bevel(0, 0, 15, 15, STEEL_HI, GRIME, 1)
-    t.grime(10, rust=False)
-    return t
-
-
-def viewport(active, frame=0, seed=16):
-    t = Tex(seed=seed + frame)
-    pulse = 0.5 + 0.5 * math.sin(frame / 4.0 * 2 * math.pi)
-    for y in range(16):
-        for x in range(16):
-            if active:
-                d = math.hypot(x + 0.5 - 8, y + 0.5 - 8) / 8.0
-                base = mix(U_GLOW, U_DARK, d * (1.1 - 0.35 * pulse))
-                t.px(x, y, shade(base, t.rng.randint(-10, 10)))
-            else:
-                t.px(x, y, shade(mix(hexc("#1E2A24"), hexc("#26342C"), y / 15.0), t.rng.randint(-4, 4)))
-    # fuel channels (vertical) and lattice
-    for x in (3, 6, 9, 12):
-        for y in range(1, 15):
-            if active:
-                c = mix(hexc("#D8FFC8"), U_GLOW, 0.3 + 0.4 * ((y + frame * 2) % 5) / 4.0)
-            else:
-                c = hexc("#3B4A3F")
-            t.px(x, y, c)
-    for y in (4, 11):
-        for x in range(16):
-            t.px(x, y, STEEL_DARK if not active else mix(STEEL_DARK, U_DARK, 0.3))
-    # glass reflection
-    for i in range(4):
-        t.px(1 + i, 13 - i - 1, mix(t.get(1 + i, 12 - i), hexc("#FFFFFF"), 0.35))
-    t.bevel(0, 0, 15, 15, STEEL_DARK, GRIME, 1)
-    return t
-
-
+# ============================================================================= reused helpers (pipes, items)
 def animated(fn, frames, name, folder, frametime=4, interpolate=True):
     strip = Tex(16, 16 * frames)
     for f in range(frames):
@@ -307,200 +218,7 @@ def heat_pipe_flange():
     return t
 
 
-def radiator_frame():
-    t = Tex(seed=40)
-    t.brushed(0, 0, 15, 15, STEEL, var=8)
-    t.bevel(0, 0, 15, 15, STEEL_LIGHT, GRIME, 1)
-    for y in (2, 7, 12):
-        t.rivet(1, y, heavy=False)
-        t.rivet(13, y, heavy=False)
-    for y in range(16):
-        t.px(7, y, COPPER_DARK)
-        t.px(8, y, COPPER)
-    t.grime(14)
-    return t
 
-
-def radiator_glass():
-    t = Tex(seed=41)
-    for y in range(16):
-        for x in range(16):
-            t.px(x, y, (190, 225, 255, 38))
-    t.bevel(0, 0, 15, 15, (220, 240, 255, 150), (80, 110, 140, 140), 1)
-    for i in range(5):
-        t.px(3 + i, 11 - i, (255, 255, 255, 110))
-        t.px(4 + i, 11 - i, (255, 255, 255, 70))
-    t.px(11, 3, (255, 255, 255, 120))
-    return t
-
-
-def radiator_water(frame):
-    t = Tex(seed=42 + frame)
-    for y in range(16):
-        for x in range(16):
-            w = math.sin((x + frame * 2) / 16.0 * 2 * math.pi * 2 + y * 0.6) * 0.5 + 0.5
-            c = mix(WATER_DARK, WATER_LIGHT, 0.25 + 0.5 * w)
-            t.px(x, y, shade(c, t.rng.randint(-6, 6)))
-    for _ in range(4):  # bubbles rising
-        bx = t.rng.randint(1, 14)
-        by = (t.rng.randint(0, 15) - frame * 3) % 16
-        t.px(bx, by, (210, 235, 255, 220))
-    return t
-
-
-def radiator_fin():
-    t = Tex(seed=43)
-    for y in range(16):
-        for x in range(16):
-            c = mix(COPPER_DARK, COPPER_LIGHT, 0.35 + 0.3 * math.sin(x * 1.4))
-            t.px(x, y, shade(c, t.rng.randint(-8, 8)))
-    for y in range(0, 16, 4):
-        for x in range(16):
-            t.px(x, y, COPPER_DARK)
-    t.grime(6, rust=False)
-    return t
-
-
-def steam_side():
-    t = Tex(seed=50)
-    prof = [0.1, 0.25, 0.4, 0.55, 0.68, 0.8, 0.9, 1.0, 0.95, 0.85, 0.72, 0.58, 0.44, 0.3, 0.18, 0.08]
-    for y in range(16):
-        for x in range(16):
-            t.px(x, y, shade(mix(STEEL_DARK, STEEL_LIGHT, prof[x]), t.rng.randint(-5, 5)))
-    for y in range(16):  # copper seam
-        t.px(4, y, mix(COPPER_DARK, COPPER, prof[4]))
-        t.px(11, y, mix(COPPER_DARK, COPPER_LIGHT, prof[11]))
-    for y in (1, 5, 9, 13):
-        t.rivet(5, y)
-        t.rivet(12, y)
-    t.grime(12)
-    return t
-
-
-def steam_top():
-    t = armored_plate(51, base=STEEL, heavy=False)
-    for y in range(16):
-        for x in range(16):
-            d = math.hypot(x + 0.5 - 8, y + 0.5 - 8)
-            if d <= 5.5:
-                t.px(x, y, mix(COPPER_LIGHT, COPPER_DARK, d / 5.5))
-            if d <= 2.2:
-                t.px(x, y, STEEL_DARK)
-    t.px(7, 7, STEEL_HI)
-    t.grime(8)
-    return t
-
-
-def steam_band():
-    t = Tex(seed=52)
-    for y in range(16):
-        for x in range(16):
-            t.px(x, y, shade(mix(COPPER_LIGHT, COPPER_DARK, abs(y - 5) / 10.0), t.rng.randint(-8, 8)))
-    for x in (1, 5, 9, 13):
-        t.rivet(x, 7, heavy=True)
-    t.bevel(0, 0, 15, 15, COPPER_LIGHT, COPPER_DARK, 1)
-    return t
-
-
-def steam_gauge():
-    t = Tex(seed=53)
-    t.brushed(0, 0, 15, 15, STEEL_DARK)
-    for y in range(16):
-        for x in range(16):
-            d = math.hypot(x + 0.5 - 8, y + 0.5 - 8)
-            if d <= 7.2:
-                t.px(x, y, mix(BRASS_LIGHT, BRASS_DARK, (x + y) / 30.0))
-            if d <= 5.6:
-                t.px(x, y, hexc("#E9E4D4"))
-    for a in range(0, 360, 45):  # ticks
-        r = math.radians(a)
-        t.px(8 + 4.6 * math.cos(r) - 0.5, 8 + 4.6 * math.sin(r) - 0.5, HAZARD_K)
-    # needle in the red zone + red arc
-    for i in range(5):
-        t.px(8 + i * 0.8 - 0.5, 8 - i * 0.6 - 0.5, hexc("#D21F1F"))
-    t.px(7, 7, HAZARD_K)
-    t.px(11, 3, hexc("#D21F1F")); t.px(12, 4, hexc("#D21F1F"))
-    return t
-
-
-def turbine_housing():
-    t = armored_plate(60, base=STEEL, heavy=True)
-    for y in range(4, 12, 2):  # vents
-        for x in range(4, 12):
-            t.px(x, y, GRIME)
-            t.px(x, y + 1, STEEL_LIGHT)
-    for x in range(2, 14):
-        t.px(x, 13, BRASS_DARK)
-        t.px(x, 2, BRASS)
-    t.grime(12)
-    return t
-
-
-def turbine_front():
-    t = Tex(seed=61)
-    for y in range(16):
-        for x in range(16):
-            d = math.hypot(x + 0.5 - 8, y + 0.5 - 8)
-            if d <= 7.6:
-                c = mix(BRASS_LIGHT, BRASS_DARK, (x + y) / 30.0)
-            else:
-                c = STEEL
-            if d <= 4.2:
-                c = STEEL_DARK
-            if d <= 2.4:
-                c = GRIME
-            t.px(x, y, shade(c, t.rng.randint(-6, 6)))
-    for a in range(0, 360, 60):
-        r = math.radians(a + 30)
-        t.rivet(int(8 + 5.8 * math.cos(r)) - 1, int(8 + 5.8 * math.sin(r)) - 1)
-    t.bevel(0, 0, 15, 15, STEEL_LIGHT, GRIME, 1)
-    return t
-
-
-def turbine_back():
-    t = armored_plate(62)
-    for y in range(16):
-        for x in range(16):
-            d = math.hypot(x + 0.5 - 8, y + 0.5 - 8)
-            if d <= 4.5:
-                t.px(x, y, mix(COPPER_LIGHT, COPPER_DARK, d / 4.5))
-            if d <= 2.5:
-                t.px(x, y, GRIME)
-    t.hazard(2, 13, 13, 13, width=2)
-    t.grime(10)
-    return t
-
-
-def turbine_shaft():
-    t = Tex(seed=63)
-    for y in range(16):
-        for x in range(16):
-            band = ((y // 2) % 2) == 0
-            c = mix(hexc("#8F9790"), hexc("#5E655F"), abs(x - 7) / 8.0)
-            t.px(x, y, shade(c, 8 if band else -6))
-    return t
-
-
-def corium(frame):
-    t = Tex(seed=70)  # same base every frame, only glow moves
-    for y in range(16):
-        for x in range(16):
-            t.px(x, y, shade(hexc("#2A1D17"), t.rng.randint(-8, 8)))
-    rng = random.Random(71)
-    cracks = []
-    for _ in range(5):
-        x, y = rng.randint(0, 15), rng.randint(0, 15)
-        for _ in range(7):
-            cracks.append((x % 16, y % 16))
-            x += rng.choice((-1, 0, 1)); y += rng.choice((0, 1))
-    g = 0.5 + 0.5 * math.sin(frame / 4.0 * 2 * math.pi)
-    for i, (x, y) in enumerate(cracks):
-        t.px(x, y, mix(HOT, HOT_LIGHT, g * ((i % 3) / 2.0)))
-    for (x, y) in ((3, 4), (11, 2), (6, 12), (13, 10)):  # radioactive specks
-        t.px(x, y, mix(U_DARK, U_GLOW, g))
-    return t
-
-# ----------------------------------------------------------------------------- item textures
 def diag_rod(seed, core, core_hi, core_dark, cap=STEEL_LIGHT, tag=True):
     t = Tex(seed=seed)
     for i in range(12):  # from bottom-left (2,13) to top-right (13,2)
@@ -529,44 +247,7 @@ def diag_rod(seed, core, core_hi, core_dark, cap=STEEL_LIGHT, tag=True):
     return t
 
 
-def graphite():
-    t = Tex(seed=80)
-    # isometric graphite block
-    for y in range(3, 14):
-        for x in range(2, 14):
-            top = y < 6 + abs(x - 8) // 3 and y < 7
-            c = hexc("#4A4D52") if top else (hexc("#2E3034") if x < 8 else hexc("#3A3D42"))
-            t.px(x, y, shade(c, t.rng.randint(-6, 6)))
-    for (x, y) in ((5, 9), (10, 9), (5, 12), (10, 12)):
-        t.px(x, y, hexc("#16171A"))
-    for x in range(3, 13):
-        t.px(x, 3, hexc("#6B7078"))
-    t.px(8, 4, hexc("#9AA0A8"))
-    t.bevel(2, 3, 13, 13, hexc("#55595F"), hexc("#141518"), 1)
-    return t
 
-
-def wrench():
-    t = Tex(seed=90)
-    for i in range(9):  # handle
-        x, y = 3 + i, 12 - i
-        t.px(x, y, STEEL_LIGHT); t.px(x + 1, y, STEEL_DARK); t.px(x, y + 1, STEEL_DARK)
-    for (x, y) in ((11, 2), (12, 2), (13, 2), (13, 3), (13, 4), (10, 3), (11, 5), (12, 5), (10, 4)):
-        t.px(x, y, BRASS)
-    t.px(12, 3, (0, 0, 0, 0)); t.px(12, 4, (0, 0, 0, 0)); t.px(11, 3, BRASS_LIGHT)
-    for (x, y) in ((2, 13), (3, 13), (2, 12)):
-        t.px(x, y, BRASS_DARK)
-    # thermometer bulb on the handle
-    t.px(6, 10, hexc("#D21F1F")); t.px(7, 9, hexc("#FF4A4A")); t.px(5, 11, hexc("#8E1010"))
-    return t
-
-
-def logo():
-    big = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
-    big.paste(reactor_side().im.resize((128, 128), Image.NEAREST), (0, 0))
-    return big
-
-# ----------------------------------------------------------------------------- models
 def write_json(folder, name, data):
     os.makedirs(folder, exist_ok=True)
     with open(os.path.join(folder, name + ".json"), "w", encoding="utf-8") as f:
@@ -608,39 +289,6 @@ def auto_uv(fr, to):
         return [x0, z0, x1, z1]
     return uv
 
-
-def box(fr, to, tex, per=None, cull=None, skip=(), name=None):
-    return el(fr, to, faces(tex, auto_uv(fr, to), cull=cull, skip=skip, per=per), name)
-
-
-def reactor_model():
-    side, plate, trim, top, bottom = "#side", "#plate", "#trim", "#top", "#bottom"
-    elements = [
-        box([0, 0, 0], [16, 3, 16], trim, per={"up": bottom, "down": bottom}, cull=("north", "south", "east", "west", "down"), name="hazard_plinth"),
-        box([1, 3, 2], [15, 13, 15], side, per={"north": "#viewport"}, name="core_vessel"),
-        box([0, 13, 0], [16, 16, 16], plate, per={"up": top, "down": bottom}, cull=("north", "south", "east", "west", "up"), name="armored_cap"),
-        box([0, 3, 0], [2, 13, 2], plate, name="pillar_nw"),
-        box([14, 3, 0], [16, 13, 2], plate, name="pillar_ne"),
-        box([0, 3, 14], [2, 13, 16], plate, name="pillar_sw"),
-        box([14, 3, 14], [16, 13, 16], plate, name="pillar_se"),
-        box([2, 7.5, 1], [14, 8.5, 2], "#plate", name="viewport_bar"),
-        box([7.5, 3, 1], [8.5, 13, 2], "#plate", name="viewport_bar_v"),
-        box([0.5, 12, 0.5], [15.5, 13, 15.5], trim, skip=("up", "down"), name="hazard_band"),
-    ]
-    return {
-        "parent": "minecraft:block/block",
-        "ambientocclusion": True,
-        "textures": {
-            "particle": f"{MOD}:block/reactor_side",
-            "side": f"{MOD}:block/reactor_side",
-            "plate": f"{MOD}:block/reactor_plate",
-            "trim": f"{MOD}:block/reactor_trim",
-            "top": f"{MOD}:block/reactor_top",
-            "bottom": f"{MOD}:block/reactor_bottom",
-            "viewport": f"{MOD}:block/reactor_viewport",
-        },
-        "elements": elements,
-    }
 
 
 def pipe_core(level):
@@ -686,401 +334,967 @@ def pipe_item():
     }
 
 
-def radiator_model():
-    F, G, W, C = "#frame", "#glass", "#water", "#fin"
-    e = []
-    for (x, z) in ((0, 0), (14, 0), (0, 14), (14, 14)):
-        e.append(box([x, 0, z], [x + 2, 16, z + 2], F, name="post"))
-    for y in (0, 14):
-        e.append(box([2, y, 0], [14, y + 2, 2], F, name="rail_n"))
-        e.append(box([2, y, 14], [14, y + 2, 16], F, name="rail_s"))
-        e.append(box([0, y, 2], [2, y + 2, 14], F, name="rail_w"))
-        e.append(box([14, y, 2], [16, y + 2, 14], F, name="rail_e"))
-    for x in (4, 7.5, 11):
-        e.append(box([x, 2, 2.5], [x + 1, 14, 13.5], C, name="copper_fin"))
-    e.append(box([1.5, 2, 1.5], [14.5, 13.5, 14.5], W, name="water_core"))
-    e.append(box([0.5, 0.5, 0.5], [15.5, 15.5, 15.5], G, name="glass_shell"))
-    return {
-        "parent": "minecraft:block/block",
-        "render_type": "minecraft:translucent",
-        "ambientocclusion": False,
-        "textures": {"particle": f"{MOD}:block/water_radiator_frame", "frame": f"{MOD}:block/water_radiator_frame",
-                     "glass": f"{MOD}:block/water_radiator_glass", "water": f"{MOD}:block/water_radiator_water",
-                     "fin": f"{MOD}:block/water_radiator_fin"},
-        "elements": e,
-    }
 
 
-def steam_generator_model():
-    return {
-        "parent": "minecraft:block/block",
-        "textures": {"particle": f"{MOD}:block/steam_generator_side", "side": f"{MOD}:block/steam_generator_side",
-                     "top": f"{MOD}:block/steam_generator_top", "band": f"{MOD}:block/steam_generator_band",
-                     "gauge": f"{MOD}:block/steam_generator_gauge", "base": f"{MOD}:block/reactor_bottom",
-                     "flange": f"{MOD}:block/heat_pipe_flange"},
-        "elements": [
-            box([0, 0, 0], [16, 2, 16], "#base", cull=("north", "south", "east", "west", "down"), name="base_plate"),
-            box([1, 2, 1], [15, 14, 15], "#side", per={"up": "#top", "down": "#base"}, name="boiler_drum"),
-            box([0.5, 4, 0.5], [15.5, 5.5, 15.5], "#band", skip=("up", "down"), name="copper_band_low"),
-            box([0.5, 10, 0.5], [15.5, 11.5, 15.5], "#band", skip=("up", "down"), name="copper_band_high"),
-            box([5, 14, 5], [11, 15.5, 11], "#flange", name="steam_dome"),
-            box([7, 15.5, 7], [9, 16, 9], "#band", name="safety_valve"),
-            box([5, 6, 0.25], [11, 10, 1], "#band", per={"north": "#gauge"}, name="pressure_gauge"),
-        ],
-    }
+# ============================================================================= generic model helpers
+DIRS = ["north", "south", "east", "west", "up", "down"]
+OPP = {"north": "south", "south": "north", "east": "west", "west": "east", "up": "down", "down": "up"}
+AXIS = {"east": 0, "west": 0, "up": 1, "down": 1, "south": 2, "north": 2}
+POS = {"east": True, "west": False, "up": True, "down": False, "south": True, "north": False}
+ROT4 = {"north": 0, "east": 90, "south": 180, "west": 270}
+ROT6 = {"north": {}, "south": {"y": 180}, "east": {"y": 90}, "west": {"y": 270}, "up": {"x": 270}, "down": {"x": 90}}
+BLOCK_PARENT = "minecraft:block/block"
 
 
-def turbine_model():
-    return {
-        "parent": "minecraft:block/block",
-        "textures": {"particle": f"{MOD}:block/turbine_housing", "housing": f"{MOD}:block/turbine_housing",
-                     "front": f"{MOD}:block/turbine_front", "back": f"{MOD}:block/turbine_back",
-                     "shaft": f"{MOD}:block/turbine_shaft", "band": f"{MOD}:block/steam_generator_band"},
-        "elements": [
-            box([1, 1, 3], [15, 15, 16], "#housing", per={"south": "#back"}, cull=("south",), name="housing"),
-            box([0, 0, 1.5], [16, 16, 3], "#band", per={"north": "#front", "south": "#front"}, name="brass_flange"),
-            box([0.5, 4, 5], [15.5, 5, 14], "#band", skip=("north", "south"), name="rib_low"),
-            box([0.5, 11, 5], [15.5, 12, 14], "#band", skip=("north", "south"), name="rib_high"),
-            el([6, 6, 0], [10, 10, 1.5], faces("#shaft", [6, 0, 10, 16], cull=("north",)), "shaft"),
-        ],
-    }
-
-# ----------------------------------------------------------------------------- multiblock reactor (v0.1.0 multiblock)
-def casing_side():
-    """Heavy forged hull plate: thick bevel, corner rivets, hazard trim bands at the top/bottom block seams."""
-    t = Tex(seed=200)
-    t.brushed(0, 0, 15, 15, STEEL_DARK, var=8, streak=4)
-    t.hazard(0, 0, 15, 1, phase=0, width=2)
-    t.hazard(0, 14, 15, 15, phase=1, width=2)
-    t.bevel(0, 2, 15, 13, STEEL_MID, GRIME, 1)
-    t.bevel(1, 3, 14, 12, STEEL_LIGHT, STEEL_DARK, 1)
-    for x in range(3, 13):  # horizontal weld seam
-        t.px(x, 8, GRIME)
-        t.px(x, 7, STEEL_MID)
-    for (x, y) in ((2, 4), (12, 4), (2, 10), (12, 10)):
-        t.rivet(x, y, heavy=True)
-    t.grime(26)
-    return t
+def T(name):
+    return f"{MOD}:block/{name}"
 
 
-def casing_top():
-    t = armored_plate(201, base=STEEL_DARK)
-    for i in range(3, 13):
-        t.px(i, 7, GRIME); t.px(i, 8, STEEL_MID)
-        t.px(7, i, GRIME); t.px(8, i, STEEL_MID)
-    for (x, y) in ((5, 5), (10, 5), (5, 10), (10, 10)):
-        t.px(x, y, BRASS_LIGHT); t.px(x + 1, y + 1, BRASS_DARK)
-    t.grime(22)
-    return t
+def default_uv(face, fr, to):
+    """Vanilla projected UV (texture pixel == block pixel), clamped into the sprite."""
+    x0, y0, z0 = fr
+    x1, y1, z1 = to
+    if face == "down":
+        uv = [x0, 16 - z1, x1, 16 - z0]
+    elif face == "up":
+        uv = [x0, z0, x1, z1]
+    elif face == "north":
+        uv = [16 - x1, 16 - y1, 16 - x0, 16 - y0]
+    elif face == "south":
+        uv = [x0, 16 - y1, x1, 16 - y0]
+    elif face == "west":
+        uv = [z0, 16 - y1, z1, 16 - y0]
+    else:
+        uv = [16 - z1, 16 - y1, 16 - z0, 16 - y0]
+    uv = [max(0.0, min(16.0, float(v))) for v in uv]
+    for a, b in ((0, 2), (1, 3)):
+        if uv[b] - uv[a] < 1.0:
+            if uv[a] >= 15.0:
+                uv[a] = uv[b] - 1.0
+            else:
+                uv[b] = uv[a] + 1.0
+    return [round(v, 3) for v in uv]
 
 
-def reactor_glass_tex():
-    """Thick dark-steel armored border, bolts, reinforcement wires and cyan-tinted translucent glass."""
-    t = Tex(seed=210)
-    glass = hexc("#7FD6E0", 70)
-    for y in range(16):
-        for x in range(16):
-            t.px(x, y, shade(glass, t.rng.randint(-6, 6)))
-    for (x, y) in ((2 + i, 12 - i) for i in range(7)):  # diagonal reflections
-        t.px(x, y, hexc("#E8FFFF", 130)); t.px(x + 1, y, hexc("#C8F4FA", 100))
-    for (x, y) in ((8 + i, 13 - i) for i in range(4)):
-        t.px(x, y, hexc("#E8FFFF", 110))
-    for i in range(2, 14):  # reinforcement wire mesh
-        if i % 4 == 0:
-            for j in range(2, 14):
-                t.px(i, j, hexc("#20303A", 190)); t.px(j, i, hexc("#20303A", 190))
-    t.brushed(0, 0, 15, 1, STEEL_DARK); t.brushed(0, 14, 15, 15, STEEL_DARK)
-    t.brushed(0, 0, 1, 15, STEEL_DARK); t.brushed(14, 0, 15, 15, STEEL_DARK)
-    t.bevel(0, 0, 15, 15, STEEL_LIGHT, GRIME, 1)
-    t.bevel(1, 1, 14, 14, GRIME, STEEL_MID, 1)
-    for (x, y) in ((0, 0), (7, 0), (14, 0), (0, 7), (14, 7), (0, 14), (7, 14), (14, 14)):
-        t.px(x, y, HAZARD_Y if (x + y) % 14 == 0 else STEEL_HI)
-        t.px(x + 1, y + 1, GRIME)
-    return t
+def touches(face, fr, to):
+    return ((face == "north" and fr[2] <= 0) or (face == "south" and to[2] >= 16) or
+            (face == "west" and fr[0] <= 0) or (face == "east" and to[0] >= 16) or
+            (face == "down" and fr[1] <= 0) or (face == "up" and to[1] >= 16))
 
 
-def graphite_side():
-    """Machined graphite with hexagonal grooves; the clamp bands are separate 3D elements."""
-    t = Tex(seed=220)
-    base = hexc("#2A2D30")
-    for y in range(16):
-        for x in range(16):
-            t.px(x, y, shade(base, t.rng.randint(-5, 5)))
-    for y in range(16):  # staggered hex groove lattice
-        for x in range(16):
-            row = y // 4
-            off = 2 if row % 2 else 0
-            if y % 4 == 0 or ((x + off) % 4 == 0 and y % 4 != 0):
-                t.px(x, y, hexc("#16181A"))
-            elif y % 4 == 1:
-                t.px(x, y, hexc("#3C4044"))
-    t.bevel(0, 0, 15, 15, hexc("#4A4F54"), hexc("#0E0F10"), 1)
-    return t
+def cube(fr, to, tex, faces_=None, cull="auto", uvs=None, light=None, name=None, rot=None):
+    """Element with projected UVs. tex: '#var' or {face: '#var' | None}."""
+    e = {"from": [round(v, 3) for v in fr], "to": [round(v, 3) for v in to], "faces": {}}
+    for f in (faces_ or DIRS):
+        t = tex.get(f) if isinstance(tex, dict) else tex
+        if t is None:
+            continue
+        face = {"uv": (uvs or {}).get(f) or default_uv(f, fr, to), "texture": t}
+        if (cull == "auto" and touches(f, fr, to)) or (isinstance(cull, (list, tuple, set)) and f in cull):
+            face["cullface"] = f
+        e["faces"][f] = face
+    if light:
+        e["neoforge_data"] = {"block_light": light, "sky_light": light}
+    if name:
+        e["name"] = name
+    if rot:
+        e["rotation"] = rot
+    return e
 
 
-def graphite_top():
-    t = Tex(seed=221)
-    for y in range(16):
-        for x in range(16):
-            t.px(x, y, shade(hexc("#26292C"), t.rng.randint(-5, 5)))
-    for (cx, cy) in ((4, 4), (11, 4), (4, 11), (11, 11), (8, 8)):  # moderator channels
+# ============================================================================= connected-texture geometry
+def edges_of(face):
+    return [d for d in DIRS if AXIS[d] != AXIS[face]]
+
+
+def corner_pairs(face):
+    es = edges_of(face)
+    return [(a, b) for i, a in enumerate(es) for b in es[i + 1:] if AXIS[a] != AXIS[b]]
+
+
+def slab(face, depth):
+    fr, to = [0.0, 0.0, 0.0], [16.0, 16.0, 16.0]
+    a = AXIS[face]
+    if POS[face]:
+        fr[a], to[a] = 16.0, 16.0 + depth
+    else:
+        fr[a], to[a] = -depth, 0.0
+    return fr, to
+
+
+def restrict(fr, to, edge, width):
+    a = AXIS[edge]
+    if POS[edge]:
+        fr[a] = 16.0 - width
+    else:
+        to[a] = width
+
+
+def strip_el(face, edge, width, depth, tex="#strip"):
+    fr, to = slab(face, depth)
+    restrict(fr, to, edge, width)
+    return cube(fr, to, tex, faces_=[f for f in DIRS if f != OPP[face]], name=f"frame_{face}_{edge}")
+
+
+def corner_el(face, e1, e2, size, depth, tex="#corner"):
+    fr, to = slab(face, depth)
+    restrict(fr, to, e1, size)
+    restrict(fr, to, e2, size)
+    return cube(fr, to, tex, faces_=[f for f in DIRS if f != OPP[face]], name=f"cap_{face}_{e1}_{e2}")
+
+
+class CTM:
+    """Connected textures: seamless base + exterior frame strips/corner caps toggled by the 6 connection props."""
+
+    def __init__(self, prefix, frame_tex, corner_tex, particle, width, depth=0.25, corner=4, cdepth=0.5,
+                 render_type=None):
+        self.prefix, self.frame, self.corner, self.particle = prefix, frame_tex, corner_tex, particle
+        self.width, self.depth, self.csize, self.cdepth, self.rt = width, depth, corner, cdepth, render_type
+
+    def _model(self, elements, textures):
+        m = {"parent": BLOCK_PARENT, "textures": dict({"particle": T(self.particle)}, **textures), "elements": elements}
+        if self.rt:
+            m["render_type"] = self.rt
+        return m
+
+    def write_parts(self):
+        for f in DIRS:
+            for e in edges_of(f):
+                write_json(MODELS_BLOCK, f"{self.prefix}_frame_{f}_{e}",
+                           self._model([strip_el(f, e, self.width, self.depth)], {"strip": T(self.frame)}))
+            for e1, e2 in corner_pairs(f):
+                write_json(MODELS_BLOCK, f"{self.prefix}_cap_{f}_{e1}_{e2}",
+                           self._model([corner_el(f, e1, e2, self.csize, self.cdepth)], {"corner": T(self.corner)}))
+
+    def multipart(self):
+        parts = []
+        for f in DIRS:
+            for e in edges_of(f):
+                parts.append({"when": {f: "false", e: "false"}, "apply": {"model": T(f"{self.prefix}_frame_{f}_{e}")}})
+            for e1, e2 in corner_pairs(f):
+                parts.append({"when": {f: "false", e1: "false", e2: "false"},
+                              "apply": {"model": T(f"{self.prefix}_cap_{f}_{e1}_{e2}")}})
+        return parts
+
+    def all_frame_elements(self):
+        els = []
+        for f in DIRS:
+            for e in edges_of(f):
+                els.append(strip_el(f, e, self.width, self.depth))
+            for e1, e2 in corner_pairs(f):
+                els.append(corner_el(f, e1, e2, self.csize, self.cdepth))
+        return els
+
+    def item_model(self, base_elements, base_textures):
+        tex = dict(base_textures)
+        tex.update({"strip": T(self.frame), "corner": T(self.corner)})
+        return self._model(base_elements + self.all_frame_elements(), tex)
+
+
+# ============================================================================= texture building blocks
+def plate(t, x0, y0, x1, y1, base=STEEL, var=6, streak=3):
+    t.brushed(x0, y0, x1, y1, base, var=var, streak=streak)
+
+
+def bolt(t, x, y, c=STEEL_HI, ring=GRIME):
+    """2x2 domed hex bolt."""
+    t.px(x, y, c)
+    t.px(x + 1, y, mix(c, STEEL_LIGHT, 0.5))
+    t.px(x, y + 1, mix(c, STEEL_LIGHT, 0.6))
+    t.px(x + 1, y + 1, ring)
+
+
+def brass_bolt(t, x, y):
+    bolt(t, x, y, BRASS_LIGHT, BRASS_DARK)
+
+
+def rust_drip(t, x, y, length, strength=0.7):
+    for i in range(length):
+        k = strength * (1.0 - i / float(length + 1))
+        c = t.get(x, (y + i) % t.h)
+        t.px(x, (y + i) % t.h, mix(c, RUST if i % 2 == 0 else RUST_LIGHT, k))
+        if i == 0:
+            t.px(x + 1, y, mix(t.get((x + 1) % t.w, y), RUST_DARK, k * 0.6))
+
+
+def rust_patch(t, cx, cy, r, rng):
+    for y in range(int(cy - r - 1), int(cy + r + 2)):
+        for x in range(int(cx - r - 1), int(cx + r + 2)):
+            d = math.hypot(x - cx, y - cy) + rng.random() * 0.9
+            if d <= r:
+                c = t.get(x % t.w, y % t.h)
+                pick = RUST_HI if d < r * 0.3 else (RUST_LIGHT if d < r * 0.65 else RUST_DARK)
+                t.px(x % t.w, y % t.h, mix(c, pick, 0.75))
+
+
+def weather(t, n, rust=True):
+    t.grime(n, rust=rust)
+
+
+def write_tex(t, name, folder=None):
+    t.save(folder or TEX_BLOCK, name)
+
+
+def animate(fn, frames, name, frametime=4, interpolate=False, folder=None):
+    strip = Tex(16, 16 * frames)
+    for f in range(frames):
+        strip.im.paste(fn(f).im, (0, 16 * f))
+    strip.save(folder or TEX_BLOCK, name, frames=frames, frametime=frametime, interpolate=interpolate)
+
+
+# ============================================================================= reactor casing (forged shell)
+def casing_base(stencil=False):
+    """Seamless forged steel plating: staggered 16x8 plates, horizontal weld seam, bolts, rust drips."""
+    t = Tex(seed=101)
+    plate(t, 0, 0, 15, 15, STEEL)
+    for x in range(16):
+        t.px(x, 7, shade(STEEL_LIGHT, -6))          # top plate lower lip highlight
+        t.px(x, 8, GRIME)                           # weld seam
+        t.px(x, 9, shade(STEEL_DARK, 4))
+    for y in range(0, 7):
+        t.px(11, y, GRIME)
+        t.px(12, y, STEEL_MID)
+    for y in range(9, 16):
+        t.px(3, y, GRIME)
+        t.px(4, y, STEEL_MID)
+    for (x, y) in ((9, 2), (13, 2), (9, 5), (13, 5), (1, 11), (5, 11), (1, 14), (5, 14)):
+        bolt(t, x, y)
+    rng = random.Random(102)
+    rust_drip(t, 13, 7, 0)
+    rust_drip(t, 9, 7, 5, 0.55)
+    rust_drip(t, 13, 4, 3, 0.5)
+    rust_drip(t, 5, 13, 3, 0.6)
+    rust_patch(t, 7.5, 12.5, 1.8, rng)
+    rust_patch(t, 1.5, 3.5, 1.2, rng)
+    weather(t, 22)
+    if stencil:  # worn yellow trefoil stencil
+        st = Tex(seed=103)
+        st.trefoil(5.0, 3.8, 2.6)
         for y in range(16):
             for x in range(16):
-                d = math.hypot(x + 0.5 - cx, y + 0.5 - cy)
-                if d <= 1.6:
-                    t.px(x, y, hexc("#0B0C0D"))
-                elif d <= 2.3:
-                    t.px(x, y, hexc("#454A4F"))
-    t.bevel(0, 0, 15, 15, hexc("#4A4F54"), hexc("#0E0F10"), 1)
+                c = st.get(x, y)
+                if c[3] and (x + y * 3) % 7 != 0:
+                    t.px(x, y, mix(t.get(x, y), c, 0.78))
     return t
 
 
-def clamp_band():
-    t = Tex(seed=222)
-    t.brushed(0, 0, 15, 15, BRASS, var=8)
+def shell_frame():
+    """Exterior perimeter band of the shell (used only where the shell ends): hazard chevrons + seam."""
+    t = Tex(seed=110)
+    plate(t, 0, 0, 15, 15, STEEL_DARK)
     for y in range(16):
-        t.px(0, y, BRASS_LIGHT); t.px(15, y, BRASS_DARK)
-    for x in range(16):
-        t.px(x, 0, BRASS_LIGHT); t.px(x, 15, BRASS_DARK)
-    for (x, y) in ((3, 7), (12, 7)):
-        t.px(x, y, STEEL_HI); t.px(x + 1, y + 1, GRIME)
+        for x in range(16):
+            d = min(x, y, 15 - x, 15 - y)
+            if d == 0:
+                t.px(x, y, shade(STEEL_LIGHT, t.rng.randint(-6, 4)))
+            elif d in (1, 2):
+                on = ((x + y) // 2) % 2 == 0
+                c = HAZARD_Y if on else HAZARD_K
+                t.px(x, y, shade(c, t.rng.randint(-10, 3)))
+            elif d == 3:
+                t.px(x, y, GRIME)
+    for i in (1, 6, 9, 14):  # scuffs
+        t.px(i, 1, mix(t.get(i, 1), STEEL_MID, 0.6))
+        t.px(14, i, mix(t.get(14, i), RUST, 0.5))
     return t
 
 
+def shell_corner():
+    """Forged corner caps: brass-trimmed steel blocks with a heavy bolt (sampled per corner)."""
+    t = Tex(seed=120)
+    plate(t, 0, 0, 15, 15, STEEL)
+    for (x0, y0) in ((0, 0), (12, 0), (0, 12), (12, 12)):
+        t.brushed(x0, y0, x0 + 3, y0 + 3, STEEL_MID, var=6)
+        t.bevel(x0, y0, x0 + 3, y0 + 3, STEEL_HI, GRIME)
+        brass_bolt(t, x0 + 1, y0 + 1)
+    t.grime(6)
+    return t
+
+
+# ============================================================================= controller console
+def console(active):
+    """Front of the controller: recessed instrument panel set into the same forged plating."""
+    t = casing_base()
+    rng = random.Random(130)
+    t.brushed(2, 2, 13, 13, STEEL_DARK, var=4, streak=2)
+    t.bevel(1, 1, 14, 14, GRIME, STEEL_LIGHT)                   # recess: dark top-left, lit bottom-right
+    t.bevel(2, 2, 13, 13, shade(STEEL_DARK, -6), STEEL_MID)
+    # brass bezel around the CRT (CRT itself is a 3D element)
+    t.rect(2, 2, 13, 8, BRASS_MID)
+    t.bevel(2, 2, 13, 8, BRASS_LIGHT, BRASS_DARK)
+    t.rect(3, 3, 12, 7, GRIME)
+    # SCRAM hazard base area (3D button sits on top), left-bottom
+    t.hazard(3, 9, 6, 12, phase=1, width=1)
+    # status LEDs (green / amber / red)
+    leds = [(8, 10, U_GLOW if active else U_DARK), (10, 10, AMBER if active else hexc("#5A4210")),
+            (12, 10, hexc("#5A1010") if active else RED)]
+    for (x, y, c) in leds:
+        t.px(x, y, c)
+        t.px(x, y - 1, GRIME)
+    # bar gauge
+    for x in range(8, 13):
+        t.px(x, 12, U_MID if (active and x < 12) else (U_DEEP if not active else GRIME))
+    t.px(7, 12, BRASS_DARK)
+    t.px(13, 12, BRASS_DARK)
+    # brass push buttons
+    t.px(8, 13, BRASS_LIGHT)
+    t.px(10, 13, BRASS_LIGHT)
+    t.px(12, 13, BRASS)
+    t.px(9, 13, BRASS_DARK)
+    t.px(11, 13, BRASS_DARK)
+    # tiny trefoil plate top-right on the bezel
+    t.px(12, 9, HAZARD_Y)
+    t.px(13, 9, HAZARD_Y_DARK)
+    return t
+
+
+def screen(active, frame=0):
+    """CRT content in the top 16x8 of the sprite (the screen element maps uv 0..16 x 0..8)."""
+    t = Tex(seed=140)
+    for y in range(16):
+        for x in range(16):
+            base = hexc("#08140A") if active else hexc("#070B08")
+            t.px(x, y, shade(base, 3 if y % 2 == 0 else -2))
+    if active:
+        # moving sine trace
+        for x in range(1, 15):
+            y = 4 + int(round(2.2 * math.sin((x + frame * 2) / 15.0 * 2 * math.pi)))
+            t.px(x, y, U_GLOW)
+            t.px(x, y + 1, mix(U_DARK, hexc("#08140A"), 0.3))
+        # power bars at the right edge, changing with frame
+        for i, x in enumerate((12, 13, 14)):
+            hgt = 2 + (frame + i * 3) % 5
+            for y in range(7 - hgt, 7):
+                t.px(x, y, U_MID if y > 3 else U_GLOW)
+        # text row
+        for x in range(1, 9):
+            if (x + frame) % 3:
+                t.px(x, 1, U_DARK)
+        t.px(1 + frame % 8, 6, U_GLOW)
+    else:
+        for x in range(2, 14):
+            t.px(x, 4, hexc("#123A16"))
+        if frame % 2 == 0:
+            t.px(2, 2, U_DARK)
+            t.px(3, 2, U_DARK)
+    # glass glare & rounded CRT corners
+    t.px(1, 1, mix(t.get(1, 1), hexc("#C8FFD0"), 0.25))
+    t.px(2, 1, mix(t.get(2, 1), hexc("#C8FFD0"), 0.15))
+    for (x, y) in ((0, 0), (15, 0), (0, 7), (15, 7)):
+        t.px(x, y, GRIME)
+    return t
+
+
+def scram_cap():
+    t = Tex(seed=150)
+    for y in range(16):
+        for x in range(16):
+            d = math.hypot(x - 6.0, y - 6.0)
+            t.px(x, y, shade(mix(RED_LIGHT, RED_DARK, min(1.0, d / 14.0)), t.rng.randint(-6, 6)))
+    return t
+
+
+def hazard_tex(seed=151):
+    t = Tex(seed=seed)
+    t.hazard(0, 0, 15, 15, width=3)
+    t.bevel(0, 0, 15, 15, HAZARD_Y_DARK, GRIME)
+    return t
+
+
+def brass_tex(seed=152):
+    t = Tex(seed=seed)
+    t.brushed(0, 0, 15, 15, BRASS, var=10, streak=4)
+    for x in range(16):
+        t.px(x, 0, BRASS_LIGHT)
+        t.px(x, 15, BRASS_DARK)
+    return t
+
+
+# ============================================================================= armoured glass
+def glass_core():
+    """Seamless wired reactor glass (translucent, diagonal reinforcement mesh)."""
+    t = Tex(seed=160)
+    for y in range(16):
+        for x in range(16):
+            t.px(x, y, (150, 200, 175, 46))
+    for y in range(16):
+        for x in range(16):
+            if (x + y) % 8 == 0 or (x - y) % 8 == 0:
+                t.px(x, y, (40, 48, 56, 150))
+    for i in range(4):  # glare streaks
+        t.px(3 + i, 2 + i, (220, 255, 235, 110))
+        t.px(10 + i // 2, 9 + i, (220, 255, 235, 70))
+    return t
+
+
+def glass_frame():
+    t = Tex(seed=170)
+    plate(t, 0, 0, 15, 15, STEEL_MID)
+    for y in range(16):
+        for x in range(16):
+            d = min(x, y, 15 - x, 15 - y)
+            if d == 0:
+                t.px(x, y, STEEL_HI)
+            elif d == 1:
+                t.px(x, y, shade(STEEL_MID, t.rng.randint(-6, 6)))
+            elif d == 2:
+                t.px(x, y, GRIME)
+    for i in (3, 7, 11):  # bolts along the band
+        for (x, y) in ((i, 1), (1, i), (i + 1, 14), (14, i + 1)):
+            t.px(x, y, BRASS_LIGHT)
+    rng = random.Random(171)
+    for _ in range(6):
+        x, y = rng.randint(0, 15), rng.choice((0, 1, 14, 15))
+        t.px(x, y, RUST_LIGHT)
+        t.px(y, x, RUST)
+    return t
+
+
+def glass_corner():
+    t = shell_corner()
+    return t
+
+
+# ============================================================================= water radiator
+def radiator_water(frame):
+    t = Tex(seed=180)
+    for y in range(16):
+        for x in range(16):
+            w = math.sin((x + y * 0.5 + frame * 2) / 16.0 * 2 * math.pi) + math.sin((y - frame * 2) / 8.0 * 2 * math.pi) * 0.5
+            t.px(x, y, mix(WATER_DARK, WATER_LIGHT, 0.45 + 0.3 * w))
+    return t
+
+
+def radiator_fin():
+    """Seamless vertical copper fin (continues across stacked radiators)."""
+    t = Tex(seed=190)
+    for y in range(16):
+        for x in range(16):
+            band = (y % 4)
+            c = [COPPER_LIGHT, COPPER, COPPER, COPPER_DARK][band]
+            t.px(x, y, shade(c, t.rng.randint(-6, 6)))
+    for y in range(0, 16, 4):
+        for x in range(16):
+            if (x * 7 + y) % 11 == 0:
+                t.px(x, y, mix(t.get(x, y), hexc("#4F8F6A"), 0.5))  # verdigris
+    return t
+
+
+def radiator_frame():
+    t = Tex(seed=200)
+    plate(t, 0, 0, 15, 15, STEEL)
+    for y in range(16):
+        for x in range(16):
+            d = min(x, y, 15 - x, 15 - y)
+            if d == 0:
+                t.px(x, y, COPPER_LIGHT)
+            elif d == 1:
+                t.px(x, y, shade(COPPER, t.rng.randint(-8, 6)))
+            elif d == 2:
+                t.px(x, y, COPPER_DARK)
+    for i in (2, 6, 10, 13):
+        for (x, y) in ((i, 1), (1, i), (i, 14), (14, i)):
+            t.px(x, y, BRASS_LIGHT)
+    return t
+
+
+def radiator_corner():
+    t = Tex(seed=210)
+    t.brushed(0, 0, 15, 15, BRASS, var=8)
+    for (x0, y0) in ((0, 0), (12, 0), (0, 12), (12, 12)):
+        t.bevel(x0, y0, x0 + 3, y0 + 3, BRASS_LIGHT, BRASS_DARK)
+        bolt(t, x0 + 1, y0 + 1, STEEL_HI, GRIME)
+    return t
+
+
+# ============================================================================= heat port
 def heat_port_face():
-    """Casing plate with a recessed copper/steel thermal socket (aligned with the 5..11 heat pipe arm)."""
-    t = casing_side()
+    t = casing_base()
+    rng = random.Random(220)
+    # hazard ring
     for y in range(16):
         for x in range(16):
             d = math.hypot(x + 0.5 - 8, y + 0.5 - 8)
-            if d <= 3.0:
-                t.px(x, y, mix(GRIME, HOT_DARK, 0.25 * (1 - d / 3.0)))
-            elif d <= 5.6:
-                t.px(x, y, mix(COPPER_LIGHT, COPPER_DARK, (x + y) / 30.0))
-            elif d <= 6.4:
-                t.px(x, y, BRASS_DARK)
-    for (x, y) in ((8, 2), (2, 8), (13, 8), (8, 13)):
-        t.px(x, y, BRASS_LIGHT)
+            if 6.0 <= d < 7.4:
+                ang = math.atan2(y + 0.5 - 8, x + 0.5 - 8)
+                on = int((ang + math.pi) / (math.pi / 6)) % 2 == 0
+                t.px(x, y, HAZARD_Y if on else HAZARD_K)
+            elif 4.2 <= d < 6.0:
+                t.px(x, y, mix(COPPER_DARK, COPPER_LIGHT, 0.3 + 0.5 * (x + y) / 30.0))
+            elif d < 4.2:
+                t.px(x, y, mix(hexc("#2A1408"), HOT, max(0.0, 0.6 - d / 7.0)))
+    for (x, y) in ((7, 2), (2, 7), (12, 7), (7, 12)):
+        brass_bolt(t, x, y)
+    t.px(7, 7, HOT_LIGHT)
+    t.px(8, 8, HOT)
     return t
 
 
-def port_flange():
-    t = Tex(seed=231)
-    t.brushed(0, 0, 15, 15, COPPER, var=10)
-    t.bevel(0, 0, 15, 15, COPPER_LIGHT, COPPER_DARK, 1)
-    t.bevel(5, 5, 10, 10, COPPER_DARK, COPPER_LIGHT, 1)
-    t.rect(6, 6, 9, 9, GRIME)
-    for (x, y) in ((2, 2), (12, 2), (2, 12), (12, 12)):
-        t.rivet(x, y)
+def copper_tex(seed=230):
+    t = Tex(seed=seed)
+    t.brushed(0, 0, 15, 15, COPPER, var=10, streak=4)
+    t.bevel(0, 0, 15, 15, COPPER_LIGHT, COPPER_DARK)
+    for (x, y) in ((1, 1), (13, 1), (1, 13), (13, 13)):
+        brass_bolt(t, x, y)
     return t
 
 
-def controller_front():
-    t = casing_side()
-    t.trefoil(5, 5, 2.6)
+# ============================================================================= steam generator
+def sg_base():
+    t = Tex(seed=300)
+    plate(t, 0, 0, 15, 15, STEEL_MID)
+    t.bevel(0, 0, 15, 15, STEEL_HI, GRIME)
+    for x in range(1, 15, 3):
+        bolt(t, x, 1)
+        bolt(t, x, 13)
+    t.hazard(2, 5, 13, 9, width=2)  # hazard band on the plinth (visible 3px high)
+    weather(t, 12)
     return t
 
 
-def controller_screen(active, frame=0):
-    t = Tex(seed=240 + frame)
+def sg_drum():
+    """Boiler drum: dark riveted steel with brass bands at rows 2-3 and 12-13 and pressure seams."""
+    t = Tex(seed=310)
+    prof = [0.2, 0.4, 0.6, 0.75, 0.85, 0.9, 0.85, 0.75, 0.65, 0.55, 0.45, 0.4, 0.35, 0.3, 0.25, 0.2]
     for y in range(16):
         for x in range(16):
-            if active:
-                c = mix(U_DEEP, U_DARK, 0.3 + 0.2 * math.sin((y + frame) * 1.3))
-            else:
-                c = hexc("#0F1712")
-            t.px(x, y, shade(c, t.rng.randint(-4, 4)))
-    if active:  # scrolling green telemetry bars + waveform
-        for i, h in enumerate((5, 9, 7, 12, 10, 6, 11)):
-            x = 2 + i * 2
-            hh = max(2, (h + frame * 3 + i) % 12)
-            for y in range(14 - hh, 14):
-                t.px(x, y, U_GLOW if y > 14 - hh + 1 else hexc("#D8FFC8"))
+            t.px(x, y, shade(mix(STEEL_DARK, STEEL_LIGHT, prof[x] * 0.7), t.rng.randint(-5, 5)))
+    for y in (2, 3, 12, 13):
         for x in range(16):
-            y = 3 + int(1.5 + 1.5 * math.sin((x + frame * 2) / 2.0))
-            t.px(x, y, U_MID)
-    else:
-        for x in range(2, 14, 3):
-            t.px(x, 12, hexc("#22382A"))
-    t.bevel(0, 0, 15, 15, GRIME, STEEL_MID, 1)
+            t.px(x, y, mix(BRASS_DARK, BRASS_LIGHT, prof[x]) if y in (2, 12) else mix(BRASS_DARK, BRASS, prof[x]))
+    for x in range(1, 16, 3):
+        t.px(x, 7, STEEL_HI)
+        t.px(x, 8, GRIME)
+    rust_drip(t, 4, 8, 3, 0.5)
+    rust_drip(t, 11, 4, 4, 0.45)
+    weather(t, 10)
     return t
 
 
-def scram_button():
-    t = Tex(seed=250)
+def sg_top():
+    t = Tex(seed=320)
+    plate(t, 0, 0, 15, 15, STEEL)
+    t.bevel(0, 0, 15, 15, STEEL_HI, GRIME)
+    t.bevel(4, 4, 11, 11, GRIME, STEEL_LIGHT)
+    for (x, y) in ((1, 1), (13, 1), (1, 13), (13, 13), (7, 1), (1, 7), (13, 7), (7, 13)):
+        bolt(t, x, y)
+    weather(t, 10)
+    return t
+
+
+def sg_gauge():
+    t = Tex(seed=330)
+    t.rect(0, 0, 15, 15, BRASS_MID)
     for y in range(16):
         for x in range(16):
-            d = math.hypot(x + 0.5 - 8, y + 0.5 - 8) / 8.0
-            t.px(x, y, mix(hexc("#FF5A4A"), hexc("#7A1010"), d))
-    t.bevel(0, 0, 15, 15, hexc("#FF8A7A"), hexc("#4A0808"), 1)
+            d = math.hypot(x + 0.5 - 8, y + 0.5 - 8)
+            if d <= 7.8:
+                t.px(x, y, BRASS_LIGHT if d > 6.6 else (BRASS_DARK if d > 5.8 else hexc("#EDE6CF")))
+    for a in range(-135, 136, 45):
+        r = math.radians(a - 90)
+        t.px(int(8 + 4.8 * math.cos(r)), int(8 + 4.8 * math.sin(r)), GRIME)
+    for i in range(5):  # needle into the red zone
+        t.px(8 + i, 8 - i // 2, RED)
+    for y in range(9, 13):  # red zone arc
+        t.px(13, y - 4, RED)
+    t.px(7, 7, GRIME)
+    t.px(8, 8, GRIME)
     return t
 
 
-def casing_model():
-    return {"parent": "minecraft:block/cube_bottom_top",
-            "textures": {"side": f"{MOD}:block/reactor_casing_side", "top": f"{MOD}:block/reactor_casing_top",
-                         "bottom": f"{MOD}:block/reactor_casing_top", "particle": f"{MOD}:block/reactor_casing_side"}}
+def sg_valve():
+    t = Tex(seed=340)
+    t.rect(0, 0, 15, 15, RED_DARK)
+    for y in range(16):
+        for x in range(16):
+            if (x + y) % 5 == 0:
+                t.px(x, y, RED)
+    t.bevel(0, 0, 15, 15, RED_LIGHT, RED_DARK)
+    return t
 
 
-def glass_model():
-    return {"parent": "minecraft:block/cube_all", "render_type": "minecraft:translucent",
-            "textures": {"all": f"{MOD}:block/reactor_glass", "particle": f"{MOD}:block/reactor_glass"}}
+# ============================================================================= turbine
+def turbine_housing():
+    t = Tex(seed=400)
+    prof = [0.25, 0.45, 0.65, 0.8, 0.9, 0.85, 0.75, 0.65, 0.55, 0.5, 0.45, 0.4, 0.35, 0.3, 0.25, 0.2]
+    for y in range(16):
+        for x in range(16):
+            t.px(x, y, shade(mix(STEEL_DARK, STEEL_LIGHT, prof[y] * 0.75), t.rng.randint(-5, 5)))
+    # recessed stator vents
+    for y in (4, 7, 10):
+        for x in range(4, 12):
+            t.px(x, y, GRIME)
+            t.px(x, y + 1, STEEL_DARK)
+    t.bevel(3, 3, 12, 12, GRIME, STEEL_HI)
+    for (x, y) in ((1, 1), (13, 1), (1, 13), (13, 13)):
+        bolt(t, x, y)
+    rust_drip(t, 13, 3, 4, 0.5)
+    weather(t, 10)
+    return t
 
 
-def graphite_model():
-    S, T, B = "#side", "#top", "#band"
-    e = [box([0, 0, 0], [16, 16, 16], S, per={"up": T, "down": T}, cull=("north", "south", "east", "west", "up", "down"), name="graphite_body")]
-    for (y0, y1) in ((2, 4), (12, 14)):
-        e.append(box([-0.25, y0, -0.25], [16.25, y1, 16.25], B, skip=("up", "down"), name="clamp_band"))
-    for (x, z) in ((-0.5, 7), (16, 7), (7, -0.5), (7, 16)):  # clamp bolts
-        e.append(box([x, 12.25, z], [x + 0.5 if x != 7 else x + 2, 13.75, z + 2 if x != 7 else z + 0.5], B, name="clamp_bolt"))
-    return {"parent": "minecraft:block/block", "ambientocclusion": True,
-            "textures": {"particle": f"{MOD}:block/graphite_moderator_side", "side": f"{MOD}:block/graphite_moderator_side",
-                         "top": f"{MOD}:block/graphite_moderator_top", "band": f"{MOD}:block/graphite_clamp_band"},
-            "elements": e}
+def turbine_panel():
+    t = Tex(seed=410)
+    plate(t, 0, 0, 15, 15, STEEL_MID)
+    t.bevel(0, 0, 15, 15, STEEL_HI, GRIME)
+    for (x, y) in ((1, 1), (13, 1), (1, 13), (13, 13)):
+        brass_bolt(t, x, y)
+    for x in range(4, 12):
+        t.px(x, 7, HAZARD_Y if (x // 2) % 2 else HAZARD_K)
+    return t
+
+
+def turbine_rib():
+    t = Tex(seed=420)
+    for y in range(16):
+        for x in range(16):
+            t.px(x, y, shade(mix(STEEL_MID, STEEL_HI, 0.5 if (x + y) % 16 < 8 else 0.2), t.rng.randint(-6, 6)))
+    return t
+
+
+def turbine_back():
+    t = Tex(seed=430)
+    t.brushed(0, 0, 15, 15, BRASS_MID, var=8)
+    t.bevel(0, 0, 15, 15, BRASS_LIGHT, BRASS_DARK)
+    t.rect(3, 3, 12, 12, STEEL_DARK)
+    for y in range(4, 12):
+        for x in range(4, 12):
+            if (x + y) % 3 == 0:
+                t.px(x, y, GRIME)   # intake grille
+    for (x, y) in ((1, 1), (13, 1), (1, 13), (13, 13), (7, 1), (1, 7), (13, 7), (7, 13)):
+        bolt(t, x, y, STEEL_HI, BRASS_DARK)
+    return t
+
+
+def turbine_front():
+    t = Tex(seed=440)
+    t.brushed(0, 0, 15, 15, STEEL, var=6)
+    t.bevel(0, 0, 15, 15, STEEL_HI, GRIME)
+    for y in range(16):
+        for x in range(16):
+            d = math.hypot(x + 0.5 - 8, y + 0.5 - 8)
+            if 5.0 <= d < 7.2:
+                t.px(x, y, mix(BRASS_DARK, BRASS_LIGHT, 0.3 + 0.5 * (16 - x - y) / 30.0 + 0.2))
+    for (x, y) in ((1, 1), (13, 1), (1, 13), (13, 13)):
+        bolt(t, x, y)
+    return t
+
+
+def turbine_shaft():
+    t = Tex(seed=450)
+    for y in range(16):
+        for x in range(16):
+            t.px(x, y, mix(STEEL_MID, STEEL_HI, 0.5 + 0.4 * math.sin(x / 16.0 * math.pi)))
+    for x in range(16):
+        t.px(x, 7, GRIME)
+    return t
+
+
+# ============================================================================= corium
+def corium(frame):
+    t = Tex(seed=500)
+    for y in range(16):
+        for x in range(16):
+            t.px(x, y, shade(hexc("#1E1A16"), t.rng.randint(-8, 8)))
+    rng = random.Random(501)
+    cracks = []
+    for _ in range(6):
+        x, y = rng.randint(0, 15), rng.randint(0, 15)
+        for _ in range(8):
+            cracks.append((x % 16, y % 16))
+            x += rng.choice((-1, 0, 1))
+            y += rng.choice((0, 1))
+    g = 0.5 + 0.5 * math.sin(frame / 6.0 * 2 * math.pi)
+    for i, (x, y) in enumerate(cracks):
+        k = (i % 4) / 3.0
+        t.px(x, y, mix(U_DARK, U_GLOW, 0.35 + 0.65 * g * k))
+    for (x, y) in ((3, 4), (11, 2), (6, 12), (13, 10)):
+        t.px(x, y, mix(HOT_DARK, HOT_LIGHT, g))
+    return t
+
+
+def logo():
+    big = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
+    base = console(True).im.copy()
+    scr = screen(True, 2).im
+    for y in range(3, 8):
+        for x in range(3, 13):
+            base.putpixel((x, y), scr.getpixel((x, y - 2)))
+    big.paste(base.resize((128, 128), Image.NEAREST), (0, 0))
+    return big
+
+
+# ============================================================================= models
+SHELL = CTM("shell", "reactor_shell_frame", "reactor_shell_corner", "reactor_casing", width=4)
+GLASS = CTM("glass", "reactor_glass_frame", "reactor_glass_corner", "reactor_glass", width=3,
+            render_type="minecraft:translucent")
+RADIATOR = CTM("radiator", "water_radiator_frame", "water_radiator_corner", "water_radiator_fin", width=3,
+               render_type="minecraft:translucent")
+
+
+def casing_base_model(stencil):
+    tex = T("reactor_casing_stencil" if stencil else "reactor_casing")
+    return {"parent": BLOCK_PARENT, "textures": {"particle": tex, "base": tex},
+            "elements": [cube([0, 0, 0], [16, 16, 16], "#base")]}
+
+
+def controller_elements(active):
+    light = 15 if active else None
+    els = [
+        cube([0, 0, 0], [16, 16, 16], {"north": "#console", "south": "#base", "east": "#base", "west": "#base",
+                                       "up": "#base", "down": "#base"}, name="hull"),
+        cube([3.5, 8.5, -0.6], [12.5, 13, 0], {"north": "#screen", "east": "#brass", "west": "#brass",
+                                               "up": "#brass", "down": "#brass"},
+             uvs={"north": [0, 0, 16, 8]}, light=light, cull=None, name="crt"),
+        cube([9, 3, -0.4], [13, 7, 0], {"north": "#hazard", "east": "#hazard", "west": "#hazard", "up": "#hazard",
+                                         "down": "#hazard"}, uvs={"north": [0, 0, 16, 16]}, cull=None, name="scram_base"),
+        cube([9.75, 3.75, -1.4], [12.25, 6.25, -0.4], {"north": "#scram", "east": "#scram", "west": "#scram",
+                                                       "up": "#scram", "down": "#scram"}, cull=None, name="scram"),
+        cube([2.5, 4.5, -0.3], [7.5, 5.5, 0], "#brass", faces_=["north", "east", "west", "up", "down"], cull=None,
+             name="handle"),
+    ]
+    return els
+
+
+def controller_textures(active):
+    return {"particle": T("reactor_casing"), "base": T("reactor_casing"),
+            "console": T("reactor_console_active" if active else "reactor_console"),
+            "screen": T("reactor_screen_active" if active else "reactor_screen"),
+            "hazard": T("reactor_hazard"), "scram": T("reactor_scram"), "brass": T("reactor_brass")}
+
+
+def glass_base_model():
+    return {"parent": BLOCK_PARENT, "render_type": "minecraft:translucent",
+            "textures": {"particle": T("reactor_glass"), "glass": T("reactor_glass")},
+            "elements": [cube([0, 0, 0], [16, 16, 16], "#glass")]}
+
+
+def radiator_base_elements():
+    els = [cube([0, 0, 0], [16, 16, 16], "#water", name="water")]
+    for x in (2.5, 7.5, 12.5):
+        els.append(cube([x, 0, 0], [x + 1, 16, 16], "#fin", name="fin"))
+    els.append(cube([0, 7.5, 0], [16, 8.5, 16], {"north": "#fin", "south": "#fin", "east": "#fin", "west": "#fin",
+                                                  "up": None, "down": None}, name="tie_bar"))
+    return els
+
+
+def radiator_textures():
+    return {"particle": T("water_radiator_fin"), "water": T("water_radiator_water"), "fin": T("water_radiator_fin")}
 
 
 def heat_port_model():
-    C, F, P, T = "#casing", "#face", "#flange", "#top"
+    return {"parent": BLOCK_PARENT,
+            "textures": {"particle": T("reactor_casing"), "base": T("reactor_casing"),
+                         "port": T("reactor_heat_port"), "copper": T("reactor_copper")},
+            "elements": [
+                cube([0, 0, 0], [16, 16, 16], {"north": "#port", "south": "#base", "east": "#base", "west": "#base",
+                                               "up": "#base", "down": "#base"}, name="hull"),
+                cube([3, 3, -1], [13, 13, 0], {"north": None, "east": "#copper", "west": "#copper", "up": "#copper",
+                                               "down": "#copper"}, cull=None, name="flange_ring"),
+            ]}
+
+
+def steam_generator_model():
+    """Boiler: riveted plinth, brass corner collars, banded drum with ribs, gauge, intake flanges, steam manifold."""
     e = [
-        box([0, 0, 0], [16, 16, 16], C, per={"north": F, "up": T, "down": T}, cull=("north", "south", "east", "west", "up", "down"), name="hull"),
-        box([3, 3, -1], [13, 13, 0], P, skip=("south",), name="copper_flange"),
-        box([5.5, 5.5, -1.75], [10.5, 10.5, -1], "#socket", skip=("south",), name="thermal_socket"),
+        cube([0, 0, 0], [16, 3, 16], "#base", name="plinth"),
+        cube([2, 3, 2], [14, 13, 14], {"north": "#drum", "south": "#drum", "east": "#drum", "west": "#drum",
+                                       "up": None, "down": None}, name="drum"),
+        cube([0, 13, 0], [16, 15, 16], {"north": "#base", "south": "#base", "east": "#base", "west": "#base",
+                                        "up": "#top", "down": "#top"}, name="top_chassis"),
     ]
-    return {"parent": "minecraft:block/block", "ambientocclusion": True,
-            "textures": {"particle": f"{MOD}:block/reactor_casing_side", "casing": f"{MOD}:block/reactor_casing_side",
-                         "top": f"{MOD}:block/reactor_casing_top", "face": f"{MOD}:block/reactor_heat_port_face",
-                         "flange": f"{MOD}:block/reactor_heat_port_flange", "socket": f"{MOD}:block/heat_pipe_flange"},
+    for (x, z) in ((0, 0), (13, 0), (0, 13), (13, 13)):
+        e.append(cube([x, 3, z], [x + 3, 13, z + 3], "#brass", name="collar"))
+    for y in (5, 9):
+        e.append(cube([1.5, y, 1.5], [14.5, y + 1, 14.5], {"north": "#rib", "south": "#rib", "east": "#rib",
+                                                           "west": "#rib", "up": "#rib", "down": "#rib"}, name="rib"))
+    e += [
+        cube([5, 6, 1], [11, 12, 2], {"north": "#gauge", "east": "#brass", "west": "#brass", "up": "#brass",
+                                      "down": "#brass"}, uvs={"north": [0, 0, 16, 16]}, name="gauge"),
+        cube([0, 5, 5], [1, 11, 11], {"west": "#copper", "north": "#copper", "south": "#copper", "up": "#copper",
+                                      "down": "#copper"}, uvs={"west": [0, 0, 16, 16]}, name="intake_w"),
+        cube([15, 5, 5], [16, 11, 11], {"east": "#copper", "north": "#copper", "south": "#copper", "up": "#copper",
+                                        "down": "#copper"}, uvs={"east": [0, 0, 16, 16]}, name="intake_e"),
+        cube([5, 15, 5], [11, 16, 11], "#brass", name="manifold"),
+        cube([6.5, 16, 6.5], [9.5, 17.5, 9.5], "#brass", name="nozzle"),
+        cube([6, 17.5, 7.5], [10, 18, 8.5], "#valve", name="valve_wheel"),
+    ]
+    return {"parent": BLOCK_PARENT,
+            "textures": {"particle": T("steam_generator_drum"), "base": T("steam_generator_base"),
+                         "drum": T("steam_generator_drum"), "top": T("steam_generator_top"),
+                         "brass": T("reactor_brass"), "rib": T("reactor_brass"), "gauge": T("steam_generator_gauge"),
+                         "copper": T("reactor_copper"), "valve": T("steam_generator_valve")},
             "elements": e}
 
 
-def controller_model():
-    C, F, T, SC, BT, TR = "#casing", "#front", "#top", "#screen", "#button", "#trim"
+def turbine_model():
+    """Heavy turbine housing; shaft exits the north face (rotated by FACING in the blockstate)."""
     e = [
-        box([0, 0, 0], [16, 16, 16], C, per={"north": F, "up": T, "down": T}, cull=("north", "south", "east", "west", "up", "down"), name="hull"),
-        box([7.5, 7.5, -0.75], [14.5, 14.5, 0], TR, skip=("south",), name="screen_bezel"),
-        box([8, 8, -1], [14, 14, -0.75], SC, skip=("south",), name="screen"),
-        box([10, 2, -1.25], [13.5, 5.5, 0], BT, skip=("south",), name="scram_button"),
-        box([2, 2, -0.5], [8, 3, 0], TR, skip=("south",), name="hazard_rail"),
+        cube([1, 1, 2.5], [15, 15, 14], {"north": None, "south": None, "east": "#housing", "west": "#housing",
+                                         "up": "#housing", "down": "#housing"}, name="housing"),
+        cube([0, 0, 14], [16, 16, 16], {"north": "#back", "south": "#back", "east": "#brass", "west": "#brass",
+                                        "up": "#brass", "down": "#brass"}, uvs={"north": [0, 0, 16, 16],
+                                                                                 "south": [0, 0, 16, 16]},
+             name="end_cap"),
+        cube([0, 0, 1], [16, 16, 2.5], {"north": "#front", "south": "#front", "east": "#brass", "west": "#brass",
+                                        "up": "#brass", "down": "#brass"}, uvs={"north": [0, 0, 16, 16],
+                                                                                 "south": [0, 0, 16, 16]},
+             name="front_flange"),
+        cube([4.5, 4.5, 0.25], [11.5, 11.5, 1], "#brass", name="bearing_collar"),
+        cube([6, 6, 0], [10, 10, 2], {"north": "#shaft", "east": "#shaft", "west": "#shaft", "up": "#shaft",
+                                      "down": "#shaft"}, name="shaft"),
     ]
-    return {"parent": "minecraft:block/block", "ambientocclusion": True,
-            "textures": {"particle": f"{MOD}:block/reactor_casing_side", "casing": f"{MOD}:block/reactor_casing_side",
-                         "top": f"{MOD}:block/reactor_casing_top", "front": f"{MOD}:block/reactor_controller_front",
-                         "screen": f"{MOD}:block/reactor_controller_screen", "button": f"{MOD}:block/reactor_scram_button",
-                         "trim": f"{MOD}:block/reactor_trim"},
+    for (z0, inset) in ((4, 0.5), (7, 0.25), (10, 0.5)):
+        e.append(cube([inset, inset, z0], [16 - inset, 16 - inset, z0 + 1.5],
+                      {"north": "#rib", "south": "#rib", "east": "#rib", "west": "#rib", "up": "#rib", "down": "#rib"},
+                      cull=None, name="cooling_rib"))
+    e.append(cube([15, 5, 5.5], [15.5, 11, 6.5], "#brass", faces_=["east", "north", "south", "up", "down"], cull=None,
+                  name="band_e"))
+    e.append(cube([0.5, 5, 8.5], [1, 11, 9.5], "#brass", faces_=["west", "north", "south", "up", "down"], cull=None,
+                  name="band_w"))
+    e.append(cube([5, 15, 11.5], [11, 15.4, 13.5], "#panel", faces_=["up", "north", "south", "east", "west"],
+                  uvs={"up": [0, 0, 16, 16]}, cull=None, name="inspection_panel"))
+    return {"parent": BLOCK_PARENT,
+            "textures": {"particle": T("turbine_housing"), "housing": T("turbine_housing"), "back": T("turbine_back"),
+                         "front": T("turbine_front"), "brass": T("reactor_brass"), "shaft": T("turbine_shaft"),
+                         "rib": T("turbine_rib"), "panel": T("turbine_panel")},
             "elements": e}
 
 
-def multiblock_assets():
-    casing_side().save(TEX_BLOCK, "reactor_casing_side")
-    casing_top().save(TEX_BLOCK, "reactor_casing_top")
-    reactor_glass_tex().save(TEX_BLOCK, "reactor_glass")
-    graphite_side().save(TEX_BLOCK, "graphite_moderator_side")
-    graphite_top().save(TEX_BLOCK, "graphite_moderator_top")
-    clamp_band().save(TEX_BLOCK, "graphite_clamp_band")
-    heat_port_face().save(TEX_BLOCK, "reactor_heat_port_face")
-    port_flange().save(TEX_BLOCK, "reactor_heat_port_flange")
-    controller_front().save(TEX_BLOCK, "reactor_controller_front")
-    controller_screen(False).save(TEX_BLOCK, "reactor_controller_screen")
-    animated(lambda f: controller_screen(True, f), 4, "reactor_controller_screen_active", TEX_BLOCK, frametime=6)
-    scram_button().save(TEX_BLOCK, "reactor_scram_button")
-
-    write_json(MODELS_BLOCK, "reactor_casing", casing_model())
-    write_json(MODELS_BLOCK, "reactor_glass", glass_model())
-    write_json(MODELS_BLOCK, "graphite_moderator_block", graphite_model())
-    write_json(MODELS_BLOCK, "reactor_heat_port", heat_port_model())
-    write_json(MODELS_BLOCK, "reactor", controller_model())
-    write_json(MODELS_BLOCK, "reactor_on", {"parent": f"{MOD}:block/reactor",
-                                             "textures": {"screen": f"{MOD}:block/reactor_controller_screen_active"}})
-    for b in ("reactor_casing", "reactor_glass", "graphite_moderator_block"):
-        write_json(BLOCKSTATES, b, {"variants": {"": {"model": f"{MOD}:block/{b}"}}})
-    rot6 = {"north": {}, "south": {"y": 180}, "east": {"y": 90}, "west": {"y": 270}, "up": {"x": 270}, "down": {"x": 90}}
-    write_json(BLOCKSTATES, "reactor_heat_port", {"variants": {
-        f"facing={f}": dict({"model": f"{MOD}:block/reactor_heat_port"}, **r) for f, r in rot6.items()}})
-    for b in ("reactor_casing", "reactor_glass", "graphite_moderator_block", "reactor_heat_port"):
-        write_json(MODELS_ITEM, b, {"parent": f"{MOD}:block/{b}"})
+# ============================================================================= main
+def clean_dir(folder, exts):
+    if not os.path.isdir(folder):
+        return
+    for f in os.listdir(folder):
+        if any(f.endswith(x) for x in exts):
+            os.remove(os.path.join(folder, f))
 
 
-# ----------------------------------------------------------------------------- main
 def main():
-    os.makedirs(TEX_BLOCK, exist_ok=True)
-    os.makedirs(TEX_ITEM, exist_ok=True)
-    # block textures
-    reactor_side().save(TEX_BLOCK, "reactor_side")
-    reactor_plate().save(TEX_BLOCK, "reactor_plate")
-    reactor_top().save(TEX_BLOCK, "reactor_top")
-    reactor_bottom().save(TEX_BLOCK, "reactor_bottom")
-    reactor_trim().save(TEX_BLOCK, "reactor_trim")
-    viewport(False).save(TEX_BLOCK, "reactor_viewport")
-    animated(lambda f: viewport(True, f), 4, "reactor_viewport_active", TEX_BLOCK, frametime=5)
+    for d in (TEX_BLOCK, TEX_ITEM, MODELS_BLOCK, MODELS_ITEM, BLOCKSTATES):
+        os.makedirs(d, exist_ok=True)
+    clean_dir(TEX_BLOCK, (".png", ".mcmeta"))
+    clean_dir(TEX_ITEM, (".png", ".mcmeta"))
+    clean_dir(MODELS_BLOCK, (".json",))
+    clean_dir(MODELS_ITEM, (".json",))
+    clean_dir(BLOCKSTATES, (".json",))
+
+    # ---- textures
+    casing_base().save(TEX_BLOCK, "reactor_casing")
+    casing_base(stencil=True).save(TEX_BLOCK, "reactor_casing_stencil")
+    shell_frame().save(TEX_BLOCK, "reactor_shell_frame")
+    shell_corner().save(TEX_BLOCK, "reactor_shell_corner")
+    console(False).save(TEX_BLOCK, "reactor_console")
+    console(True).save(TEX_BLOCK, "reactor_console_active")
+    animate(lambda f: screen(False, f), 2, "reactor_screen", frametime=20)
+    animate(lambda f: screen(True, f), 8, "reactor_screen_active", frametime=3)
+    scram_cap().save(TEX_BLOCK, "reactor_scram")
+    hazard_tex().save(TEX_BLOCK, "reactor_hazard")
+    brass_tex().save(TEX_BLOCK, "reactor_brass")
+    copper_tex().save(TEX_BLOCK, "reactor_copper")
+    glass_core().save(TEX_BLOCK, "reactor_glass")
+    glass_frame().save(TEX_BLOCK, "reactor_glass_frame")
+    glass_corner().save(TEX_BLOCK, "reactor_glass_corner")
+    animate(radiator_water, 8, "water_radiator_water", frametime=4, interpolate=True)
+    radiator_fin().save(TEX_BLOCK, "water_radiator_fin")
+    radiator_frame().save(TEX_BLOCK, "water_radiator_frame")
+    radiator_corner().save(TEX_BLOCK, "water_radiator_corner")
+    heat_port_face().save(TEX_BLOCK, "reactor_heat_port")
     heat_pipe("cold").save(TEX_BLOCK, "heat_pipe_cold")
     heat_pipe("warm").save(TEX_BLOCK, "heat_pipe_warm")
     animated(lambda f: heat_pipe("hot", f), 3, "heat_pipe_hot", TEX_BLOCK, frametime=6)
     heat_pipe_flange().save(TEX_BLOCK, "heat_pipe_flange")
-    radiator_frame().save(TEX_BLOCK, "water_radiator_frame")
-    radiator_glass().save(TEX_BLOCK, "water_radiator_glass")
-    animated(radiator_water, 4, "water_radiator_water", TEX_BLOCK, frametime=4)
-    radiator_fin().save(TEX_BLOCK, "water_radiator_fin")
-    steam_side().save(TEX_BLOCK, "steam_generator_side")
-    steam_top().save(TEX_BLOCK, "steam_generator_top")
-    steam_band().save(TEX_BLOCK, "steam_generator_band")
-    steam_gauge().save(TEX_BLOCK, "steam_generator_gauge")
+    sg_base().save(TEX_BLOCK, "steam_generator_base")
+    sg_drum().save(TEX_BLOCK, "steam_generator_drum")
+    sg_top().save(TEX_BLOCK, "steam_generator_top")
+    sg_gauge().save(TEX_BLOCK, "steam_generator_gauge")
+    sg_valve().save(TEX_BLOCK, "steam_generator_valve")
     turbine_housing().save(TEX_BLOCK, "turbine_housing")
-    turbine_front().save(TEX_BLOCK, "turbine_front")
+    turbine_panel().save(TEX_BLOCK, "turbine_panel")
+    turbine_rib().save(TEX_BLOCK, "turbine_rib")
     turbine_back().save(TEX_BLOCK, "turbine_back")
+    turbine_front().save(TEX_BLOCK, "turbine_front")
     turbine_shaft().save(TEX_BLOCK, "turbine_shaft")
-    animated(corium, 4, "corium", TEX_BLOCK, frametime=8)
-    # item textures
-    diag_rod(100, U_MID, U_GLOW, U_DARK).save(TEX_ITEM, "uranium_fuel_rod")
-    diag_rod(101, hexc("#4C5A4A"), hexc("#6E7C6B"), hexc("#2C352B")).save(TEX_ITEM, "depleted_fuel_rod")
+    animate(corium, 6, "corium", frametime=6, interpolate=True)
     diag_rod(102, hexc("#3B3F45"), hexc("#9AA3AD"), hexc("#1A1C20"), cap=hexc("#C23B3B"), tag=False).save(TEX_ITEM, "control_rod")
-    graphite().save(TEX_ITEM, "graphite_moderator")
-    wrench().save(TEX_ITEM, "thermal_wrench")
     logo().save(os.path.join(RES, "fissioncore_logo.png"))
 
-    # block models
-    write_json(MODELS_BLOCK, "reactor", reactor_model())
-    write_json(MODELS_BLOCK, "reactor_on", {"parent": f"{MOD}:block/reactor",
-                                             "textures": {"viewport": f"{MOD}:block/reactor_viewport_active"}})
+    # ---- connected-texture part models
+    for c in (SHELL, GLASS, RADIATOR):
+        c.write_parts()
+
+    # reactor casing
+    write_json(MODELS_BLOCK, "reactor_casing", casing_base_model(False))
+    write_json(MODELS_BLOCK, "reactor_casing_stencil", casing_base_model(True))
+    write_json(BLOCKSTATES, "reactor_casing", {"multipart": [
+        {"apply": [{"model": T("reactor_casing"), "weight": 5}, {"model": T("reactor_casing_stencil"), "weight": 1}]}
+    ] + SHELL.multipart()})
+    write_json(MODELS_ITEM, "reactor_casing", SHELL.item_model(casing_base_model(True)["elements"],
+                                                              {"base": T("reactor_casing_stencil")}))
+
+    # controller
+    for active in (False, True):
+        name = "reactor_controller" + ("_active" if active else "")
+        write_json(MODELS_BLOCK, name, {"parent": BLOCK_PARENT, "textures": controller_textures(active),
+                                       "elements": controller_elements(active)})
+    parts = []
+    for f, r in ROT4.items():
+        for active in ("false", "true"):
+            apply = {"model": T("reactor_controller" + ("_active" if active == "true" else ""))}
+            if r:
+                apply["y"] = r
+            parts.append({"when": {"facing": f, "active": active}, "apply": apply})
+    write_json(BLOCKSTATES, "reactor", {"multipart": parts + SHELL.multipart()})
+    write_json(MODELS_ITEM, "reactor", SHELL.item_model(controller_elements(True), controller_textures(True)))
+
+    # glass
+    write_json(MODELS_BLOCK, "reactor_glass", glass_base_model())
+    write_json(BLOCKSTATES, "reactor_glass", {"multipart": [{"apply": {"model": T("reactor_glass")}}] + GLASS.multipart()})
+    write_json(MODELS_ITEM, "reactor_glass", GLASS.item_model(glass_base_model()["elements"], {"glass": T("reactor_glass")}))
+
+    # water radiator
+    write_json(MODELS_BLOCK, "water_radiator", {"parent": BLOCK_PARENT, "render_type": "minecraft:translucent",
+                                               "textures": radiator_textures(), "elements": radiator_base_elements()})
+    write_json(BLOCKSTATES, "water_radiator", {"multipart": [{"apply": {"model": T("water_radiator")}}] + RADIATOR.multipart()})
+    write_json(MODELS_ITEM, "water_radiator", RADIATOR.item_model(radiator_base_elements(), radiator_textures()))
+
+    # heat port
+    write_json(MODELS_BLOCK, "reactor_heat_port", heat_port_model())
+    write_json(BLOCKSTATES, "reactor_heat_port", {"variants": {
+        f"facing={f}": dict({"model": T("reactor_heat_port")}, **r) for f, r in ROT6.items()}})
+    write_json(MODELS_ITEM, "reactor_heat_port", {"parent": T("reactor_heat_port")})
+
+    # heat pipe
     for lvl in ("cold", "warm", "hot"):
         write_json(MODELS_BLOCK, f"heat_pipe_core_{lvl}", pipe_core(lvl))
         write_json(MODELS_BLOCK, f"heat_pipe_arm_{lvl}", pipe_arm(lvl))
     write_json(MODELS_BLOCK, "heat_pipe_inventory", pipe_item())
-    write_json(MODELS_BLOCK, "water_radiator", radiator_model())
-    write_json(MODELS_BLOCK, "steam_generator", steam_generator_model())
-    write_json(MODELS_BLOCK, "kinetic_steam_turbine", turbine_model())
-    write_json(MODELS_BLOCK, "corium", {"parent": "minecraft:block/cube_all", "textures": {"all": f"{MOD}:block/corium"}})
-
-    # blockstates
-    hy = {"north": 0, "east": 90, "south": 180, "west": 270}
-    write_json(BLOCKSTATES, "reactor", {"variants": {
-        f"active={a},facing={f}": dict({"model": f"{MOD}:block/reactor" + ("_on" if a == "true" else "")},
-                                      **({"y": r} if r else {}))
-        for a in ("false", "true") for f, r in hy.items()}})
-    write_json(BLOCKSTATES, "steam_generator", {"variants": {
-        f"facing={f}": dict({"model": f"{MOD}:block/steam_generator"}, **({"y": r} if r else {})) for f, r in hy.items()}})
-    rot6 = {"north": {}, "south": {"y": 180}, "east": {"y": 90}, "west": {"y": 270}, "up": {"x": 270}, "down": {"x": 90}}
-    write_json(BLOCKSTATES, "kinetic_steam_turbine", {"variants": {
-        f"facing={f}": dict({"model": f"{MOD}:block/kinetic_steam_turbine"}, **r) for f, r in rot6.items()}})
     multipart = []
     for lvl in ("cold", "warm", "hot"):
-        multipart.append({"when": {"heat_level": lvl}, "apply": {"model": f"{MOD}:block/heat_pipe_core_{lvl}"}})
-        for d, r in rot6.items():
-            multipart.append({"when": {d: "true", "heat_level": lvl},
-                              "apply": dict({"model": f"{MOD}:block/heat_pipe_arm_{lvl}"}, **r)})
+        multipart.append({"when": {"heat_level": lvl}, "apply": {"model": T(f"heat_pipe_core_{lvl}")}})
+        for d, r in ROT6.items():
+            multipart.append({"when": {d: "true", "heat_level": lvl}, "apply": dict({"model": T(f"heat_pipe_arm_{lvl}")}, **r)})
     write_json(BLOCKSTATES, "heat_pipe", {"multipart": multipart})
-    write_json(BLOCKSTATES, "water_radiator", {"variants": {"": {"model": f"{MOD}:block/water_radiator"}}})
-    write_json(BLOCKSTATES, "corium", {"variants": {"": {"model": f"{MOD}:block/corium"}}})
+    write_json(MODELS_ITEM, "heat_pipe", {"parent": T("heat_pipe_inventory")})
 
-    # item models
-    for b in ("reactor", "water_radiator", "steam_generator", "kinetic_steam_turbine", "corium"):
-        write_json(MODELS_ITEM, b, {"parent": f"{MOD}:block/{b}"})
-    write_json(MODELS_ITEM, "heat_pipe", {"parent": f"{MOD}:block/heat_pipe_inventory"})
-    for i in ("uranium_fuel_rod", "depleted_fuel_rod", "control_rod", "graphite_moderator"):
-        write_json(MODELS_ITEM, i, {"parent": "minecraft:item/generated", "textures": {"layer0": f"{MOD}:item/{i}"}})
-    write_json(MODELS_ITEM, "thermal_wrench", {"parent": "minecraft:item/handheld",
-                                               "textures": {"layer0": f"{MOD}:item/thermal_wrench"}})
-    multiblock_assets()  # overrides the old single-block reactor model with the controller model
+    # steam generator & turbine
+    write_json(MODELS_BLOCK, "steam_generator", steam_generator_model())
+    write_json(BLOCKSTATES, "steam_generator", {"variants": {
+        f"facing={f}": dict({"model": T("steam_generator")}, **({"y": r} if r else {})) for f, r in ROT4.items()}})
+    write_json(MODELS_ITEM, "steam_generator", {"parent": T("steam_generator")})
+    write_json(MODELS_BLOCK, "kinetic_steam_turbine", turbine_model())
+    write_json(BLOCKSTATES, "kinetic_steam_turbine", {"variants": {
+        f"facing={f}": dict({"model": T("kinetic_steam_turbine")}, **r) for f, r in ROT6.items()}})
+    write_json(MODELS_ITEM, "kinetic_steam_turbine", {"parent": T("kinetic_steam_turbine")})
+
+    # corium
+    write_json(MODELS_BLOCK, "corium", {"parent": "minecraft:block/cube_all", "textures": {"all": T("corium")}})
+    write_json(BLOCKSTATES, "corium", {"variants": {"": {"model": T("corium")}}})
+    write_json(MODELS_ITEM, "corium", {"parent": T("corium")})
+
+    # items
+    write_json(MODELS_ITEM, "control_rod", {"parent": "minecraft:item/generated",
+                                            "textures": {"layer0": f"{MOD}:item/control_rod"}})
     print("FissionCore assets generated in", ASSETS)
 
 

@@ -1,0 +1,73 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "fissioncore:block/water_radiator_fin",
+    "corner": "fissioncore:block/water_radiator_corner"
+  },
+  "elements": [
+    {
+      "from": [
+        0.0,
+        0.0,
+        16.0
+      ],
+      "to": [
+        4,
+        4,
+        16.5
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            0.0,
+            12.0,
+            4.0,
+            16.0
+          ],
+          "texture": "#corner",
+          "cullface": "south"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            12.0,
+            1.0,
+            16.0
+          ],
+          "texture": "#corner"
+        },
+        "west": {
+          "uv": [
+            15.0,
+            12.0,
+            16.0,
+            16.0
+          ],
+          "texture": "#corner",
+          "cullface": "west"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            15.0,
+            4.0,
+            16.0
+          ],
+          "texture": "#corner"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            1.0
+          ],
+          "texture": "#corner",
+          "cullface": "down"
+        }
+      },
+      "name": "cap_south_west_down"
+    }
+  ],
+  "render_type": "minecraft:translucent"
+}
