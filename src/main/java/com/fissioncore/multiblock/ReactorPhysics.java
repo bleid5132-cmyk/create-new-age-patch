@@ -16,6 +16,10 @@ public final class ReactorPhysics {
     public static final double OVERHEAT = 650.0;
     public static final double CRITICAL = 900.0;
     public static final double MELTDOWN = 1200.0;
+    /** Auto-SCRAM threshold (stops the reactor, control rods 100 %). */
+    public static final double AUTO_SCRAM = OVERHEAT;
+    /** Rod cladding runs hotter than the core: +0.5 °C per HU/s produced by that rod. */
+    public static final double ROD_TEMP_PER_HU = 0.5;
     /** Seconds above {@link #MELTDOWN} before the core turns into corium (no explosion). */
     public static final int MELTDOWN_SECONDS = 30;
 

@@ -2,7 +2,9 @@ package com.fissioncore.block;
 
 import com.fissioncore.blockentity.ReactorBlockEntity;
 import com.fissioncore.registry.ModBlockEntities;
+import com.fissioncore.item.ControlRodItem;
 import com.simibubi.create.content.equipment.wrench.WrenchItem;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -33,9 +35,9 @@ import net.minecraft.world.phys.BlockHitResult;
  * Reactor Controller of the 3x3xH reactor: one block in a side wall, control console facing OUTWARD (the central
  * column is scanned behind it). Connected textures with the casing on every side, console always on its FACING side.
  * <ul>
- *   <li>Empty hand: structure check (chat) + live status (action bar).</li>
- *   <li>Sneak + empty hand: manual SCRAM trip / reset.</li>
- *   <li>Create Wrench (not sneaking): toggle auto-SCRAM.</li>
+ *   <li>Right-click (empty hand, sneaking or not, or any item): opens the controller GUI (fuel slot, gauges,
+ *       START/STOP, SCRAM, auto-SCRAM, control rods).</li>
+ *   <li>Create Wrench (not sneaking): toggle auto-SCRAM; sneak + wrench dismantles.</li>
  *   <li>Control Rod item: insert +10 % / sneak: withdraw -10 %. Redstone 0-15 = minimum insertion.</li>
  * </ul>
  */
@@ -84,18 +86,25 @@ public class ReactorBlock extends Block implements EntityBlock {
             if (!level.isClientSide && level.getBlockEntity(pos) instanceof ReactorBlockEntity reactor) reactor.toggleAutoScram(player);
             return ItemInteractionResult.sidedSuccess(level.isClientSide);
         }
-        // Empty hand -> useWithoutItem; any other held item -> let the item's own useOn() handle it.
-        return stack.isEmpty() ? ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION
-                : ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
+        // The control rod item keeps its own quick +-10 % action; anything else (or an empty hand) opens the GUI.
+        if (stack.getItem() instanceof ControlRodItem) return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
+        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (!level.isClientSide && level.getBlockEntity(pos) instanceof ReactorBlockEntity reactor) {
-            if (player.isShiftKeyDown()) reactor.toggleScram(player);
-            else reactor.reportTo(player);
+        if (!level.isClientSide && player instanceof ServerPlayer sp && level.getBlockEntity(pos) instanceof ReactorBlockEntity reactor) {
+            openGui(sp, reactor);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    /** Opens the controller GUI; an invalid structure is also explained in chat with coordinates. */
+    public static void openGui(ServerPlayer player, ReactorBlockEntity reactor) {
+        var result = reactor.revalidate();
+        if (result != null && !result.valid) reactor.reportTo(player);
+        BlockPos pos = reactor.getBlockPos();
+        player.openMenu(reactor, buf -> buf.writeBlockPos(pos));
     }
 
     @Override
@@ -111,7 +120,7 @@ public class ReactorBlock extends Block implements EntityBlock {
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof ReactorBlockEntity reactor) {
-            reactor.shutdownStructure();
+            reactor.dropContents();
         }
         super.onRemove(state, level, pos, newState, movedByPiston);
     }

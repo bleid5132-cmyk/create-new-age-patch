@@ -1295,7 +1295,71 @@ def main():
     # items
     write_json(MODELS_ITEM, "control_rod", {"parent": "minecraft:item/generated",
                                             "textures": {"layer0": f"{MOD}:item/control_rod"}})
+    gui_reactor()
     print("FissionCore assets generated in", ASSETS)
+
+
+# ============================================================================= GUI
+TEX_GUI = os.path.join(ASSETS, "textures", "gui")
+
+
+def gui_reactor():
+    """256x256 sheet, controller panel 176x240 at (0,0): dark steel, brass bevel, recessed gauges/CRT/slots."""
+    t = Tex(256, 256, seed=900)
+    W, H = 176, 240
+    t.brushed(0, 0, W - 1, H - 1, STEEL, var=5, streak=2)
+    t.bevel(0, 0, W - 1, H - 1, BRASS_LIGHT, BRASS_DARK, 1)
+    t.bevel(1, 1, W - 2, H - 2, BRASS_MID, GRIME, 1)
+    t.bevel(2, 2, W - 3, H - 3, STEEL_LIGHT, STEEL_DARK, 1)
+    for (x, y) in ((0, 0), (W - 1, 0), (0, H - 1), (W - 1, H - 1)):
+        t.px(x, y, (0, 0, 0, 0))
+    for (x, y) in ((4, 4), (W - 6, 4), (4, H - 6), (W - 6, H - 6)):
+        brass_bolt(t, x, y)
+    t.grime(40, 3, 3, W - 4, H - 4)
+    # hazard band under the title
+    for x in range(6, W - 6):
+        for y in (15, 16):
+            t.px(x, y, HAZARD_Y if ((x + y) // 3) % 2 == 0 else HAZARD_K)
+
+    def recess(x0, y0, x1, y1, fill):
+        t.rect(x0 + 1, y0 + 1, x1 - 1, y1 - 1, fill)
+        t.bevel(x0, y0, x1, y1, GRIME, STEEL_HI, 1)
+
+    # temperature gauges (inner 11..19 / 27..35 x 30..124)
+    recess(10, 29, 20, 125, hexc("#0C0E10"))
+    recess(26, 29, 36, 125, hexc("#0C0E10"))
+    for y in range(30, 125, 5):
+        t.px(21, y, STEEL_HI)
+        t.px(37, y, STEEL_HI)
+    # CRT
+    recess(42, 18, 146, 84, hexc("#07120A"))
+    for y in range(19, 84, 2):
+        for x in range(43, 146):
+            t.px(x, y, hexc("#0A170D"))
+    t.bevel(41, 17, 147, 85, BRASS_LIGHT, BRASS_DARK, 1)
+    for (x, y) in ((43, 19), (144, 19), (43, 82), (144, 82)):
+        t.px(x, y, GRIME)
+    # control rod bar
+    recess(42, 86, 146, 97, hexc("#101418"))
+    # fuel slot + trefoil plate
+    recess(152, 20, 169, 37, STEEL_DARK)
+    tr = Tex(16, 16, seed=901)
+    tr.trefoil(8, 8, 6)
+    t.im.alpha_composite(tr.im, (153, 52))
+    # button wells
+    recess(41, 100, 171, 118, STEEL_DARK)
+    recess(41, 120, 171, 138, STEEL_DARK)
+    # divider + player inventory
+    for x in range(6, W - 6):
+        t.px(x, 143, BRASS_DARK)
+        t.px(x, 144, BRASS_LIGHT)
+    for row in range(3):
+        for col in range(9):
+            recess(7 + col * 18, 157 + row * 18, 24 + col * 18, 174 + row * 18, STEEL_DARK)
+    for col in range(9):
+        recess(7 + col * 18, 215, 24 + col * 18, 232, STEEL_DARK)
+    os.makedirs(TEX_GUI, exist_ok=True)
+    t.im.save(os.path.join(TEX_GUI, "reactor_controller.png"))
 
 
 if __name__ == "__main__":

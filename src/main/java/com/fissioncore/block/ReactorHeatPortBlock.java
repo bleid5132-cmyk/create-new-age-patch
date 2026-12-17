@@ -56,7 +56,7 @@ public class ReactorHeatPortBlock extends Block implements EntityBlock {
                                                                    net.minecraft.world.entity.player.Player player,
                                                                    net.minecraft.world.phys.BlockHitResult hit) {
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof ReactorHeatPortBlockEntity hp) {
-            if (hp.getController() != null) hp.getController().reportTo(player);
+            if (hp.getController() != null && player instanceof net.minecraft.server.level.ServerPlayer sp) ReactorBlock.openGui(sp, hp.getController());
             else player.displayClientMessage(hp.getStatusLine(), true);
         }
         return net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide);
