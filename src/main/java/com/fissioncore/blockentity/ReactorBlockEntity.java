@@ -34,6 +34,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.items.ItemStackHandler;
+import org.antarcticgardens.cna.content.nuclear.reactor.fuelacceptor.ReactorFuelAcceptorBlockEntity;
 import org.antarcticgardens.cna.content.nuclear.reactor.rod.ReactorRodBlock;
 import org.antarcticgardens.cna.content.nuclear.reactor.rod.ReactorRodBlockEntity;
 
@@ -60,10 +61,21 @@ import java.util.List;
  * running; the timer resets as soon as the core drops below 1200 °C or the reactor is stopped.
  */
 public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatusProvider, MenuProvider, IHaveGoggleInformation {
-    public static final int DATA_COUNT = 15;
+    public static final int MAX_RODS = ReactorMultiblockValidator.MAX_HEIGHT - 2;
+    /** ContainerData: 0..23 scalar telemetry, then per-rod temperatures and per-rod Y levels (bottom to top). */
+    public static final int ROD_TEMP_BASE = 24;
+    public static final int ROD_Y_BASE = ROD_TEMP_BASE + MAX_RODS;
+    public static final int DATA_COUNT = ROD_Y_BASE + MAX_RODS;
 
     private int controlRodInsertion = 100; // %, starts fully inserted (safe)
-    private boolean running;               // starts STOPPED
+    private boolean running;               // derived every tick (see updateRunning), starts STOPPED
+    private boolean manualStart;           // START button: runs even without redstone
+    private boolean manualStopped;         // STOP button while redstone is high: stays off until the next rising edge
+    private boolean lastRedstonePowered;
+    private boolean redstonePowered;
+    private BlockPos litMin, litMax;       // shell box whose glass is currently lit
+    private int[] glowRodYs = new int[0];  // client: Y of burning rods (Cherenkov glow)
+    private BlockPos glowColumn;           // client: x/z of the rod column
     private boolean scram;
     private boolean autoScram = true;
     private double temperature = ReactorPhysics.AMBIENT_TEMPERATURE;
@@ -74,6 +86,15 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
     private double heatOutAccumulator;
     private double lastHeatOut;
     private double capturedCnaHeat; // CNA rod heat drained since the last thermal tick
+    private double portOutAccumulator;
+    private double lastPortOut;      // HU/s leaving through the floor heat port(s)
+    private double peakTemperature = ReactorPhysics.AMBIENT_TEMPERATURE; // session peak (not saved)
+    private int acceptorItems;       // fuel items waiting in the roof fuel acceptor(s)
+    private long acceptorFuel;       // their worth in rod ticks
+    private List<BlockPos> orderedRods = List.of(); // bottom -> top
+    private final double[] rodTemps = new double[MAX_RODS];
+    private final double[] rodHeatAcc = new double[MAX_RODS];
+    private final int[] rodLevels = new int[MAX_RODS];
     private int lastComparator;
     private int rodBlocks;           // rods of the last formed structure (persisted: thermal capacity)
     private int lastWorkingRods;
@@ -121,7 +142,25 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
                 case 12 -> clamp(Math.round(lastHeatOut));
                 case 13 -> meltdownTimer;
                 case 14 -> (int) Math.round(getEffectiveInsertion() * 100);
-                default -> 0;
+                case 15 -> clamp(Math.round(lastPortOut));
+                case 16 -> clamp(acceptorItems);
+                case 17 -> (int) Math.min(32000, acceptorFuel / Math.max(1, getRodCount()) / 1200);
+                case 18 -> clamp(Math.round(peakTemperature));
+                case 19 -> (int) Math.round(warnThreshold());
+                case 20 -> Math.min(orderedRods.size(), MAX_RODS);
+                case 21 -> modeId();
+                case 22 -> redstonePowered ? 1 : 0;
+                default -> {
+                    if (index >= ROD_TEMP_BASE && index < ROD_Y_BASE) {
+                        int i = index - ROD_TEMP_BASE;
+                        yield i < orderedRods.size() ? clamp(Math.round(rodTemps[i])) : 0;
+                    }
+                    if (index >= ROD_Y_BASE && index < DATA_COUNT) {
+                        int i = index - ROD_Y_BASE;
+                        yield i < orderedRods.size() ? rodLevels[i] : 0;
+                    }
+                    yield 0;
+                }
             };
         }
 
@@ -148,16 +187,73 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
     public void serverTick() {
         if (level == null || level.isClientSide) return;
         if (structure == null) revalidate();
+        updateRunning();
         rodTick();
         if (ThermalNetwork.isThermalTick(level)) thermalTick();
         if (++syncTimer >= 10) {
             syncTimer = 0;
             int hash = java.util.Objects.hash((int) temperature, (int) rodTemperature, (int) lastHeatGenerated, running, scram,
-                    autoScram, isFormed(), controlRodInsertion, lastWorkingRods, getRodCount(), getHeight(), meltdownTimer);
+                    autoScram, isFormed(), controlRodInsertion, lastWorkingRods, getRodCount(), getHeight(), meltdownTimer, manualStart, isActivelyGenerating());
             if (hash != lastSyncHash) {
                 lastSyncHash = hash;
                 BlockState s = getBlockState();
                 level.sendBlockUpdated(worldPosition, s, s, 3);
+            }
+        }
+    }
+
+    /** Redstone + manual override: running = !SCRAM && formed && (manualStart || (redstone && !manualStopped)). */
+    private void updateRunning() {
+        redstonePowered = level.hasNeighborSignal(worldPosition);
+        if (redstonePowered && !lastRedstonePowered) manualStopped = false; // rising edge re-arms auto mode
+        lastRedstonePowered = redstonePowered;
+        boolean now = !scram && isFormed() && (manualStart || (redstonePowered && !manualStopped));
+        if (now != running) {
+            running = now;
+            if (!now) {
+                capturedCnaHeat = 0.0;
+                meltdownTimer = 0;
+                lastHeatGenerated = 0.0;
+                applyActiveState(false);
+            }
+            setChanged();
+        }
+    }
+
+    /** 0 stopped, 1 manual, 2 auto (redstone), 3 SCRAM. */
+    public int modeId() {
+        if (scram) return 3;
+        if (running) return manualStart ? 1 : 2;
+        return 0;
+    }
+
+    public boolean isActivelyGenerating() {
+        return running && !scram && lastHeatGenerated > 0.0;
+    }
+
+    /** ACTIVE controller state + lit reactor glass (block light) follow active generation. */
+    private void applyActiveState(boolean active) {
+        BlockState state = getBlockState();
+        if (state.getBlock() instanceof ReactorBlock && state.getValue(ReactorBlock.ACTIVE) != active) {
+            level.setBlock(worldPosition, state.setValue(ReactorBlock.ACTIVE, active), 3);
+        }
+        if (active && isFormed()) {
+            if (litMin != null && (!litMin.equals(structure.min) || !litMax.equals(structure.max))) lightGlass(litMin, litMax, false);
+            litMin = structure.min;
+            litMax = structure.max;
+            lightGlass(litMin, litMax, true);
+        } else if (litMin != null) {
+            lightGlass(litMin, litMax, false);
+            litMin = litMax = null;
+        }
+    }
+
+    private void lightGlass(BlockPos min, BlockPos max, boolean lit) {
+        for (BlockPos p : BlockPos.betweenClosed(min, max)) {
+            if (!level.isLoaded(p)) continue;
+            BlockState gs = level.getBlockState(p);
+            if (gs.getBlock() instanceof com.fissioncore.block.ReactorGlassBlock && gs.getValue(com.fissioncore.block.ReactorGlassBlock.LIT) != lit) {
+                level.setBlock(p.immutable(), gs.setValue(com.fissioncore.block.ReactorGlassBlock.LIT, lit), 2);
             }
         }
     }
@@ -171,11 +267,14 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
         boolean produce = producing();
         long inRods = 0;
         int working = 0;
-        for (BlockPos p : isFormed() ? structure.fuelRods : columnRods) {
-            ReactorRodBlockEntity rod = rodAt(p);
+        for (int i = 0; i < orderedRods.size(); i++) {
+            ReactorRodBlockEntity rod = rodAt(orderedRods.get(i));
             if (rod == null) continue;
             if (rod.heat > 0.0F) {
-                if (produce) capturedCnaHeat += rod.heat;
+                if (produce) {
+                    capturedCnaHeat += rod.heat;
+                    if (i < MAX_RODS) rodHeatAcc[i] += rod.heat;
+                }
                 rod.heat = 0.0F;
                 rod.setChanged();
             }
@@ -217,10 +316,9 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
     }
 
     private void thermalTick() {
-        redstone = level.getBestNeighborSignal(worldPosition);
         ValidationResult s = revalidate();
         boolean formed = s != null && s.valid;
-        if (!formed && running) running = false; // broken shell: stop and hold the fuel
+        if (!formed && running) updateRunning(); // broken shell: stop and hold the fuel
         if (formed && producing()) feedRods();
 
         double insertion = getEffectiveInsertion();
@@ -234,10 +332,21 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
         lastHeatOut = heatOutAccumulator;
         heatOutAccumulator = 0;
 
-        // rod cladding temperature: core + heat flux of one rod
-        int rods = Math.max(1, getRodCount());
-        double rodTarget = temperature + (heat / rods) * ReactorPhysics.ROD_TEMP_PER_HU;
-        rodTemperature += (rodTarget - rodTemperature) * 0.5;
+        lastPortOut = portOutAccumulator;
+        portOutAccumulator = 0;
+
+        // individual rod cladding temperatures: core + the heat flux of that rod
+        double fraction = producing() ? ReactorPhysics.CNA_HEAT_TO_HU * ReactorPhysics.powerFraction(insertion, temperature) : 0.0;
+        double max = orderedRods.isEmpty() ? temperature : ReactorPhysics.AMBIENT_TEMPERATURE;
+        for (int i = 0; i < Math.min(orderedRods.size(), MAX_RODS); i++) {
+            double target = temperature + rodHeatAcc[i] * fraction * ReactorPhysics.ROD_TEMP_PER_HU;
+            rodTemps[i] += (target - rodTemps[i]) * 0.5;
+            rodHeatAcc[i] = 0.0;
+            max = Math.max(max, rodTemps[i]);
+        }
+        rodTemperature = max;
+        peakTemperature = Math.max(peakTemperature, Math.max(temperature, rodTemperature));
+        scanAcceptors(s);
 
         // safety
         if (autoScram && running && temperature >= ReactorPhysics.AUTO_SCRAM) {
@@ -253,11 +362,7 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
             meltdownTimer = 0;
         }
 
-        boolean active = producing() && heat > 0.5;
-        BlockState state = getBlockState();
-        if (state.getValue(ReactorBlock.ACTIVE) != active) {
-            level.setBlock(worldPosition, state.setValue(ReactorBlock.ACTIVE, active), 3);
-        }
+        applyActiveState(producing() && heat > 0.5);
         int comparator = getComparatorLevel();
         if (comparator != lastComparator) {
             lastComparator = comparator;
@@ -269,6 +374,9 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
     private void tripScram() {
         scram = true;
         running = false;
+        manualStart = false;
+        lastHeatGenerated = 0.0;
+        if (level != null) applyActiveState(false);
         controlRodInsertion = 100;
         capturedCnaHeat = 0.0;
         level.playSound(null, worldPosition, SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.BLOCKS, 1.0F, 0.5F);
@@ -288,11 +396,12 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
         }
         meltdownTimer = 0;
         running = false;
+        manualStart = false;
         scram = true;
         storedFuel = 0;
+        lastHeatGenerated = 0.0;
         setChanged();
-        BlockState state = getBlockState();
-        if (state.getValue(ReactorBlock.ACTIVE)) level.setBlock(worldPosition, state.setValue(ReactorBlock.ACTIVE, false), 3);
+        applyActiveState(false);
         revalidate();
     }
 
@@ -318,7 +427,53 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
         } else {
             columnRods = scanColumn(worldPosition.relative(facing.getOpposite()));
         }
+        updateOrderedRods(result);
         return result;
+    }
+
+    private void updateOrderedRods(ValidationResult result) {
+        List<BlockPos> rods = new ArrayList<>(result.valid ? result.fuelRods : columnRods);
+        rods.sort(java.util.Comparator.comparingInt(BlockPos::getY));
+        if (rods.equals(orderedRods)) return;
+        int floorY = result.valid ? result.min.getY() : (rods.isEmpty() ? 0 : rods.get(0).getY() - 1);
+        orderedRods = List.copyOf(rods);
+        for (int i = 0; i < MAX_RODS; i++) {
+            rodTemps[i] = temperature;
+            rodHeatAcc[i] = 0.0;
+            rodLevels[i] = i < rods.size() ? rods.get(i).getY() - floorY : 0;
+        }
+    }
+
+    /** Fuel waiting in the Create: New Age fuel acceptor(s) of the roof (their public {@code container}). */
+    private void scanAcceptors(ValidationResult s) {
+        int items = 0;
+        long fuel = 0;
+        if (s != null && s.valid) {
+            for (BlockPos p : s.fuelAcceptors) {
+                if (!level.isLoaded(p)) continue;
+                if (level.getBlockEntity(p) instanceof ReactorFuelAcceptorBlockEntity acceptor && acceptor.container != null) {
+                    for (int i = 0; i < acceptor.container.getContainerSize(); i++) {
+                        ItemStack st = acceptor.container.getItem(i);
+                        if (st.isEmpty()) continue;
+                        items += st.getCount();
+                        fuel += (long) ReactorFuel.fuelValue(st) * st.getCount();
+                    }
+                }
+            }
+        }
+        acceptorItems = items;
+        acceptorFuel = fuel;
+    }
+
+    /** Overheat warning level: 80 % of the auto-SCRAM threshold (of the meltdown threshold if auto-SCRAM is off). */
+    public double warnThreshold() {
+        return 0.8 * (autoScram ? ReactorPhysics.AUTO_SCRAM : ReactorPhysics.MELTDOWN);
+    }
+
+    /** Called by a floor heat port when heat leaves through it. */
+    public void onPortHeatTransferred(double heat) {
+        onHeatTransferred(heat);
+        if (heat < 0) portOutAccumulator -= heat;
     }
 
     /** Rods in the column behind the controller even if the shell is incomplete (they must never run unattended). */
@@ -414,17 +569,16 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
 
     // ---------------------------------------------------------------- controls (GUI packets, items, wrench)
 
-    public static final int ACTION_START_STOP = 0;
+    public static final int ACTION_START = 0;
     public static final int ACTION_SCRAM = 1;
     public static final int ACTION_AUTO_SCRAM = 2;
     public static final int ACTION_RODS = 3; // value = delta %
+    public static final int ACTION_STOP = 4;
 
     public void handleAction(Player player, int action, int value) {
         switch (action) {
-            case ACTION_START_STOP -> {
-                if (running) stop(player);
-                else start(player);
-            }
+            case ACTION_START -> start(player);
+            case ACTION_STOP -> stop(player);
             case ACTION_SCRAM -> {
                 tripScram();
                 player.displayClientMessage(Component.translatable("fissioncore.message.scram_tripped").withStyle(ChatFormatting.RED), true);
@@ -450,13 +604,18 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
             return;
         }
         scram = false;
-        running = true;
+        manualStart = true;
+        manualStopped = false;
+        if (controlRodInsertion >= 100) controlRodInsertion = 0; // actually produce power right away
+        updateRunning();
         player.displayClientMessage(Component.translatable("fissioncore.message.started").withStyle(ChatFormatting.GREEN), true);
         setChanged();
     }
 
     public void stop(Player player) {
-        running = false;
+        manualStart = false;
+        manualStopped = redstonePowered; // STOP always wins, even with redstone still high
+        updateRunning();
         capturedCnaHeat = 0.0;
         meltdownTimer = 0;
         player.displayClientMessage(Component.translatable("fissioncore.message.stopped").withStyle(ChatFormatting.YELLOW), true);
@@ -490,7 +649,7 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
     }
 
     public double getEffectiveInsertion() {
-        return ReactorPhysics.controlInsertion(controlRodInsertion, redstone, scram);
+        return ReactorPhysics.controlInsertion(controlRodInsertion, 0, scram); // redstone now starts/stops the reactor
     }
 
     public int getControlRodInsertion() {
@@ -507,6 +666,14 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
 
     public boolean isAutoScram() {
         return autoScram;
+    }
+
+    public int[] getGlowRodYs() {
+        return glowRodYs;
+    }
+
+    public BlockPos getGlowColumn() {
+        return glowColumn;
     }
 
     public double getRodTemperature() {
@@ -529,7 +696,8 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
         if (meltdownTimer > 0) return "fissioncore.state.meltdown";
         if (scram) return "fissioncore.state.scram";
         if (!isFormed()) return "fissioncore.state.invalid";
-        return running ? "fissioncore.state.running" : "fissioncore.state.stopped";
+        if (running) return manualStart ? "fissioncore.state.manual" : "fissioncore.state.auto";
+        return "fissioncore.state.stopped";
     }
 
     @Override
@@ -556,6 +724,8 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
         tooltip.add(Component.literal(pad).append(Component.translatable("fissioncore.goggles.reactor").withStyle(ChatFormatting.WHITE)));
         tooltip.add(Component.literal(pad).append(Component.translatable("fissioncore.goggles.state",
                 Component.translatable(stateKey()))).withStyle(running ? ChatFormatting.GREEN : ChatFormatting.YELLOW));
+        tooltip.add(Component.literal(pad).append(Component.translatable("fissioncore.goggles.rod_count",
+                getRodCount())).withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.literal(pad).append(Component.translatable("fissioncore.goggles.rod_temp",
                 ReactorPhysics.fmt(rodTemperature))).withStyle(tempColor(rodTemperature)));
         tooltip.add(Component.literal(pad).append(Component.translatable("fissioncore.goggles.core_temp",
@@ -615,6 +785,8 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
         tag.putInt("MeltdownTimer", meltdownTimer);
         tag.putInt("RodBlocks", rodBlocks);
         tag.putLong("StoredFuel", storedFuel);
+        tag.putBoolean("ManualStopped", manualStopped);
+        tag.putBoolean("LastRedstone", lastRedstonePowered);
         tag.put("FuelSlot", fuelSlot.serializeNBT(registries));
     }
 
@@ -629,6 +801,20 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
         tag.putBoolean("Formed", isFormed());
         tag.putInt("Rods", getRodCount());
         tag.putInt("Height", getHeight());
+        tag.putBoolean("ManualStart", manualStart);
+        tag.putDouble("HeatGenerated", lastHeatGenerated);
+        // Cherenkov glow: Y of every rod that is burning while the reactor generates
+        if (level != null && !level.isClientSide && isActivelyGenerating()) {
+            List<Integer> ys = new ArrayList<>();
+            for (BlockPos p : orderedRods) {
+                ReactorRodBlockEntity rod = rodAt(p);
+                if (rod != null && rod.fuel > 0) ys.add(p.getY());
+            }
+            tag.putIntArray("GlowRods", ys.stream().mapToInt(Integer::intValue).toArray());
+            if (!orderedRods.isEmpty()) tag.putLong("GlowColumn", orderedRods.get(0).asLong());
+        } else {
+            tag.putIntArray("GlowRods", new int[0]);
+        }
     }
 
     @Override
@@ -644,6 +830,11 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
         clientFormed = tag.getBoolean("Formed");
         clientRods = tag.getInt("Rods");
         clientHeight = tag.getInt("Height");
+        manualStart = tag.getBoolean("ManualStart");
+        if (tag.contains("ManualStopped")) manualStopped = tag.getBoolean("ManualStopped");
+        if (tag.contains("LastRedstone")) lastRedstonePowered = tag.getBoolean("LastRedstone");
+        glowRodYs = tag.getIntArray("GlowRods");
+        glowColumn = tag.contains("GlowColumn") ? BlockPos.of(tag.getLong("GlowColumn")) : null;
         if (tag.contains("MeltdownTimer")) meltdownTimer = tag.getInt("MeltdownTimer");
         if (tag.contains("RodBlocks")) rodBlocks = tag.getInt("RodBlocks");
         if (tag.contains("StoredFuel")) storedFuel = tag.getLong("StoredFuel");

@@ -76,7 +76,7 @@ public class ReactorHeatPortBlockEntity extends BlockEntity implements IHeatNode
     @Override
     public void onHeatTransferred(double heat) {
         ReactorBlockEntity r = getController();
-        if (r != null) r.onHeatTransferred(heat);
+        if (r != null) r.onPortHeatTransferred(heat);
     }
 
     @Override

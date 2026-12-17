@@ -14,9 +14,13 @@ import net.minecraft.world.level.block.state.StateDefinition;
  * steel frame on shared edges, so any window (1x1, 1x3, 2x2 ...) is one seamless pane with a bolted outer frame.
  */
 public class ReactorGlassBlock extends TransparentBlock {
+    /** Lit by the controller while the reactor generates (block light 9, the core glows through the windows). */
+    public static final net.minecraft.world.level.block.state.properties.BooleanProperty LIT =
+            net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT;
+
     public ReactorGlassBlock(Properties properties) {
         super(properties);
-        registerDefaultState(ConnectedTextures.disconnected(stateDefinition.any()));
+        registerDefaultState(ConnectedTextures.disconnected(stateDefinition.any()).setValue(LIT, false));
     }
 
     private static boolean connects(BlockState s) {
@@ -26,6 +30,7 @@ public class ReactorGlassBlock extends TransparentBlock {
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         ConnectedTextures.addProperties(builder);
+        builder.add(LIT);
     }
 
     @Override

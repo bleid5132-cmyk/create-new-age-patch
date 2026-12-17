@@ -8,6 +8,11 @@ import com.mojang.math.Axis;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.AABB;
+import org.joml.Matrix4f;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
@@ -68,5 +73,56 @@ public class ReactorControllerRenderer implements BlockEntityRenderer<ReactorBlo
         font.drawInBatch(line2, -font.width(line2) / 2F, 1F, color2, false, pose.last().pose(), buffers,
                 Font.DisplayMode.POLYGON_OFFSET, 0, LightTexture.FULL_BRIGHT);
         pose.popPose();
+
+        renderCherenkov(be, partialTick, pose, buffers);
+    }
+
+    /** Soft Cherenkov-blue full-bright glow shells around every burning rod while the reactor generates. */
+    private void renderCherenkov(ReactorBlockEntity be, float partialTick, PoseStack pose, MultiBufferSource buffers) {
+        int[] ys = be.getGlowRodYs();
+        BlockPos column = be.getGlowColumn();
+        if (!be.isActivelyGenerating() || ys.length == 0 || column == null || be.getLevel() == null) return;
+        BlockPos origin = be.getBlockPos();
+        float time = (be.getLevel().getGameTime() + partialTick) / 20F;
+        float pulse = 0.5F + 0.5F * (float) Math.sin(time * 1.6F);
+        VertexConsumer vc = buffers.getBuffer(RenderType.lightning());
+        Matrix4f m = pose.last().pose();
+        for (int y : ys) {
+            float x0 = column.getX() - origin.getX(), y0 = y - origin.getY(), z0 = column.getZ() - origin.getZ();
+            shell(vc, m, x0, y0, z0, 0.04F, 0x38, 0xB6, 0xFF, (int) (255 * (0.28F + 0.12F * pulse)));
+            shell(vc, m, x0, y0, z0, 0.14F, 0x6C, 0xE5, 0xFF, (int) (255 * (0.10F + 0.06F * pulse)));
+        }
+    }
+
+    private static void shell(VertexConsumer vc, Matrix4f m, float x, float y, float z, float grow, int r, int g, int b, int a) {
+        float x0 = x - grow, y0 = y - grow, z0 = z - grow, x1 = x + 1 + grow, y1 = y + 1 + grow, z1 = z + 1 + grow;
+        float[][] q = {
+                {x0, y0, z0, x1, y0, z0, x1, y1, z0, x0, y1, z0}, // north
+                {x0, y0, z1, x0, y1, z1, x1, y1, z1, x1, y0, z1}, // south
+                {x0, y0, z0, x0, y1, z0, x0, y1, z1, x0, y0, z1}, // west
+                {x1, y0, z0, x1, y0, z1, x1, y1, z1, x1, y1, z0}, // east
+                {x0, y1, z0, x1, y1, z0, x1, y1, z1, x0, y1, z1}, // up
+                {x0, y0, z0, x0, y0, z1, x1, y0, z1, x1, y0, z0}, // down
+        };
+        for (float[] f : q) {
+            for (int i = 0; i < 4; i++) vc.addVertex(m, f[i * 3], f[i * 3 + 1], f[i * 3 + 2]).setColor(r, g, b, a);
+            for (int i = 3; i >= 0; i--) vc.addVertex(m, f[i * 3], f[i * 3 + 1], f[i * 3 + 2]).setColor(r, g, b, a); // both sides
+        }
+    }
+
+    @Override
+    public AABB getRenderBoundingBox(ReactorBlockEntity be) {
+        BlockPos p = be.getBlockPos();
+        return new AABB(p.getX() - 3, p.getY() - 64, p.getZ() - 3, p.getX() + 4, p.getY() + 65, p.getZ() + 4);
+    }
+
+    @Override
+    public boolean shouldRenderOffScreen(ReactorBlockEntity be) {
+        return true;
+    }
+
+    @Override
+    public int getViewDistance() {
+        return 96;
     }
 }

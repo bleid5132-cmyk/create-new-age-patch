@@ -99,4 +99,14 @@ public class ReactorMenu extends AbstractContainerMenu {
     public int heatOut() { return data.get(12); }
     public int meltdownTimer() { return data.get(13); }
     public int effectiveInsertion() { return data.get(14); }
+    public int portOut() { return data.get(15); }
+    public int acceptorItems() { return data.get(16); }
+    public int acceptorMinutes() { return data.get(17); }
+    public int peakTemp() { return data.get(18); }
+    public int warnThreshold() { return data.get(19); }
+    public int rodEntries() { return Math.max(0, Math.min(ReactorBlockEntity.MAX_RODS, data.get(20))); }
+    public int mode() { return data.get(21); }
+    public boolean redstone() { return data.get(22) != 0; }
+    public int rodTempAt(int i) { return data.get(ReactorBlockEntity.ROD_TEMP_BASE + i); }
+    public int rodLevelAt(int i) { return data.get(ReactorBlockEntity.ROD_Y_BASE + i); }
 }

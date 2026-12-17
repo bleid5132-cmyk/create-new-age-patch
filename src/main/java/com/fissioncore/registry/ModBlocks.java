@@ -16,7 +16,7 @@ public final class ModBlocks {
             () -> new ReactorBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.COLOR_GRAY).strength(6.0F, 12.0F).requiresCorrectToolForDrops()
                     .sound(SoundType.NETHERITE_BLOCK).noOcclusion()
-                    .lightLevel(s -> s.getValue(ReactorBlock.ACTIVE) ? 11 : 0)));
+                    .lightLevel(s -> s.getValue(ReactorBlock.ACTIVE) ? 10 : 0)));
 
     public static final DeferredBlock<HeatPipeBlock> HEAT_PIPE = BLOCKS.register("heat_pipe",
             () -> new HeatPipeBlock(BlockBehaviour.Properties.of()
@@ -57,6 +57,7 @@ public final class ModBlocks {
             () -> new ReactorGlassBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.NONE).strength(5.0F, 12.0F).requiresCorrectToolForDrops()
                     .sound(SoundType.GLASS).noOcclusion()
+                    .lightLevel(s -> s.getValue(ReactorGlassBlock.LIT) ? 9 : 0)
                     .isValidSpawn((s, l, p, e) -> false).isRedstoneConductor((s, l, p) -> false)
                     .isSuffocating((s, l, p) -> false).isViewBlocking((s, l, p) -> false)));
 

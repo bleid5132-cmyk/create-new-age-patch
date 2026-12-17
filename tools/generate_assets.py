@@ -32,30 +32,30 @@ def hexc(h, a=255):
     return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16), a)
 
 # Create industrial + nuclear palette
-STEEL_DARK = hexc("#23272D")
-STEEL = hexc("#2F353E")
-STEEL_MID = hexc("#3D4550")
-STEEL_LIGHT = hexc("#5B6574")
-STEEL_HI = hexc("#7A8594")
-GRIME = hexc("#14171B")          # seams
-RUST = hexc("#7A3B1E")
-RUST_LIGHT = hexc("#9C4F28")
-RUST_DARK = hexc("#5A2C16")
-RUST_HI = hexc("#B56532")
-HAZARD_Y = hexc("#E8B923")
-HAZARD_Y_DARK = hexc("#B08A16")
-HAZARD_K = hexc("#181A1E")
-U_GLOW = hexc("#39FF14")
-U_MID = hexc("#5CE638")
-U_DARK = hexc("#1E7A14")
-U_DEEP = hexc("#0C3A0E")
-COPPER = hexc("#B87333")
-COPPER_LIGHT = hexc("#D49B54")
-COPPER_DARK = hexc("#8C5220")
-BRASS = hexc("#D4A24C")
-BRASS_MID = hexc("#B88635")
-BRASS_LIGHT = hexc("#F0CA75")
-BRASS_DARK = hexc("#7A531C")
+STEEL_DARK = hexc("#8E98A3")
+STEEL = hexc("#A3ACB6")
+STEEL_MID = hexc("#BCC4CC")
+STEEL_LIGHT = hexc("#D2D8DF")
+STEEL_HI = hexc("#E6EBF0")
+GRIME = hexc("#6F7884")          # seams
+RUST = hexc("#B38332")
+RUST_LIGHT = hexc("#D9AA4E")
+RUST_DARK = hexc("#9A7030")
+RUST_HI = hexc("#EBC878")
+HAZARD_Y = hexc("#F0C646")
+HAZARD_Y_DARK = hexc("#C9A232")
+HAZARD_K = hexc("#2B3038")
+U_GLOW = hexc("#47F556")
+U_MID = hexc("#2AD13C")
+U_DARK = hexc("#1E9A2C")
+U_DEEP = hexc("#14601E")
+COPPER = hexc("#C77D4E")
+COPPER_LIGHT = hexc("#E09A6A")
+COPPER_DARK = hexc("#9E5A33")
+BRASS = hexc("#D9AA4E")
+BRASS_MID = hexc("#C99A40")
+BRASS_LIGHT = hexc("#EBC878")
+BRASS_DARK = hexc("#B38332")
 HOT = hexc("#FF6A1A")
 HOT_LIGHT = hexc("#FFB347")
 HOT_DARK = hexc("#9C2E0B")
@@ -63,9 +63,10 @@ RED = hexc("#C8231E")
 RED_LIGHT = hexc("#FF5A4A")
 RED_DARK = hexc("#6E1010")
 AMBER = hexc("#FFB000")
-WATER = hexc("#2F6FD6", 150)
-WATER_LIGHT = hexc("#6FA8FF", 170)
-WATER_DARK = hexc("#1B3F8A", 170)
+WATER = hexc("#3F88E8", 175)
+WATER_LIGHT = hexc("#8EC9FF", 185)
+WATER_DARK = hexc("#2E6FC9", 175)
+WATER_MID = hexc("#569FF5", 178)
 
 def mix(a, b, t):
     t = max(0.0, min(1.0, t))
@@ -95,7 +96,8 @@ class Tex:
                 self.px(x, y, c)
 
     def brushed(self, x0, y0, x1, y1, base, var=7, streak=5):
-        """Horizontally brushed forged metal."""
+        """Horizontally brushed metal (subtle, clean)."""
+        var, streak = max(1, var // 4), max(1, streak // 3)
         for y in range(y0, y1 + 1):
             row = self.rng.randint(-streak, streak)
             for x in range(x0, x1 + 1):
@@ -121,6 +123,7 @@ class Tex:
             self.px(x + 1, y + 1, GRIME)
 
     def grime(self, n, x0=0, y0=0, x1=15, y1=15, rust=True):
+        return  # clean Create: New Age look: no grime / rust speckles
         for _ in range(n):
             x, y = self.rng.randint(x0, x1), self.rng.randint(y0, y1)
             c = self.get(x, y)
@@ -509,6 +512,7 @@ def brass_bolt(t, x, y):
 
 
 def rust_drip(t, x, y, length, strength=0.7):
+    return  # clean look
     for i in range(length):
         k = strength * (1.0 - i / float(length + 1))
         c = t.get(x, (y + i) % t.h)
@@ -518,6 +522,7 @@ def rust_drip(t, x, y, length, strength=0.7):
 
 
 def rust_patch(t, cx, cy, r, rng):
+    return  # clean look
     for y in range(int(cy - r - 1), int(cy + r + 2)):
         for x in range(int(cx - r - 1), int(cx + r + 2)):
             d = math.hypot(x - cx, y - cy) + rng.random() * 0.9
@@ -757,11 +762,20 @@ def glass_corner():
 
 # ============================================================================= water radiator
 def radiator_water(frame):
+    """Clean translucent Minecraft-like water: smooth diagonal swell + soft shimmer, no speckles."""
     t = Tex(seed=180)
     for y in range(16):
         for x in range(16):
-            w = math.sin((x + y * 0.5 + frame * 2) / 16.0 * 2 * math.pi) + math.sin((y - frame * 2) / 8.0 * 2 * math.pi) * 0.5
-            t.px(x, y, mix(WATER_DARK, WATER_LIGHT, 0.45 + 0.3 * w))
+            w = 0.5 + 0.5 * math.sin((x * 0.5 + y + frame * 2) / 16.0 * 2 * math.pi)
+            c = mix(WATER_DARK, WATER_MID, 0.35 + 0.5 * w)
+            t.px(x, y, c)
+    for i in range(5):  # soft shimmer streak, moves with the frame
+        x = (3 + i + frame * 2) % 16
+        y = (4 + i // 2 + frame) % 16
+        t.px(x, y, mix(t.get(x, y), WATER_LIGHT, 0.55))
+        x2 = (11 + i + frame * 2) % 16
+        y2 = (11 + i // 2 + frame) % 16
+        t.px(x2, y2, mix(t.get(x2, y2), WATER_LIGHT, 0.4))
     return t
 
 
@@ -995,7 +1009,7 @@ def corium(frame):
     t = Tex(seed=500)
     for y in range(16):
         for x in range(16):
-            t.px(x, y, shade(hexc("#1E1A16"), t.rng.randint(-8, 8)))
+            t.px(x, y, shade(hexc("#3A3530"), t.rng.randint(-3, 3)))
     rng = random.Random(501)
     cracks = []
     for _ in range(6):
@@ -1070,11 +1084,10 @@ def glass_base_model():
 
 
 def radiator_base_elements():
+    """Water cube + copper fins inset from every face of the cube (no coplanar faces -> no z-fighting)."""
     els = [cube([0, 0, 0], [16, 16, 16], "#water", name="water")]
-    for x in (2.5, 7.5, 12.5):
-        els.append(cube([x, 0, 0], [x + 1, 16, 16], "#fin", name="fin"))
-    els.append(cube([0, 7.5, 0], [16, 8.5, 16], {"north": "#fin", "south": "#fin", "east": "#fin", "west": "#fin",
-                                                  "up": None, "down": None}, name="tie_bar"))
+    for x in (3, 7.5, 12):
+        els.append(cube([x, 0.5, 0.5], [x + 1, 15.5, 15.5], "#fin", cull=None, name="fin"))
     return els
 
 
@@ -1306,7 +1319,7 @@ TEX_GUI = os.path.join(ASSETS, "textures", "gui")
 def gui_reactor():
     """256x256 sheet, controller panel 176x240 at (0,0): dark steel, brass bevel, recessed gauges/CRT/slots."""
     t = Tex(256, 256, seed=900)
-    W, H = 176, 240
+    W, H = 256, 240
     t.brushed(0, 0, W - 1, H - 1, STEEL, var=5, streak=2)
     t.bevel(0, 0, W - 1, H - 1, BRASS_LIGHT, BRASS_DARK, 1)
     t.bevel(1, 1, W - 2, H - 2, BRASS_MID, GRIME, 1)
@@ -1346,6 +1359,19 @@ def gui_reactor():
     tr = Tex(16, 16, seed=901)
     tr.trefoil(8, 8, 6)
     t.im.alpha_composite(tr.im, (153, 52))
+    # right column: per-rod list + telemetry wells (dark so the green text stays readable)
+    recess(177, 17, 253, 101, hexc("#07120A"))
+    recess(177, 102, 253, 141, hexc("#0B1410"))
+    t.bevel(176, 16, 254, 142, BRASS_LIGHT, BRASS_DARK, 1)
+    # decorative hazard plate with trefoil under the right column
+    t.rect(182, 152, 248, 230, HAZARD_K)
+    for y in range(152, 231):
+        for x in range(182, 249):
+            if x < 186 or x > 244 or y < 156 or y > 226:
+                t.px(x, y, HAZARD_Y if ((x + y) // 4) % 2 == 0 else HAZARD_K)
+    big = Tex(32, 32, seed=902)
+    big.trefoil(16, 16, 13)
+    t.im.alpha_composite(big.im, (199, 175))
     # button wells
     recess(41, 100, 171, 118, STEEL_DARK)
     recess(41, 120, 171, 138, STEEL_DARK)
