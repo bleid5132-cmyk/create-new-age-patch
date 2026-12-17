@@ -264,47 +264,74 @@ def model_section():
 
 
 def model_fork():
-    """Triangular Y-fork pylon section: 12x12 bottom collar flaring into left/center/right 12x12 upper mounting pads."""
-    S, D, B = "#steel", "#dark", "#brass"
-    els = [
-        # Bottom mounting collar [2..14] matching pylon_base & slim pylon_section
-        cube([2, 0, 2], [14, 2, 14], S),
-        # Lower trunk corner stubs + central spine + brass hub collar
-        cube([2, 2, 2], [3.75, 5.5, 3.75], S),
-        cube([12.25, 2, 2], [14, 5.5, 3.75], S),
-        cube([2, 2, 12.25], [3.75, 5.5, 14], S),
-        cube([12.25, 2, 12.25], [14, 5.5, 14], S),
-        cube([6, 2, 6], [10, 14, 10], D),
-        cube([5.25, 4.5, 5.25], [10.75, 6.75, 10.75], B),
-        # Three 12x12 top mounting pads (left [-14..-2], center [2..14], right [18..30]) flush under pylon_top/section
-        cube([-14, 14, 2], [-2, 16, 14], S),
-        cube([2, 14, 2], [14, 16, 14], S),
-        cube([18, 14, 2], [30, 16, 14], S),
-        # Upper horizontal girder beams tying all three pads together
-        cube([-12, 12, 2.25], [28, 14, 4.0], D),
-        cube([-12, 12, 12.0], [28, 14, 13.75], D),
-        # Transverse girder cross-ties
-        cube([-9, 12.25, 4.0], [-7, 13.75, 12.0], S),
-        cube([7, 12.25, 4.0], [9, 13.75, 12.0], S),
-        cube([23, 12.25, 4.0], [25, 13.75, 12.0], S),
-    ]
-    # Angled triangular outer diagonal legs (front & back faces) flaring from bottom collar to left & right pads
-    for z in (2.25, 12.0):
-        # Left outer diagonal leg (bottom x~3,y~2 -> top x~-10,y~14)
-        els.append(cube([-11.5, 7.25, z], [4.5, 9.0, z + 1.75], S,
-                        rot={"angle": -45, "axis": "z", "origin": [-3.5, 8.125, z + 0.875], "rescale": True}))
-        # Right outer diagonal leg (bottom x~13,y~2 -> top x~26,y~14)
-        els.append(cube([11.5, 7.25, z], [27.5, 9.0, z + 1.75], S,
-                        rot={"angle": 45, "axis": "z", "origin": [19.5, 8.125, z + 0.875], "rescale": True}))
-        # Inner triangular gusset braces from center spine up to outer arms
-        els.append(cube([-3.5, 8.75, z + 0.2], [7.5, 10.0, z + 1.55], S,
-                        rot={"angle": -45, "axis": "z", "origin": [2.0, 9.375, z + 0.875], "rescale": True}))
-        els.append(cube([8.5, 8.75, z + 0.2], [19.5, 10.0, z + 1.55], S,
-                        rot={"angle": 45, "axis": "z", "origin": [14.0, 9.375, z + 0.875], "rescale": True}))
-    # Brass gusset plates at the upper junction points
-    for x in (-9, 7, 23):
-        els.append(cube([x, 12.0, 1.9], [x + 2, 14.0, 4.1], B))
-        els.append(cube([x, 12.0, 11.9], [x + 2, 14.0, 14.1], B))
+    """Classic real-world LEP crossarm section: continuous 12x12 lattice trunk (identical to pylon_section)
+    + symmetric horizontal lattice crossarms left/right + diagonal under-struts + hanging ribbed porcelain insulators."""
+    S, D, B, I, C = "#steel", "#dark", "#brass", "#insulator", "#copper"
+    els = []
+    # --- Continuous central vertical steel lattice trunk [2..14] x [2..14], y 0..16 (same as pylon_section) ---
+    for x, z in [(2, 2), (12.25, 2), (2, 12.25), (12.25, 12.25)]:
+        els.append(cube([x, 0, z], [x + 1.75, 16, z + 1.75], S))
+    for y0, y1 in [(0, 1.5), (14.5, 16)]:
+        els.append(cube([3.75, y0, 2.2], [12.25, y1, 3.55], S))
+        els.append(cube([3.75, y0, 12.45], [12.25, y1, 13.8], S))
+        els.append(cube([2.2, y0, 3.75], [3.55, y1, 12.25], S))
+        els.append(cube([12.45, y0, 3.75], [13.8, y1, 12.25], S))
+    for ang in (45, -45):
+        for z in (2.3, 12.6):
+            els.append(cube([3.5, 7.45, z], [12.5, 8.55, z + 1.1], S,
+                            rot={"angle": ang, "axis": "z", "origin": [8, 8, z + 0.55], "rescale": True}))
+        for x in (2.3, 12.6):
+            els.append(cube([x, 7.45, 3.5], [x + 1.1, 8.55, 12.5], S,
+                            rot={"angle": ang, "axis": "x", "origin": [x + 0.55, 8, 8], "rescale": True}))
+    for box in ([7, 7, 2.0, 9, 9, 3.6], [7, 7, 12.4, 9, 9, 14.0], [2.0, 7, 7, 3.6, 9, 9], [12.4, 7, 7, 14.0, 9, 9]):
+        els.append(cube(box[:3], box[3:], B))
+
+    # --- Symmetric horizontal lattice crossarms (traverses), x -14..30, y 11.5..14.5, z 6.5..9.5 ---
+    els.append(cube([-14, 13.5, 6.5], [30, 14.5, 9.5], D))   # top chord
+    els.append(cube([-14, 11.5, 6.5], [30, 12.5, 9.5], D))   # bottom chord
+    # vertical web posts along both arms (skip the trunk interior)
+    for x0 in (-12.5, -9.5, -6.5, -3.5, -0.75, 15.25, 18, 21, 24, 27):
+        els.append(cube([x0, 12.5, 7.0], [x0 + 1.0, 13.5, 9.0], S))
+    # diagonal lattice web between the chords on the front/back faces of each arm
+    for z in (6.6, 8.9):
+        for x0, x1, ang in ((-12.2, -9.8, 45), (-6.2, -3.8, 45), (18.8, 21.2, -45), (24.8, 27.2, -45),
+                            (-9.2, -6.8, -45), (-3.2, -0.8, -45), (16.8, 19.2, 45), (21.8, 24.2, 45)):
+            cx = (x0 + x1) / 2
+            els.append(cube([x0 - 0.4, 12.55, z], [x1 + 0.4, 13.45, z + 0.5], S,
+                            rot={"angle": ang, "axis": "z", "origin": [cx, 13.0, z + 0.25]}))
+    # brass reinforcement gusset plates where the crossarms join the trunk
+    els.append(cube([1.0, 11.25, 6.25], [2.0, 14.75, 9.75], B))
+    els.append(cube([14.0, 11.25, 6.25], [15.0, 14.75, 9.75], B))
+    # tapered steel end caps at the crossarm tips
+    for x0, x1 in ((-14.6, -13.9), (29.9, 30.6)):
+        els.append(cube([x0, 11.25, 6.25], [x1, 14.75, 9.75], S))
+
+    # --- Diagonal under-brackets (support struts), 45 degrees, from lower trunk up to the outer arm ---
+    for z in (7.25, 8.0):
+        els.append(cube([-7.5, 7.75, z], [3.5, 8.85, z + 0.75], S,
+                        rot={"angle": -45, "axis": "z", "origin": [-2.0, 8.3, z + 0.375], "rescale": True}))
+        els.append(cube([12.5, 7.75, z], [23.5, 8.85, z + 0.75], S,
+                        rot={"angle": 45, "axis": "z", "origin": [18.0, 8.3, z + 0.375], "rescale": True}))
+    # brass joint plates where the struts meet the trunk and the crossarm
+    for x0, x1 in ((1.4, 2.9), (13.1, 14.6)):
+        els.append(cube([x0, 4.6, 7.0], [x1, 6.2, 9.0], B))
+    for x0, x1 in ((-6.9, -5.3), (21.3, 22.9)):
+        els.append(cube([x0, 11.0, 7.0], [x1, 12.0, 9.0], B))
+
+    # --- Hanging ribbed porcelain insulators under both outer crossarm tips ---
+    for c in (-11, 27):
+        els.append(cube([c - 1, 10.75, 7], [c + 1, 11.5, 9], B))       # upper brass mounting collar
+        els.append(cube([c - 1.5, 9.75, 6.5], [c + 1.5, 10.75, 9.5], B))
+        for i, y in enumerate([8.75, 7.75, 6.75, 5.75, 4.75]):
+            h = 2.25 if i % 2 == 0 else 1.5
+            els.append(cube([c - h, y, 8 - h], [c + h, y + 1, 8 + h], I))
+        els.append(cube([c - 1, 3.75, 7], [c + 1, 4.75, 9], B))         # brass bottom cap
+        els.append(cube([c - 0.75, 2.75, 7.25], [c + 0.75, 3.75, 8.75], C))  # copper wire clamp
+
+    # --- Small flat steel mounting pads on top of the left/right arms (for side tops/sections on the wings) ---
+    els.append(cube([-13, 14.5, 3], [-3, 15.5, 13], S))
+    els.append(cube([19, 14.5, 3], [29, 15.5, 13], S))
+
     return {
         "parent": "block/block",
         "render_type": "minecraft:cutout",
@@ -314,6 +341,8 @@ def model_fork():
             "steel": MOD + ":block/pylon_steel",
             "dark": MOD + ":block/pylon_steel_dark",
             "brass": MOD + ":block/pylon_brass",
+            "insulator": MOD + ":block/pylon_insulator",
+            "copper": MOD + ":block/pylon_copper",
         },
         "elements": els,
         "display": {

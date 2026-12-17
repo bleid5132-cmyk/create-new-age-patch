@@ -11,7 +11,8 @@ import net.minecraft.world.level.Level;
 
 /**
  * Soft, pleasant looping electrical-panel hum anchored to an energized HV endpoint (pylon top or HV connector).
- * Smoothly fades in when power flows and smoothly fades out and stops when flow ceases or the block is removed.
+ * Fades in once when power starts flowing, then holds a steady constant volume for as long as power flows
+ * (server-side hysteresis on the energized flag prevents flicker), and fades out only when flow ceases or the block is removed.
  */
 public class HvHumSoundInstance extends AbstractTickableSoundInstance {
     /** Low, pleasant volume (quieter than a real electrical panel, never grating). */
@@ -58,6 +59,7 @@ public class HvHumSoundInstance extends AbstractTickableSoundInstance {
         }
 
         if (active) {
+            // Steady, constant low volume while power flows: no periodic dips or fades.
             volume = Math.min(MAX_VOLUME, volume + FADE_STEP);
         } else {
             volume = Math.max(0.0F, volume - FADE_STEP);

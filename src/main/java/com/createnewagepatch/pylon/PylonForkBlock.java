@@ -18,16 +18,18 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Triangular Y-fork truss section for power pylons: sits flush on a pylon base or slim section (12x12 collar)
- * and flares outward along its two lateral wings so 2 or 3 pylon tops (or branched section arms) can be mounted
- * on a single tower with full energy continuity.
+ * Classic transmission-tower crossarm section for power pylons: a continuous 12x12 lattice trunk that sits flush
+ * on a pylon base or slim section and continues upward, with symmetric horizontal crossarms, diagonal
+ * under-struts and hanging porcelain insulators. Its two lateral wings let 2 or 3 pylon tops (or branched
+ * section arms) be mounted on a single tower with full energy continuity.
  */
 public class PylonForkBlock extends Block implements IWrenchable {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
 
-    private static final VoxelShape BASE_COLLAR = Block.box(2, 0, 2, 14, 4, 14);
-    private static final VoxelShape SHAPE_X = Shapes.or(BASE_COLLAR, Block.box(0, 4, 2, 16, 16, 14));
-    private static final VoxelShape SHAPE_Z = Shapes.or(BASE_COLLAR, Block.box(2, 4, 0, 14, 16, 16));
+    // Central 12x12 lattice trunk (full height) + horizontal upper crossarm beam running left/right.
+    private static final VoxelShape TRUNK = Block.box(2, 0, 2, 14, 16, 14);
+    private static final VoxelShape SHAPE_X = Shapes.or(TRUNK, Block.box(0, 11, 6, 16, 15, 10));
+    private static final VoxelShape SHAPE_Z = Shapes.or(TRUNK, Block.box(6, 11, 0, 10, 15, 16));
 
     public PylonForkBlock(Properties properties) {
         super(properties);

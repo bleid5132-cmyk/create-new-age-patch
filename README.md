@@ -187,6 +187,13 @@ The jar is written to `build/libs/`. Pushing to `main` builds the mod in GitHub 
 - Двигатель Стирлинга принимает тепло только **снизу** — ставьте трубу прямо под ним.
 - Рецепт на механическом сборщике (4 шт.): `BSDSB / HPRPH / BSCSB` — латунный лист, перезаряженный золотой лист, перезаряженный алмаз, тепловая труба CNA, точный механизм, огненный стержень, медный блок.
 
+## v1.2.3 — Classic Pylon Crossarm Fork, Continuous Dual-Wire Power Flow & Steady Hum
+
+- **Classic pylon_fork crossarm redesign:** the triangular Y-fork model is replaced by a classic real-world transmission-tower crossarm section — a continuous 12×12 steel lattice trunk (identical to pylon_section, so it stacks seamlessly on pylon_base/pylon_section and accepts sections, forks or tops on top), symmetric horizontal lattice crossarms extending left and right, diagonal under-struts (45°), hanging ribbed porcelain insulators with brass caps and copper clamps under both arm tips, and small steel mounting pads on the arms for side tops/sections. Block ID, branching network logic and recipe are unchanged.
+- **Two wires per ЛЭП line (forward + return):** every HV connection now renders two parallel sagging wires — top ↔ top via the two insulator clamps, top ↔ HV connector from both insulator clamps to two clamps ±0.09 blocks apart on the connector tip, connector ↔ connector as two parallel wires offset ±0.09 blocks.
+- **Continuous electric flow:** while energy flows, each wire shows a continuous delicate pale cyan glowing sheath plus a steady train of bright pulses and tiny spark ripples gliding without interruption — wire 1 flows A → B (forward), wire 2 flows B → A (return). Fully off when no energy flows.
+- **Steady hum:** the quiet electrical-panel hum plays continuously at a steady low volume while the line is energized; server-side anti-flicker hysteresis keeps the energized state for ~2 s after the last energy flow, so neither hum nor glow stutters on minor FE jitter, and both switch off cleanly when power stops.
+
 ## v1.2.2 — HV Connector, Slim Pylon Sections & Pylon Fork Section
 
 - **High-Voltage Connector** (`createnewagepatch:hv_connector` / «Высоковольтный коннектор ЛЭП»): dedicated Create-style HV connector mountable on any of the 6 faces of a Carbon Energy Storage, pylon base, generator, or FE machine. Connects via `hv_wire` to pylon tops and other HV connectors (up to 35 blocks, up to 8 wires) with full bidirectional FE balancing (`100 000 FE` buffer, `50 000 FE/t`), catenary wire rendering, and goggles telemetry.

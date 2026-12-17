@@ -51,6 +51,9 @@ public class HvConnectorBlockEntity extends BlockEntity implements IHvEndpoint, 
     private int networkThroughput;
     private int networkNodeCount = 1;
     private boolean energized;
+    /** Anti-flicker hysteresis: keep "energized" for this many ticks after the last tick with energy flow. */
+    private static final int ENERGIZED_HOLD_TICKS = 40;
+    private long lastFlowTick = Long.MIN_VALUE / 4;
 
     private final IEnergyStorage energyHandler = new IEnergyStorage() {
         @Override
@@ -240,8 +243,11 @@ public class HvConnectorBlockEntity extends BlockEntity implements IHvEndpoint, 
         if (tickCounter % 40 == 0 && !connections.isEmpty()) pruneBrokenLinks();
         if (seenTopology != PylonNetwork.version() || tickCounter % 20 == 0) refreshNetwork();
         distribute();
-        if (tickCounter % 10 == 0) {
-            boolean now = !connections.isEmpty() && isActivelyTransferring();
+        {
+            boolean flowing = !connections.isEmpty() && isActivelyTransferring();
+            long gameTime = level.getGameTime();
+            if (flowing) lastFlowTick = gameTime;
+            boolean now = !connections.isEmpty() && (flowing || gameTime - lastFlowTick <= ENERGIZED_HOLD_TICKS);
             if (now != energized) {
                 energized = now;
                 level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);

@@ -31,6 +31,9 @@ public class PylonTopBlockEntity extends BlockEntity implements IHvEndpoint, IHa
     private final List<BlockPos> connections = new ArrayList<>();
     private int tickCounter;
     private boolean energized;
+    /** Anti-flicker hysteresis: keep "energized" for this many ticks after the last tick with energy flow. */
+    private static final int ENERGIZED_HOLD_TICKS = 40;
+    private long lastFlowTick = Long.MIN_VALUE / 4;
 
     private final IEnergyStorage energyHandler = new IEnergyStorage() {
         @Nullable
@@ -159,16 +162,21 @@ public class PylonTopBlockEntity extends BlockEntity implements IHvEndpoint, IHa
             }
             if (any) changed();
         }
-        if (tickCounter % 10 == 0) {
-            boolean now = false;
+        // Sample flow every tick; stay energized for ENERGIZED_HOLD_TICKS after the last flow so minor FE jitter
+        // never makes the hum / wire glow flicker. Turns off cleanly ~2 s after flow really stops.
+        {
+            boolean flowing = false;
             if (!connections.isEmpty()) {
                 PylonBaseBlockEntity base = PylonNetwork.baseOf(level, worldPosition);
                 if (base != null) {
-                    now = base.isActivelyTransferring();
+                    flowing = base.isActivelyTransferring();
                 } else {
-                    now = PylonNetwork.isEndpointNetworkActive(level, worldPosition);
+                    flowing = PylonNetwork.isEndpointNetworkActive(level, worldPosition);
                 }
             }
+            long gameTime = level.getGameTime();
+            if (flowing) lastFlowTick = gameTime;
+            boolean now = !connections.isEmpty() && (flowing || gameTime - lastFlowTick <= ENERGIZED_HOLD_TICKS);
             if (now != energized) {
                 energized = now;
                 level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
