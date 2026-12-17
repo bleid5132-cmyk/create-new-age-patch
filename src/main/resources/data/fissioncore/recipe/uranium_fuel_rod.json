@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "I",
+    "U",
+    "I"
+  ],
+  "key": {
+    "I": {
+      "item": "create:iron_sheet"
+    },
+    "U": {
+      "item": "minecraft:emerald"
+    }
+  },
+  "result": {
+    "id": "fissioncore:uranium_fuel_rod",
+    "count": 1
+  }
+}

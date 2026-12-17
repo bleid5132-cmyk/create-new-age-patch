@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "fissioncore:block/steam_generator"
+    },
+    "facing=east": {
+      "model": "fissioncore:block/steam_generator",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "fissioncore:block/steam_generator",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "fissioncore:block/steam_generator",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,466 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "fissioncore:block/steam_generator_side",
+    "side": "fissioncore:block/steam_generator_side",
+    "top": "fissioncore:block/steam_generator_top",
+    "band": "fissioncore:block/steam_generator_band",
+    "gauge": "fissioncore:block/steam_generator_gauge",
+    "base": "fissioncore:block/reactor_bottom",
+    "flange": "fissioncore:block/heat_pipe_flange"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        2,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#base",
+          "uv": [
+            0,
+            14,
+            16,
+            16
+          ],
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#base",
+          "uv": [
+            0,
+            14,
+            16,
+            16
+          ],
+          "cullface": "south"
+        },
+        "east": {
+          "texture": "#base",
+          "uv": [
+            0,
+            14,
+            16,
+            16
+          ],
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#base",
+          "uv": [
+            0,
+            14,
+            16,
+            16
+          ],
+          "cullface": "west"
+        },
+        "up": {
+          "texture": "#base",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#base",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "cullface": "down"
+        }
+      },
+      "name": "base_plate"
+    },
+    {
+      "from": [
+        1,
+        2,
+        1
+      ],
+      "to": [
+        15,
+        14,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#side",
+          "uv": [
+            1,
+            2,
+            15,
+            14
+          ]
+        },
+        "south": {
+          "texture": "#side",
+          "uv": [
+            1,
+            2,
+            15,
+            14
+          ]
+        },
+        "east": {
+          "texture": "#side",
+          "uv": [
+            1,
+            2,
+            15,
+            14
+          ]
+        },
+        "west": {
+          "texture": "#side",
+          "uv": [
+            1,
+            2,
+            15,
+            14
+          ]
+        },
+        "up": {
+          "texture": "#top",
+          "uv": [
+            1,
+            1,
+            15,
+            15
+          ]
+        },
+        "down": {
+          "texture": "#base",
+          "uv": [
+            1,
+            1,
+            15,
+            15
+          ]
+        }
+      },
+      "name": "boiler_drum"
+    },
+    {
+      "from": [
+        0.5,
+        4,
+        0.5
+      ],
+      "to": [
+        15.5,
+        5.5,
+        15.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#band",
+          "uv": [
+            0.5,
+            10.5,
+            15.5,
+            12
+          ]
+        },
+        "south": {
+          "texture": "#band",
+          "uv": [
+            0.5,
+            10.5,
+            15.5,
+            12
+          ]
+        },
+        "east": {
+          "texture": "#band",
+          "uv": [
+            0.5,
+            10.5,
+            15.5,
+            12
+          ]
+        },
+        "west": {
+          "texture": "#band",
+          "uv": [
+            0.5,
+            10.5,
+            15.5,
+            12
+          ]
+        }
+      },
+      "name": "copper_band_low"
+    },
+    {
+      "from": [
+        0.5,
+        10,
+        0.5
+      ],
+      "to": [
+        15.5,
+        11.5,
+        15.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#band",
+          "uv": [
+            0.5,
+            4.5,
+            15.5,
+            6
+          ]
+        },
+        "south": {
+          "texture": "#band",
+          "uv": [
+            0.5,
+            4.5,
+            15.5,
+            6
+          ]
+        },
+        "east": {
+          "texture": "#band",
+          "uv": [
+            0.5,
+            4.5,
+            15.5,
+            6
+          ]
+        },
+        "west": {
+          "texture": "#band",
+          "uv": [
+            0.5,
+            4.5,
+            15.5,
+            6
+          ]
+        }
+      },
+      "name": "copper_band_high"
+    },
+    {
+      "from": [
+        5,
+        14,
+        5
+      ],
+      "to": [
+        11,
+        15.5,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#flange",
+          "uv": [
+            5,
+            0.5,
+            11,
+            2
+          ]
+        },
+        "south": {
+          "texture": "#flange",
+          "uv": [
+            5,
+            0.5,
+            11,
+            2
+          ]
+        },
+        "east": {
+          "texture": "#flange",
+          "uv": [
+            5,
+            0.5,
+            11,
+            2
+          ]
+        },
+        "west": {
+          "texture": "#flange",
+          "uv": [
+            5,
+            0.5,
+            11,
+            2
+          ]
+        },
+        "up": {
+          "texture": "#flange",
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ]
+        },
+        "down": {
+          "texture": "#flange",
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ]
+        }
+      },
+      "name": "steam_dome"
+    },
+    {
+      "from": [
+        7,
+        15.5,
+        7
+      ],
+      "to": [
+        9,
+        16,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#band",
+          "uv": [
+            7,
+            0,
+            9,
+            0.5
+          ]
+        },
+        "south": {
+          "texture": "#band",
+          "uv": [
+            7,
+            0,
+            9,
+            0.5
+          ]
+        },
+        "east": {
+          "texture": "#band",
+          "uv": [
+            7,
+            0,
+            9,
+            0.5
+          ]
+        },
+        "west": {
+          "texture": "#band",
+          "uv": [
+            7,
+            0,
+            9,
+            0.5
+          ]
+        },
+        "up": {
+          "texture": "#band",
+          "uv": [
+            7,
+            7,
+            9,
+            9
+          ]
+        },
+        "down": {
+          "texture": "#band",
+          "uv": [
+            7,
+            7,
+            9,
+            9
+          ]
+        }
+      },
+      "name": "safety_valve"
+    },
+    {
+      "from": [
+        5,
+        6,
+        0.25
+      ],
+      "to": [
+        11,
+        10,
+        1
+      ],
+      "faces": {
+        "north": {
+          "texture": "#gauge",
+          "uv": [
+            5,
+            6,
+            11,
+            10
+          ]
+        },
+        "south": {
+          "texture": "#band",
+          "uv": [
+            5,
+            6,
+            11,
+            10
+          ]
+        },
+        "east": {
+          "texture": "#band",
+          "uv": [
+            0.25,
+            6,
+            1,
+            10
+          ]
+        },
+        "west": {
+          "texture": "#band",
+          "uv": [
+            0.25,
+            6,
+            1,
+            10
+          ]
+        },
+        "up": {
+          "texture": "#band",
+          "uv": [
+            5,
+            0.25,
+            11,
+            1
+          ]
+        },
+        "down": {
+          "texture": "#band",
+          "uv": [
+            5,
+            0.25,
+            11,
+            1
+          ]
+        }
+      },
+      "name": "pressure_gauge"
+    }
+  ]
+}

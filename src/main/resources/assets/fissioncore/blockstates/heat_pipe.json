@@ -1,0 +1,205 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "heat_level": "cold"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe_core_cold"
+      }
+    },
+    {
+      "when": {
+        "north": "true",
+        "heat_level": "cold"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe_arm_cold"
+      }
+    },
+    {
+      "when": {
+        "south": "true",
+        "heat_level": "cold"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe_arm_cold",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "east": "true",
+        "heat_level": "cold"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe_arm_cold",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "west": "true",
+        "heat_level": "cold"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe_arm_cold",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "heat_level": "cold"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe_arm_cold",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "down": "true",
+        "heat_level": "cold"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe_arm_cold",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "heat_level": "warm"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe_core_warm"
+      }
+    },
+    {
+      "when": {
+        "north": "true",
+        "heat_level": "warm"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe_arm_warm"
+      }
+    },
+    {
+      "when": {
+        "south": "true",
+        "heat_level": "warm"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe_arm_warm",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "east": "true",
+        "heat_level": "warm"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe_arm_warm",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "west": "true",
+        "heat_level": "warm"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe_arm_warm",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "heat_level": "warm"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe_arm_warm",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "down": "true",
+        "heat_level": "warm"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe_arm_warm",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "heat_level": "hot"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe_core_hot"
+      }
+    },
+    {
+      "when": {
+        "north": "true",
+        "heat_level": "hot"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe_arm_hot"
+      }
+    },
+    {
+      "when": {
+        "south": "true",
+        "heat_level": "hot"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe_arm_hot",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "east": "true",
+        "heat_level": "hot"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe_arm_hot",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "west": "true",
+        "heat_level": "hot"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe_arm_hot",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "heat_level": "hot"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe_arm_hot",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "down": "true",
+        "heat_level": "hot"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe_arm_hot",
+        "x": 90
+      }
+    }
+  ]
+}

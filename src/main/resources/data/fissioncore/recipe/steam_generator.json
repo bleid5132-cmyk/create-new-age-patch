@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CVC",
+    "CFC",
+    "IPI"
+  ],
+  "key": {
+    "C": {
+      "item": "create:copper_sheet"
+    },
+    "V": {
+      "item": "create:fluid_pipe"
+    },
+    "F": {
+      "item": "minecraft:blast_furnace"
+    },
+    "I": {
+      "item": "create:iron_sheet"
+    },
+    "P": {
+      "item": "fissioncore:heat_pipe"
+    }
+  },
+  "result": {
+    "id": "fissioncore:steam_generator",
+    "count": 1
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "active=false,facing=north": {
+      "model": "fissioncore:block/reactor"
+    },
+    "active=false,facing=east": {
+      "model": "fissioncore:block/reactor",
+      "y": 90
+    },
+    "active=false,facing=south": {
+      "model": "fissioncore:block/reactor",
+      "y": 180
+    },
+    "active=false,facing=west": {
+      "model": "fissioncore:block/reactor",
+      "y": 270
+    },
+    "active=true,facing=north": {
+      "model": "fissioncore:block/reactor_on"
+    },
+    "active=true,facing=east": {
+      "model": "fissioncore:block/reactor_on",
+      "y": 90
+    },
+    "active=true,facing=south": {
+      "model": "fissioncore:block/reactor_on",
+      "y": 180
+    },
+    "active=true,facing=west": {
+      "model": "fissioncore:block/reactor_on",
+      "y": 270
+    }
+  }
+}

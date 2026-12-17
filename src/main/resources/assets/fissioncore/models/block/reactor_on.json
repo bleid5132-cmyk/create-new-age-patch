@@ -1,0 +1,6 @@
+{
+  "parent": "fissioncore:block/reactor",
+  "textures": {
+    "viewport": "fissioncore:block/reactor_viewport_active"
+  }
+}
