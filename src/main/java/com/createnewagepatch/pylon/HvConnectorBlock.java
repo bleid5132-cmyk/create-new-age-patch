@@ -7,7 +7,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -27,6 +29,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -35,11 +38,13 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 /**
  * Dedicated power-line connector in Create style: mounts flush on any face of a pylon base, accumulator, or FE machine
  * and links directly via {@link HvWireItem} to pylon tops, forks, and other connectors with bidirectional FE transfer.
+ * Supports Create-style encasing with Andesite, Brass, or Copper Casing to hide the connector and its wire spans inside walls.
  */
 public class HvConnectorBlock extends Block implements EntityBlock, IWrenchable {
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
     /** True when the connector is mounted on a face of a {@link PylonBaseBlock}; selects the seamless base model. */
     public static final BooleanProperty ATTACHED_TO_BASE = BooleanProperty.create("attached_to_base");
+    public static final EnumProperty<CableCasing> CASING = EnumProperty.create("casing", CableCasing.class);
 
     private static final VoxelShape SHAPE_UP = Shapes.or(
             Block.box(1, 0, 1, 15, 1.25, 15),
@@ -74,12 +79,15 @@ public class HvConnectorBlock extends Block implements EntityBlock, IWrenchable 
 
     public HvConnectorBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.UP).setValue(ATTACHED_TO_BASE, false));
+        registerDefaultState(stateDefinition.any()
+                .setValue(FACING, Direction.UP)
+                .setValue(ATTACHED_TO_BASE, false)
+                .setValue(CASING, CableCasing.NONE));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, ATTACHED_TO_BASE);
+        builder.add(FACING, ATTACHED_TO_BASE, CASING);
     }
 
     @Override
@@ -126,6 +134,9 @@ public class HvConnectorBlock extends Block implements EntityBlock, IWrenchable 
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        if (state.getValue(CASING).isEncased()) {
+            return Shapes.block();
+        }
         return switch (state.getValue(FACING)) {
             case DOWN -> SHAPE_DOWN;
             case NORTH -> SHAPE_NORTH;
@@ -138,7 +149,7 @@ public class HvConnectorBlock extends Block implements EntityBlock, IWrenchable 
 
     @Override
     protected boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos pos) {
-        return true;
+        return !state.getValue(CASING).isEncased();
     }
 
     @Nullable
@@ -156,10 +167,44 @@ public class HvConnectorBlock extends Block implements EntityBlock, IWrenchable 
     }
 
     @Override
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+                                              Player player, InteractionHand hand, BlockHitResult hit) {
+        if (!state.getValue(CASING).isEncased()) {
+            CableCasing target = CableCasing.fromItemStack(stack);
+            if (target.isEncased()) {
+                if (!level.isClientSide) {
+                    level.setBlock(pos, state.setValue(CASING, target), Block.UPDATE_ALL);
+                    if (!player.getAbilities().instabuild) {
+                        stack.shrink(1);
+                    }
+                    level.playSound(null, pos, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 1.0F, 1.0F);
+                }
+                return ItemInteractionResult.sidedSuccess(level.isClientSide);
+            }
+        }
+        return super.useItemOn(stack, state, level, pos, player, hand, hit);
+    }
+
+    @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (!player.isShiftKeyDown()) return InteractionResult.PASS;
-        if (!level.isClientSide) disconnectLines(level, pos, player);
-        return InteractionResult.sidedSuccess(level.isClientSide);
+        if (player.isShiftKeyDown()) {
+            if (!level.isClientSide) disconnectLines(level, pos, player);
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
+        if (state.getValue(CASING).isEncased()) {
+            stripCasing(state, level, pos, player);
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
+        return InteractionResult.PASS;
+    }
+
+    @Override
+    public InteractionResult onWrenched(BlockState state, UseOnContext context) {
+        if (state.getValue(CASING).isEncased()) {
+            stripCasing(state, context.getLevel(), context.getClickedPos(), context.getPlayer());
+            return InteractionResult.sidedSuccess(context.getLevel().isClientSide);
+        }
+        return IWrenchable.super.onWrenched(state, context);
     }
 
     @Override
@@ -167,6 +212,30 @@ public class HvConnectorBlock extends Block implements EntityBlock, IWrenchable 
         Level level = context.getLevel();
         if (!level.isClientSide) disconnectLines(level, context.getClickedPos(), context.getPlayer());
         return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    private static void stripCasing(BlockState state, Level level, BlockPos pos, @Nullable Player player) {
+        if (level.isClientSide) return;
+        CableCasing current = state.getValue(CASING);
+        if (!current.isEncased()) return;
+        level.setBlock(pos, state.setValue(CASING, CableCasing.NONE), Block.UPDATE_ALL);
+        ItemStack drop = current.toItemStack();
+        if (!drop.isEmpty()) {
+            if (player == null) {
+                Block.popResource(level, pos, drop);
+            } else if (!player.getAbilities().instabuild) {
+                player.getInventory().placeItemBackInInventory(drop);
+            }
+        }
+        level.playSound(null, pos, SoundEvents.WOOD_BREAK, SoundSource.BLOCKS, 1.0F, 1.0F);
+    }
+
+    @Override
+    public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+        if (!level.isClientSide && player.isCreative() && state.getValue(CASING).isEncased()) {
+            level.setBlock(pos, state.setValue(CASING, CableCasing.NONE), Block.UPDATE_SUPPRESS_DROPS | Block.UPDATE_KNOWN_SHAPE);
+        }
+        return super.playerWillDestroy(level, pos, state, player);
     }
 
     public static void disconnectLines(Level level, BlockPos pos, @Nullable Player player) {
@@ -190,16 +259,28 @@ public class HvConnectorBlock extends Block implements EntityBlock, IWrenchable 
     @Override
     protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
         super.onPlace(state, level, pos, oldState, movedByPiston);
-        PylonNetwork.bump();
+        if (!oldState.is(state.getBlock())) {
+            PylonNetwork.bump();
+        }
     }
 
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (!state.is(newState.getBlock()) && !level.isClientSide && level.getBlockEntity(pos) instanceof HvConnectorBlockEntity conn) {
-            int n = conn.disconnectAll();
-            if (n > 0) Block.popResource(level, pos, new ItemStack(PylonRegistry.HV_WIRE.get(), n));
+        if (!state.is(newState.getBlock()) && !level.isClientSide) {
+            if (state.getValue(CASING).isEncased()) {
+                ItemStack drop = state.getValue(CASING).toItemStack();
+                if (!drop.isEmpty()) {
+                    Block.popResource(level, pos, drop);
+                }
+            }
+            if (level.getBlockEntity(pos) instanceof HvConnectorBlockEntity conn) {
+                int n = conn.disconnectAll();
+                if (n > 0) Block.popResource(level, pos, new ItemStack(PylonRegistry.HV_WIRE.get(), n));
+            }
         }
         super.onRemove(state, level, pos, newState, movedByPiston);
-        PylonNetwork.bump();
+        if (!state.is(newState.getBlock())) {
+            PylonNetwork.bump();
+        }
     }
 }

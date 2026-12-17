@@ -250,6 +250,15 @@ public class UndergroundCableBlockEntity extends BlockEntity implements IHvEnerg
                 ? "createnewagepatch.goggles.underground_cable.status_active"
                 : "createnewagepatch.goggles.underground_cable.status_idle")
                 .withStyle(energized ? ChatFormatting.GOLD : ChatFormatting.GRAY));
+        CableCasing casing = getBlockState().hasProperty(UndergroundCableBlock.CASING)
+                ? getBlockState().getValue(UndergroundCableBlock.CASING)
+                : CableCasing.NONE;
+        if (casing.isEncased()) {
+            tooltip.add(PylonBaseBlockEntity.line("createnewagepatch.goggles.casing.installed", casing.getDisplayName())
+                    .withStyle(ChatFormatting.YELLOW));
+            tooltip.add(PylonBaseBlockEntity.line("createnewagepatch.goggles.casing.remove_hint")
+                    .withStyle(ChatFormatting.DARK_GRAY));
+        }
         return true;
     }
 }

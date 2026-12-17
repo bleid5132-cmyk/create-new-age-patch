@@ -1,56 +1,164 @@
 {
   "variants": {
-    "attached_to_base=false,facing=up": {
+    "attached_to_base=false,casing=none,facing=up": {
       "model": "createnewagepatch:block/hv_connector"
     },
-    "attached_to_base=false,facing=down": {
+    "attached_to_base=false,casing=none,facing=down": {
       "model": "createnewagepatch:block/hv_connector",
       "x": 180
     },
-    "attached_to_base=false,facing=north": {
+    "attached_to_base=false,casing=none,facing=north": {
       "model": "createnewagepatch:block/hv_connector",
       "x": 90
     },
-    "attached_to_base=false,facing=south": {
+    "attached_to_base=false,casing=none,facing=south": {
       "model": "createnewagepatch:block/hv_connector",
       "x": 90,
       "y": 180
     },
-    "attached_to_base=false,facing=east": {
+    "attached_to_base=false,casing=none,facing=east": {
       "model": "createnewagepatch:block/hv_connector",
       "x": 90,
       "y": 90
     },
-    "attached_to_base=false,facing=west": {
+    "attached_to_base=false,casing=none,facing=west": {
       "model": "createnewagepatch:block/hv_connector",
       "x": 90,
       "y": 270
     },
-    "attached_to_base=true,facing=up": {
+    "attached_to_base=false,casing=andesite,facing=up": {
+      "model": "create:block/andesite_casing"
+    },
+    "attached_to_base=false,casing=andesite,facing=down": {
+      "model": "create:block/andesite_casing"
+    },
+    "attached_to_base=false,casing=andesite,facing=north": {
+      "model": "create:block/andesite_casing"
+    },
+    "attached_to_base=false,casing=andesite,facing=south": {
+      "model": "create:block/andesite_casing"
+    },
+    "attached_to_base=false,casing=andesite,facing=east": {
+      "model": "create:block/andesite_casing"
+    },
+    "attached_to_base=false,casing=andesite,facing=west": {
+      "model": "create:block/andesite_casing"
+    },
+    "attached_to_base=false,casing=brass,facing=up": {
+      "model": "create:block/brass_casing"
+    },
+    "attached_to_base=false,casing=brass,facing=down": {
+      "model": "create:block/brass_casing"
+    },
+    "attached_to_base=false,casing=brass,facing=north": {
+      "model": "create:block/brass_casing"
+    },
+    "attached_to_base=false,casing=brass,facing=south": {
+      "model": "create:block/brass_casing"
+    },
+    "attached_to_base=false,casing=brass,facing=east": {
+      "model": "create:block/brass_casing"
+    },
+    "attached_to_base=false,casing=brass,facing=west": {
+      "model": "create:block/brass_casing"
+    },
+    "attached_to_base=false,casing=copper,facing=up": {
+      "model": "create:block/copper_casing"
+    },
+    "attached_to_base=false,casing=copper,facing=down": {
+      "model": "create:block/copper_casing"
+    },
+    "attached_to_base=false,casing=copper,facing=north": {
+      "model": "create:block/copper_casing"
+    },
+    "attached_to_base=false,casing=copper,facing=south": {
+      "model": "create:block/copper_casing"
+    },
+    "attached_to_base=false,casing=copper,facing=east": {
+      "model": "create:block/copper_casing"
+    },
+    "attached_to_base=false,casing=copper,facing=west": {
+      "model": "create:block/copper_casing"
+    },
+    "attached_to_base=true,casing=none,facing=up": {
       "model": "createnewagepatch:block/hv_connector_base"
     },
-    "attached_to_base=true,facing=down": {
+    "attached_to_base=true,casing=none,facing=down": {
       "model": "createnewagepatch:block/hv_connector_base",
       "x": 180
     },
-    "attached_to_base=true,facing=north": {
+    "attached_to_base=true,casing=none,facing=north": {
       "model": "createnewagepatch:block/hv_connector_base",
       "x": 90
     },
-    "attached_to_base=true,facing=south": {
+    "attached_to_base=true,casing=none,facing=south": {
       "model": "createnewagepatch:block/hv_connector_base",
       "x": 90,
       "y": 180
     },
-    "attached_to_base=true,facing=east": {
+    "attached_to_base=true,casing=none,facing=east": {
       "model": "createnewagepatch:block/hv_connector_base",
       "x": 90,
       "y": 90
     },
-    "attached_to_base=true,facing=west": {
+    "attached_to_base=true,casing=none,facing=west": {
       "model": "createnewagepatch:block/hv_connector_base",
       "x": 90,
       "y": 270
+    },
+    "attached_to_base=true,casing=andesite,facing=up": {
+      "model": "create:block/andesite_casing"
+    },
+    "attached_to_base=true,casing=andesite,facing=down": {
+      "model": "create:block/andesite_casing"
+    },
+    "attached_to_base=true,casing=andesite,facing=north": {
+      "model": "create:block/andesite_casing"
+    },
+    "attached_to_base=true,casing=andesite,facing=south": {
+      "model": "create:block/andesite_casing"
+    },
+    "attached_to_base=true,casing=andesite,facing=east": {
+      "model": "create:block/andesite_casing"
+    },
+    "attached_to_base=true,casing=andesite,facing=west": {
+      "model": "create:block/andesite_casing"
+    },
+    "attached_to_base=true,casing=brass,facing=up": {
+      "model": "create:block/brass_casing"
+    },
+    "attached_to_base=true,casing=brass,facing=down": {
+      "model": "create:block/brass_casing"
+    },
+    "attached_to_base=true,casing=brass,facing=north": {
+      "model": "create:block/brass_casing"
+    },
+    "attached_to_base=true,casing=brass,facing=south": {
+      "model": "create:block/brass_casing"
+    },
+    "attached_to_base=true,casing=brass,facing=east": {
+      "model": "create:block/brass_casing"
+    },
+    "attached_to_base=true,casing=brass,facing=west": {
+      "model": "create:block/brass_casing"
+    },
+    "attached_to_base=true,casing=copper,facing=up": {
+      "model": "create:block/copper_casing"
+    },
+    "attached_to_base=true,casing=copper,facing=down": {
+      "model": "create:block/copper_casing"
+    },
+    "attached_to_base=true,casing=copper,facing=north": {
+      "model": "create:block/copper_casing"
+    },
+    "attached_to_base=true,casing=copper,facing=south": {
+      "model": "create:block/copper_casing"
+    },
+    "attached_to_base=true,casing=copper,facing=east": {
+      "model": "create:block/copper_casing"
+    },
+    "attached_to_base=true,casing=copper,facing=west": {
+      "model": "create:block/copper_casing"
     }
   }
 }

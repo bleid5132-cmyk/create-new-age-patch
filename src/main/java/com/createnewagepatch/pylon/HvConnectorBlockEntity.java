@@ -474,6 +474,21 @@ public class HvConnectorBlockEntity extends BlockEntity implements IHvEndpoint, 
         tooltip.add(PylonBaseBlockEntity.line("createnewagepatch.goggles.pylon.stored", PylonBaseBlockEntity.fmt(energy), PylonBaseBlockEntity.fmt(CAPACITY)));
         tooltip.add(PylonBaseBlockEntity.line("createnewagepatch.goggles.pylon.io", PylonBaseBlockEntity.fmt(avgInput), PylonBaseBlockEntity.fmt(avgOutput)));
         tooltip.add(PylonBaseBlockEntity.line("createnewagepatch.goggles.pylon.network", PylonBaseBlockEntity.fmt(networkThroughput)).withStyle(ChatFormatting.AQUA));
+        CableCasing casing = getBlockState().hasProperty(HvConnectorBlock.CASING)
+                ? getBlockState().getValue(HvConnectorBlock.CASING)
+                : CableCasing.NONE;
+        if (casing.isEncased()) {
+            tooltip.add(PylonBaseBlockEntity.line("createnewagepatch.goggles.casing.installed", casing.getDisplayName())
+                    .withStyle(ChatFormatting.YELLOW));
+            tooltip.add(PylonBaseBlockEntity.line("createnewagepatch.goggles.casing.remove_hint")
+                    .withStyle(ChatFormatting.DARK_GRAY));
+        }
         return true;
+    }
+
+    @Override
+    public boolean isEncased() {
+        BlockState state = getBlockState();
+        return state.hasProperty(HvConnectorBlock.CASING) && state.getValue(HvConnectorBlock.CASING).isEncased();
     }
 }

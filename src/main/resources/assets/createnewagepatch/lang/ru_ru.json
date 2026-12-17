@@ -62,5 +62,10 @@
   "createnewagepatch.goggles.underground_cable.chunks": "Прогружено чанков в измерении: %s",
   "createnewagepatch.goggles.underground_cable.status_active": "Активен: передаёт энергию под землёй",
   "createnewagepatch.goggles.underground_cable.status_idle": "Ожидание: потока энергии нет",
-  "createnewagepatch.goggles.pylon_transformer.cna_wires": "Проводов Create: New Age подключено: %s"
+  "createnewagepatch.goggles.pylon_transformer.cna_wires": "Проводов Create: New Age подключено: %s",
+  "createnewagepatch.casing.andesite": "Андезитовый корпус",
+  "createnewagepatch.casing.brass": "Латунный корпус",
+  "createnewagepatch.casing.copper": "Медный корпус",
+  "createnewagepatch.goggles.casing.installed": "Обшивка: %s",
+  "createnewagepatch.goggles.casing.remove_hint": "ПКМ пустой рукой или гаечным ключом — снять обшивку"
 }

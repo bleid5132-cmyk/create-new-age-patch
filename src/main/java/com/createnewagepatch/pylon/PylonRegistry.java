@@ -57,7 +57,7 @@ public final class PylonRegistry {
     public static final DeferredBlock<HvConnectorBlock> HV_CONNECTOR = BLOCKS.register("hv_connector", () -> new HvConnectorBlock(metal().strength(2.5F, 6.0F)));
     public static final DeferredBlock<PylonTransformerBlock> PYLON_TRANSFORMER = BLOCKS.register("pylon_transformer", () -> new PylonTransformerBlock(metal().strength(3.5F, 8.0F)));
     public static final DeferredBlock<UndergroundCableBlock> UNDERGROUND_CABLE = BLOCKS.register("underground_cable", () -> new UndergroundCableBlock(
-            metal().strength(3.5F, 8.0F).lightLevel(state -> state.getValue(UndergroundCableBlock.ENERGIZED) ? 6 : 0)));
+            metal().strength(3.5F, 8.0F).lightLevel(state -> (!state.getValue(UndergroundCableBlock.CASING).isEncased() && state.getValue(UndergroundCableBlock.ENERGIZED)) ? 6 : 0)));
 
     public static final DeferredBlock<FastHeatPipeBlock> FAST_HEAT_PIPE = BLOCKS.register("fast_heat_pipe", () -> new FastHeatPipeBlock(
             BlockBehaviour.Properties.of()

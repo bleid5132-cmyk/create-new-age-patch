@@ -36,4 +36,9 @@ public interface IHvEndpoint {
     default int getFlowDirection(BlockPos remote) {
         return 1;
     }
+
+    /** True when this endpoint is encased inside a decorative Create casing block (hides connected wire spans). */
+    default boolean isEncased() {
+        return false;
+    }
 }

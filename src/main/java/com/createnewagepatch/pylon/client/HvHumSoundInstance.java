@@ -52,7 +52,8 @@ public class HvHumSoundInstance extends AbstractTickableSoundInstance {
         }
         boolean active = level.getBlockEntity(pos) instanceof IHvEndpoint ep
                 && !ep.getConnections().isEmpty()
-                && ep.isEnergized();
+                && ep.isEnergized()
+                && !ep.isEncased();
 
         if (active && mc.player != null && mc.player.distanceToSqr(x, y, z) > 32.0 * 32.0) {
             active = false;

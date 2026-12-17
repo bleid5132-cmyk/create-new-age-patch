@@ -62,7 +62,7 @@ public final class HvWireRenderer {
         if (level == null || endpoint.getConnections().isEmpty()) return;
         BlockPos pos = be.getBlockPos();
 
-        if (endpoint.isEnergized()) {
+        if (endpoint.isEnergized() && !endpoint.isEncased()) {
             HvHumSoundManager.ensurePlaying(level, pos);
         }
 
@@ -73,6 +73,7 @@ public final class HvWireRenderer {
             IHvEndpoint other = level.getBlockEntity(remote) instanceof IHvEndpoint ep ? ep : null;
             // Draw each link once: from the endpoint with the smaller packed position (or from us if the remote is unloaded).
             if (other != null && pos.asLong() > remote.asLong()) continue;
+            if (endpoint.isEncased() || (other != null && other.isEncased())) continue;
 
             boolean energized = endpoint.isEnergized() || (other != null && other.isEnergized());
             long wireSeed = pos.asLong() * 31L ^ remote.asLong();

@@ -1,12 +1,16 @@
 {
   "multipart": [
     {
+      "when": {
+        "casing": "none"
+      },
       "apply": {
         "model": "createnewagepatch:block/underground_cable_core"
       }
     },
     {
       "when": {
+        "casing": "none",
         "north": "true"
       },
       "apply": {
@@ -15,6 +19,7 @@
     },
     {
       "when": {
+        "casing": "none",
         "east": "true"
       },
       "apply": {
@@ -24,6 +29,7 @@
     },
     {
       "when": {
+        "casing": "none",
         "south": "true"
       },
       "apply": {
@@ -33,6 +39,7 @@
     },
     {
       "when": {
+        "casing": "none",
         "west": "true"
       },
       "apply": {
@@ -42,6 +49,7 @@
     },
     {
       "when": {
+        "casing": "none",
         "up": "true"
       },
       "apply": {
@@ -51,11 +59,36 @@
     },
     {
       "when": {
+        "casing": "none",
         "down": "true"
       },
       "apply": {
         "model": "createnewagepatch:block/underground_cable_arm",
         "x": 90
+      }
+    },
+    {
+      "when": {
+        "casing": "andesite"
+      },
+      "apply": {
+        "model": "create:block/andesite_casing"
+      }
+    },
+    {
+      "when": {
+        "casing": "brass"
+      },
+      "apply": {
+        "model": "create:block/brass_casing"
+      }
+    },
+    {
+      "when": {
+        "casing": "copper"
+      },
+      "apply": {
+        "model": "create:block/copper_casing"
       }
     }
   ]

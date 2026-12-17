@@ -684,10 +684,29 @@ def gen_models():
     }})
     hv_variants = {}
     for attached, mdl in (("false", "hv_connector"), ("true", "hv_connector_base")):
-        for f, rot in (("up", {}), ("down", {"x": 180}), ("north", {"x": 90}),
-                       ("south", {"x": 90, "y": 180}), ("east", {"x": 90, "y": 90}), ("west", {"x": 90, "y": 270})):
-            hv_variants["attached_to_base=" + attached + ",facing=" + f] = {"model": MOD + ":block/" + mdl, **rot}
+        for casing in ("none", "andesite", "brass", "copper"):
+            for f, rot in (("up", {}), ("down", {"x": 180}), ("north", {"x": 90}),
+                           ("south", {"x": 90, "y": 180}), ("east", {"x": 90, "y": 90}), ("west", {"x": 90, "y": 270})):
+                key = f"attached_to_base={attached},casing={casing},facing={f}"
+                if casing == "none":
+                    hv_variants[key] = {"model": MOD + ":block/" + mdl, **rot}
+                else:
+                    hv_variants[key] = {"model": f"create:block/{casing}_casing"}
     wjson(os.path.join(bs, "hv_connector.json"), {"variants": hv_variants})
+
+    uc_multipart = [
+        {"when": {"casing": "none"}, "apply": {"model": MOD + ":block/underground_cable_core"}},
+        {"when": {"casing": "none", "north": "true"}, "apply": {"model": MOD + ":block/underground_cable_arm"}},
+        {"when": {"casing": "none", "east": "true"}, "apply": {"model": MOD + ":block/underground_cable_arm", "y": 90}},
+        {"when": {"casing": "none", "south": "true"}, "apply": {"model": MOD + ":block/underground_cable_arm", "y": 180}},
+        {"when": {"casing": "none", "west": "true"}, "apply": {"model": MOD + ":block/underground_cable_arm", "y": 270}},
+        {"when": {"casing": "none", "up": "true"}, "apply": {"model": MOD + ":block/underground_cable_arm", "x": 270}},
+        {"when": {"casing": "none", "down": "true"}, "apply": {"model": MOD + ":block/underground_cable_arm", "x": 90}},
+        {"when": {"casing": "andesite"}, "apply": {"model": "create:block/andesite_casing"}},
+        {"when": {"casing": "brass"}, "apply": {"model": "create:block/brass_casing"}},
+        {"when": {"casing": "copper"}, "apply": {"model": "create:block/copper_casing"}},
+    ]
+    wjson(os.path.join(bs, "underground_cable.json"), {"multipart": uc_multipart})
 
 
 # ------------------------------------------------------------------ data
@@ -844,6 +863,11 @@ LANG = {
         "createnewagepatch.goggles.pylon.io": "Вход: %s FE/t, выход: %s FE/t",
         "createnewagepatch.goggles.pylon.network": "Пропускная способность сети: %s FE/t",
         "subtitles.createnewagepatch.hv_hum": "Гул ЛЭП",
+        "createnewagepatch.casing.andesite": "Андезитовый корпус",
+        "createnewagepatch.casing.brass": "Латунный корпус",
+        "createnewagepatch.casing.copper": "Медный корпус",
+        "createnewagepatch.goggles.casing.installed": "Обшивка: %s",
+        "createnewagepatch.goggles.casing.remove_hint": "ПКМ пустой рукой или гаечным ключом — снять обшивку",
     },
 }
 

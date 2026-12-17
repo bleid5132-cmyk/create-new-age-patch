@@ -34,6 +34,9 @@ public class UndergroundCableRenderer implements BlockEntityRenderer<Underground
         if (level == null) return;
 
         BlockState state = be.getBlockState();
+        if (state.hasProperty(UndergroundCableBlock.CASING) && state.getValue(UndergroundCableBlock.CASING).isEncased()) {
+            return;
+        }
         BlockPos pos = be.getBlockPos();
         float time = (level.getGameTime() + partialTick) * 0.22F;
         float spatialPhase = (pos.getX() + pos.getY() + pos.getZ()) * 0.9F;
