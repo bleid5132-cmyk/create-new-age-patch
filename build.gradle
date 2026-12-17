@@ -66,7 +66,7 @@ dependencies {
     compileOnly "dev.engine-room.flywheel:flywheel-neoforge-api-${minecraft_version}:${flywheel_version}"
     runtimeOnly "dev.engine-room.flywheel:flywheel-neoforge-${minecraft_version}:${flywheel_version}"
     implementation "com.tterrag.registrate:Registrate:${registrate_version}"
-    // Create: New Age 1.21.1 NeoForge - Reactor Rod / Reactor Fuel Acceptor / thorium are used directly.
+    // Create: New Age 1.21.1 NeoForge - the Stirling Engine classes are patched via mixin.
     // compileOnly: the players' instance provides the mod (it is a required dependency in neoforge.mods.toml).
     compileOnly("maven.modrinth:create-new-age:${cna_version}") { transitive = false }
 }

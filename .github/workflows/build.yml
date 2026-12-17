@@ -46,7 +46,7 @@ jobs:
           if git ls-remote --exit-code --tags origin "refs/tags/${TAG}" >/dev/null 2>&1 \
              || gh release view "${TAG}" --repo "${{ github.repository }}" >/dev/null 2>&1; then
             echo "exists=true" >> "$GITHUB_OUTPUT"
-            echo "::warning title=Release ${TAG} already exists::Tag ${TAG} is already published. Publishing skipped - bump mod_version in gradle.properties (next patch version) for a new release."
+            echo "::warning title=Release ${TAG} already exists::Tag ${TAG} is already published. Publishing skipped - bump mod_version in gradle.properties for a new release."
           else
             echo "exists=false" >> "$GITHUB_OUTPUT"
             echo "Tag ${TAG} is new - the release will be published."
@@ -57,7 +57,7 @@ jobs:
           ls -la build/libs
           JAR=$(ls build/libs/*.jar | grep -v -- '-sources\.jar' | grep -v -- '-javadoc\.jar' | head -n 1)
           test -n "$JAR"
-          cp "$JAR" "build/libs/fissioncore-${{ steps.version.outputs.version }}.jar"
+          cp "$JAR" "build/libs/createnewagepatch-${{ steps.version.outputs.version }}.jar"
           ls -la build/libs
 
       - name: Publish GitHub Release v${{ steps.version.outputs.version }}
@@ -65,9 +65,23 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.version.outputs.version }}
-          name: "Create: FissionCore v${{ steps.version.outputs.version }}"
+          name: "Create: New Age Stirling Patch v${{ steps.version.outputs.version }}"
           target_commitish: ${{ github.sha }}
-          body: "Create: FissionCore v${{ steps.version.outputs.version }} — Create + Create: New Age addon for Minecraft 1.21.1 (NeoForge). Download fissioncore-${{ steps.version.outputs.version }}.jar directly below."
-          files: build/libs/fissioncore-${{ steps.version.outputs.version }}.jar
+          body: |
+            **Create: New Age Stirling Patch v${{ steps.version.outputs.version }}** for Minecraft 1.21.1 (NeoForge 21.1.219), Create 6.0.x, Create: New Age 1.2.0+.
+
+            - Right-click a Create: New Age **Stirling Engine** with an **empty hand** to open a slider GUI.
+            - The slider sets the engine's heat consumption from **100 T** (vanilla) up to **3000 T** (step 50 T, -100/+100 buttons, presets).
+            - Stress capacity scales proportionally (x1 at 100 T ... x30 at 3000 T); speed stays 16/32 RPM.
+            - The setting is saved per engine in NBT and shown in Engineer's Goggles.
+
+            ---
+
+            - ПКМ **пустой рукой** по **двигателю Стирлинга** Create: New Age открывает интерфейс с ползунком.
+            - Ползунок задаёт потребление тепла двигателем от **100 T** (ванильное) до **3000 T**.
+            - Вырабатываемая мощность (SU) растёт пропорционально: x1 при 100 T ... x30 при 3000 T.
+
+            Download `createnewagepatch-${{ steps.version.outputs.version }}.jar` below.
+          files: build/libs/createnewagepatch-${{ steps.version.outputs.version }}.jar
           make_latest: true
           fail_on_unmatched_files: true

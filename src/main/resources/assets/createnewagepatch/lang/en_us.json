@@ -1,0 +1,10 @@
+{
+  "createnewagepatch.gui.stirling.title": "Stirling Engine",
+  "createnewagepatch.gui.stirling.consumption": "Heat consumption:",
+  "createnewagepatch.gui.stirling.output": "Output: %s SU (low %s)",
+  "createnewagepatch.gui.stirling.slider": "Target heat: %s T",
+  "createnewagepatch.gui.stirling.range": "Range 100 - 3000 T, step 50 T",
+  "createnewagepatch.gui.stirling.current_heat": "Engine temperature: %s T",
+  "createnewagepatch.gui.stirling.done": "Done",
+  "createnewagepatch.goggles.target_heat": "Target heat: %s T (x%s output)"
+}

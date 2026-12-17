@@ -1,0 +1,10 @@
+{
+  "createnewagepatch.gui.stirling.title": "Двигатель Стирлинга",
+  "createnewagepatch.gui.stirling.consumption": "Потребление тепла:",
+  "createnewagepatch.gui.stirling.output": "Мощность: %s SU (низкая %s)",
+  "createnewagepatch.gui.stirling.slider": "Целевое тепло: %s T",
+  "createnewagepatch.gui.stirling.range": "Диапазон 100 - 3000 T, шаг 50 T",
+  "createnewagepatch.gui.stirling.current_heat": "Температура двигателя: %s T",
+  "createnewagepatch.gui.stirling.done": "Готово",
+  "createnewagepatch.goggles.target_heat": "Целевое тепло: %s T (мощность x%s)"
+}

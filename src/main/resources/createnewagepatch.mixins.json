@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.createnewagepatch.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "StirlingEngineBlockEntityMixin"
+  ],
+  "client": [],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
