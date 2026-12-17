@@ -4,7 +4,8 @@
   "package": "com.createnewagepatch.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "StirlingEngineBlockEntityMixin"
+    "StirlingEngineBlockEntityMixin",
+    "EnergiserBlockMixin"
   ],
   "client": [],
   "injectors": {

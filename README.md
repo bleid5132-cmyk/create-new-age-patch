@@ -228,6 +228,17 @@ The jar is written to `build/libs/`. Pushing to `main` builds the mod in GitHub 
   - **Power Line Transformer** (`pylon_transformer`) receives FE from a connected **Power Line Wire** (top insulator bushing, single sagging wire with continuous per-tick glow and hum) or from an adjacent Connector / Pylon Base, and outputs standard FE on its horizontal and bottom faces.
 - Crafted in the Create **Mechanical Crafter** (` H / BWB / ICI ` — Power Line Connector, Brass Sheets, Copper Wire, Iron Sheets, Block of Copper).
 
+## v1.2.8 — Reinforced Energiser 8x Throughput
+- Create: New Age **Reinforced Energiser** (RU: «Укреплённый электризатор», tier 3) now processes energy **8x faster**. Vanilla formula (from the CNA 1.2.0 bytecode): getStrength(tier) = 4^tier, so 64 for tier 3, and per-tick rate eSpeed = getStrength(tier) × floor(|RPM| / 10) → 64 × 25 = **1600 FE/t** at 256 RPM (32000 FE/s).
+- Mixin EnergiserBlockMixin multiplies EnergiserBlock.getStrength(int) by 8 for tier 3 only (64 → **512**). Because both recipe charging (tick()) and item charging (itemHeld(), capacitor mode) use EnergiserBehaviour.eSpeed(), consumption and charging progress scale together: at 256 RPM **12800 FE/t** (256000 FE/s).
+- Engineer's Goggles show lastCharged, the FE actually moved that tick, so they display the boosted value automatically. The Reinforced Energiser item tooltip now shows 512 per 10 RPM.
+- Basic and Advanced Energisers are unchanged. The energiser buffer (SimpleEnergyStorage) has maxInsert = Long.MAX_VALUE, so input is not capped below the boosted rate.
+
+### По-русски (v1.2.8)
+- **Укреплённый электризатор** из Create: New Age теперь работает в **8 раз** быстрее: его сила повышена с 64 до 512 FE/т на каждые 10 об/мин, поэтому при 256 об/мин он потребляет и заряжает **12800 FE/т** (256000 FE/с) вместо 1600 FE/т (32000 FE/с). Прогресс рецепта и зарядка предметов ускоряются одинаково.
+- Очки инженера показывают реально переданную за тик энергию, поэтому отображают новое значение. В подсказке предмета теперь «512 ⚡/с в 10 ВВМ» (это значение за тик).
+- Обыкновенный и продвинутый электризаторы не изменены. Ограничения на вход энергии у буфера электризатора нет.
+
 ## v1.2.7 — Seamless Dynamic Junction: Power Pylon Base + Power Line Connector
 - **Power Pylon Base** (`createnewagepatch:pylon_base`) now has six hidden connection flags (`conn_north/south/east/west/up/down`, default `false`). When a **Power Line Connector** is mounted on a face, the base adds connecting geometry on that face: on the sides a stepped steel shroud with corner gussets and brass bolted lugs grows out of the base body to the block boundary; on top, brass corner brackets and a copper band clamp the top collar. With no connector attached the base looks exactly as before.
 - **Power Line Connector** (`createnewagepatch:hv_connector`) gets an `attached_to_base` flag. When mounted on a pylon base it uses a seamless variant whose 12×12 `[2..14]×[2..14]` steel collar starts exactly at the block boundary with the same cross-section, materials and textures as the base-side shroud, so both blocks read as one continuous structure with no gap or step. Mounted on accumulators, machines, transformers or walls it keeps its previous model.
