@@ -1,0 +1,32 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "create:brass_sheet"
+    },
+    "C": {
+      "tag": "c:storage_blocks/copper"
+    },
+    "H": {
+      "item": "createnewagepatch:hv_connector"
+    },
+    "I": {
+      "item": "create:iron_sheet"
+    },
+    "W": {
+      "item": "create_new_age:copper_wire"
+    }
+  },
+  "pattern": [
+    " H ",
+    "BWB",
+    "ICI"
+  ],
+  "result": {
+    "count": 1,
+    "id": "createnewagepatch:pylon_transformer"
+  },
+  "show_notification": false
+}

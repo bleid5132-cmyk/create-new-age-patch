@@ -55,7 +55,10 @@ public class HvWireItem extends Item {
     }
 
     private static boolean isEndpointBlock(Block b) {
-        return b instanceof PylonTopBlock || b instanceof PylonForkBlock || b instanceof HvConnectorBlock;
+        return b instanceof PylonTopBlock
+                || b instanceof PylonForkBlock
+                || b instanceof HvConnectorBlock
+                || b instanceof PylonTransformerBlock;
     }
 
     @Override

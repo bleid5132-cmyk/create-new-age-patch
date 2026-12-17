@@ -6,6 +6,7 @@
     "createnewagepatch:pylon_fork",
     "createnewagepatch:pylon_top",
     "createnewagepatch:hv_connector",
+    "createnewagepatch:pylon_transformer",
     "createnewagepatch:fast_heat_pipe"
   ]
 }

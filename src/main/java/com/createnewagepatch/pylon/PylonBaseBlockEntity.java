@@ -140,12 +140,12 @@ public class PylonBaseBlockEntity extends BlockEntity implements IHvEnergyNode, 
 
         @Override
         public int receiveEnergy(int toReceive, boolean simulate) {
-            return receive(toReceive, simulate, side);
+            return 0;
         }
 
         @Override
         public int extractEnergy(int toExtract, boolean simulate) {
-            return extract(toExtract, simulate);
+            return 0;
         }
 
         @Override
@@ -160,12 +160,12 @@ public class PylonBaseBlockEntity extends BlockEntity implements IHvEnergyNode, 
 
         @Override
         public boolean canExtract() {
-            return true;
+            return false;
         }
 
         @Override
         public boolean canReceive() {
-            return true;
+            return false;
         }
     }
 
@@ -233,21 +233,8 @@ public class PylonBaseBlockEntity extends BlockEntity implements IHvEnergyNode, 
 
     private void distribute() {
         if (level == null) return;
-        int budget = Math.min(energy, MAX_TRANSFER);
-        if (budget > 0) {
-            PylonNetwork.distributing = true;
-            int sent;
-            try {
-                sent = pushToNeighbours(budget);
-            } finally {
-                PylonNetwork.distributing = false;
-            }
-            if (sent > 0) {
-                energy -= Math.min(sent, energy);
-                markMoved();
-                setChanged();
-            }
-        }
+        // Pylon Base relays and balances FE strictly within the power-line network
+        // (fed via Power Line Connector + Wire, extracted via Power Line Transformer).
         balanceNetwork();
     }
 
@@ -270,6 +257,8 @@ public class PylonBaseBlockEntity extends BlockEntity implements IHvEnergyNode, 
                 if (b != null && b != this && !out.contains(b)) out.add(b);
             } else if (level.getBlockEntity(np) instanceof HvConnectorBlockEntity conn && conn.getAttachedPos().equals(worldPosition)) {
                 if (!out.contains(conn)) out.add(conn);
+            } else if (level.getBlockEntity(np) instanceof PylonTransformerBlockEntity tr) {
+                if (!out.contains(tr)) out.add(tr);
             }
         }
         return out;

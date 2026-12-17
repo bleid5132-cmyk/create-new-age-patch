@@ -485,6 +485,70 @@ def model_top():
     }
 
 
+
+def model_transformer():
+    """Compact Create-style Power Line Transformer (1x1x1): dark steel base with brass anchor bolts,
+    central transformer tank with visible wound copper coils behind vertical cooling fins, brass-framed
+    standard FE output terminals on horizontal faces, and a top ceramic ribbed insulator bushing with a
+    copper wire clamp centered at (8, 15.4, 8)."""
+    els = [
+        # Heavy base mounting plate (1..15, y 0..2)
+        cube((1, 0, 1), (15, 2, 15), "steel_dark", up="base_top", down="base_top"),
+        # 4 corner brass anchor bolts on the base flange
+        cube((1.5, 2, 1.5), (3, 2.6, 3), "brass"),
+        cube((13, 2, 1.5), (14.5, 2.6, 3), "brass"),
+        cube((1.5, 2, 13), (3, 2.6, 14.5), "brass"),
+        cube((13, 2, 13), (14.5, 2.6, 14.5), "brass"),
+        # Central transformer tank core (3..13, y 2..10.5)
+        cube((3, 2, 3), (13, 10.5, 13), "base_side", up="steel_dark", down="steel_dark"),
+        # Wound copper coils protruding slightly between the vertical cooling fins
+        cube((2.5, 3.2, 4.4), (13.5, 9.2, 11.6), "copper"),
+        cube((4.4, 3.2, 2.5), (11.6, 9.2, 13.5), "copper"),
+    ]
+    # Vertical steel cooling fins on X-sides (east/west) and Z-sides (north/south)
+    for z0, z1 in ((3.1, 4.1), (5.8, 6.8), (9.2, 10.2), (11.9, 12.9)):
+        els.append(cube((2.0, 2.4, z0), (3.1, 10.2, z1), "steel_dark"))
+        els.append(cube((12.9, 2.4, z0), (14.0, 10.2, z1), "steel_dark"))
+    for x0, x1 in ((3.1, 4.1), (5.8, 6.8), (9.2, 10.2), (11.9, 12.9)):
+        els.append(cube((x0, 2.4, 2.0), (x1, 10.2, 3.1), "steel_dark"))
+        els.append(cube((x0, 2.4, 12.9), (x1, 10.2, 14.0), "steel_dark"))
+    # Brass-framed standard FE output terminals on horizontal faces (prominent front north socket + side collars)
+    els += [
+        # Front (north) FE output plate + copper contact
+        cube((5.5, 3.6, 1.8), (10.5, 8.6, 3.0), "brass"),
+        cube((6.6, 4.7, 1.3), (9.4, 7.5, 1.9), "copper"),
+        # South / East / West FE output plates
+        cube((5.8, 4.0, 13.0), (10.2, 8.2, 14.2), "brass"),
+        cube((6.8, 5.0, 14.1), (9.2, 7.2, 14.6), "copper"),
+        cube((1.8, 4.0, 5.8), (3.0, 8.2, 10.2), "brass"),
+        cube((1.4, 5.0, 6.8), (1.9, 7.2, 9.2), "copper"),
+        cube((13.0, 4.0, 5.8), (14.2, 8.2, 10.2), "brass"),
+        cube((14.1, 5.0, 6.8), (14.6, 7.2, 9.2), "copper"),
+        # Top cover plate & brass trim ring
+        cube((2.5, 10.5, 2.5), (13.5, 11.5, 13.5), "steel_dark", up="steel"),
+        cube((3.5, 11.5, 3.5), (12.5, 12.1, 12.5), "brass"),
+        # Top ceramic ribbed insulator bushing + copper wire clamp at (8, 15.4, 8)
+        cube((6.5, 12.1, 6.5), (9.5, 12.8, 9.5), "steel"),
+        cube((7.0, 12.8, 7.0), (9.0, 15.0, 9.0), "insulator"),
+        cube((6.0, 13.1, 6.0), (10.0, 13.7, 10.0), "insulator"),
+        cube((6.2, 14.1, 6.2), (9.8, 14.7, 9.8), "insulator"),
+        cube((6.9, 14.9, 6.9), (9.1, 15.9, 9.1), "copper"),
+    ]
+    return {
+        "parent": "minecraft:block/block",
+        "textures": {
+            "particle": MOD + ":block/pylon_base_side",
+            "steel": MOD + ":block/pylon_steel",
+            "steel_dark": MOD + ":block/pylon_steel_dark",
+            "brass": MOD + ":block/pylon_brass",
+            "copper": MOD + ":block/pylon_copper",
+            "base_side": MOD + ":block/pylon_base_side",
+            "base_top": MOD + ":block/pylon_base_top",
+            "insulator": MOD + ":block/pylon_insulator",
+        },
+        "elements": els,
+    }
+
 def gen_models():
     m = os.path.join(ASSETS, "models")
     wjson(os.path.join(m, "block", "pylon_section.json"), model_section())
@@ -492,7 +556,8 @@ def gen_models():
     wjson(os.path.join(m, "block", "pylon_base.json"), model_base())
     wjson(os.path.join(m, "block", "pylon_top.json"), model_top())
     wjson(os.path.join(m, "block", "hv_connector.json"), model_hv_connector())
-    for b in ("pylon_base", "pylon_section", "pylon_fork", "pylon_top", "hv_connector"):
+    wjson(os.path.join(m, "block", "pylon_transformer.json"), model_transformer())
+    for b in ("pylon_base", "pylon_section", "pylon_fork", "pylon_top", "hv_connector", "pylon_transformer"):
         wjson(os.path.join(m, "item", b + ".json"), {"parent": MOD + ":block/" + b})
     wjson(os.path.join(m, "item", "hv_wire.json"), {"parent": "minecraft:item/generated", "textures": {"layer0": MOD + ":item/hv_wire"}})
     bs = os.path.join(ASSETS, "blockstates")
@@ -504,6 +569,10 @@ def gen_models():
     }})
     wjson(os.path.join(bs, "pylon_top.json"), {"variants": {
         "facing=" + f: {"model": MOD + ":block/pylon_top", **({"y": y} if y else {})}
+        for f, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270))
+    }})
+    wjson(os.path.join(bs, "pylon_transformer.json"), {"variants": {
+        "facing=" + f: {"model": MOD + ":block/pylon_transformer", **({"y": y} if y else {})}
         for f, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270))
     }})
     wjson(os.path.join(bs, "hv_connector.json"), {"variants": {
@@ -555,7 +624,11 @@ def gen_data():
     wjson(os.path.join(r, "hv_wire.json"), mc_recipe(
         ["WSW", "WAW", "WSW"],
         {"W": "create_new_age:copper_wire", "S": "create:iron_sheet", "A": "create:andesite_alloy"}, "hv_wire", 4, False))
-    for b in ("pylon_base", "pylon_section", "pylon_fork", "pylon_top", "hv_connector"):
+    wjson(os.path.join(r, "pylon_transformer.json"), mc_recipe(
+        [" H ", "BWB", "ICI"],
+        {"H": MOD + ":hv_connector", "B": "create:brass_sheet", "W": "create_new_age:copper_wire",
+         "I": "create:iron_sheet", "C": "#c:storage_blocks/copper"}, "pylon_transformer", 1, False))
+    for b in ("pylon_base", "pylon_section", "pylon_fork", "pylon_top", "hv_connector", "pylon_transformer"):
         wjson(os.path.join(DATA, "loot_table", "blocks", b + ".json"), {
             "type": "minecraft:block",
             "pools": [{"rolls": 1, "bonus_rolls": 0,
@@ -569,6 +642,7 @@ def gen_data():
         MOD + ":pylon_fork",
         MOD + ":pylon_top",
         MOD + ":hv_connector",
+        MOD + ":pylon_transformer",
         MOD + ":fast_heat_pipe",
     ]
     wjson(os.path.join(RES, "data", "minecraft", "tags", "block", "mineable", "pickaxe.json"), {"replace": False, "values": blocks})
@@ -583,8 +657,9 @@ LANG = {
         "block.createnewagepatch.pylon_fork": "Pylon Fork Section",
         "block.createnewagepatch.pylon_top": "Power Pylon Top",
         "block.createnewagepatch.hv_connector": "Power Line Connector",
+        "block.createnewagepatch.pylon_transformer": "Power Line Transformer",
         "item.createnewagepatch.hv_wire": "Power Line Wire",
-        "createnewagepatch.hv_wire.tooltip": "Right-click two Pylon Tops, Fork Sections, or Power Line Connectors (max %s blocks apart)",
+        "createnewagepatch.hv_wire.tooltip": "Right-click two Pylon Tops, Fork Sections, Connectors, or Transformers (max %s blocks apart)",
         "createnewagepatch.hv_wire.tooltip_selected": "First point: %s, %s, %s",
         "createnewagepatch.hv_wire.first": "First connection point selected at %s, %s, %s",
         "createnewagepatch.hv_wire.first_missing": "The first connection point no longer exists",
@@ -602,6 +677,10 @@ LANG = {
         "createnewagepatch.goggles.pylon_fork.header": "Pylon Fork Section:",
         "createnewagepatch.goggles.hv_connector.header": "Power Line Connector:",
         "createnewagepatch.goggles.hv_connector.nodes": "Network nodes: %s",
+        "createnewagepatch.goggles.pylon_transformer.header": "Power Line Transformer:",
+        "createnewagepatch.goggles.pylon_transformer.output": "FE Output: %s FE/t",
+        "createnewagepatch.goggles.pylon_transformer.status_active": "Status: Power flowing",
+        "createnewagepatch.goggles.pylon_transformer.status_idle": "Status: Idle",
         "createnewagepatch.goggles.pylon.height": "Tower height: %s blocks",
         "createnewagepatch.goggles.pylon.top_linked": "Linked to a pylon top",
         "createnewagepatch.goggles.pylon.tops_linked": "Linked to %s pylon tops",
@@ -623,8 +702,9 @@ LANG = {
         "block.createnewagepatch.pylon_fork": "Секция-развилка опоры ЛЭП",
         "block.createnewagepatch.pylon_top": "Верхушка опоры ЛЭП",
         "block.createnewagepatch.hv_connector": "Коннектор ЛЭП",
+        "block.createnewagepatch.pylon_transformer": "Трансформатор ЛЭП",
         "item.createnewagepatch.hv_wire": "Провод ЛЭП",
-        "createnewagepatch.hv_wire.tooltip": "ПКМ по двум верхушкам, развилкам или коннекторам ЛЭП (не дальше %s блоков)",
+        "createnewagepatch.hv_wire.tooltip": "ПКМ по двум верхушкам, развилкам, коннекторам или трансформаторам ЛЭП (не дальше %s блоков)",
         "createnewagepatch.hv_wire.tooltip_selected": "Первая точка: %s, %s, %s",
         "createnewagepatch.hv_wire.first": "Выбрана первая точка ЛЭП (%s, %s, %s)",
         "createnewagepatch.hv_wire.first_missing": "Первая точка ЛЭП больше не существует",
@@ -642,6 +722,10 @@ LANG = {
         "createnewagepatch.goggles.pylon_fork.header": "Секция-развилка опоры ЛЭП:",
         "createnewagepatch.goggles.hv_connector.header": "Коннектор ЛЭП:",
         "createnewagepatch.goggles.hv_connector.nodes": "Узлов в сети: %s",
+        "createnewagepatch.goggles.pylon_transformer.header": "Трансформатор ЛЭП:",
+        "createnewagepatch.goggles.pylon_transformer.output": "Выход FE: %s FE/t",
+        "createnewagepatch.goggles.pylon_transformer.status_active": "Статус: идёт поток энергии",
+        "createnewagepatch.goggles.pylon_transformer.status_idle": "Статус: простой",
         "createnewagepatch.goggles.pylon.height": "Высота опоры: %s бл.",
         "createnewagepatch.goggles.pylon.top_linked": "Связано с верхушкой опоры",
         "createnewagepatch.goggles.pylon.tops_linked": "Связано с верхушками опор: %s",

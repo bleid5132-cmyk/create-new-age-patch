@@ -46,7 +46,9 @@ public final class PylonNetwork {
 
     /** True for any block that participates in power-line network balancing directly (towers + connectors). */
     public static boolean isHvBlock(BlockState state) {
-        return isPylon(state) || state.getBlock() instanceof HvConnectorBlock;
+        return isPylon(state)
+                || state.getBlock() instanceof HvConnectorBlock
+                || state.getBlock() instanceof PylonTransformerBlock;
     }
 
     /** Connected structural summary of a single pylon tower (supports forked multi-top towers and fork wire endpoints). */
@@ -242,12 +244,44 @@ public final class PylonNetwork {
 
             if (ep instanceof HvConnectorBlockEntity conn) {
                 if (seenNodes.add(epPos)) nodes.add(epPos);
-                // If mounted on a pylon block (e.g. pylon_base), link into that tower too
+                // If mounted on a pylon block (e.g. pylon_base) or transformer, link into it too
                 BlockPos attached = conn.getAttachedPos();
-                if (level.isLoaded(attached) && isPylon(level.getBlockState(attached))) {
-                    PylonBaseBlockEntity base = resolveBase(level, attached);
-                    if (base != null) {
-                        enqueueBaseTower(level, base.getBlockPos(), d, nodes, seenNodes, seenEndpoints, visitedBases, queue, depth);
+                if (level.isLoaded(attached)) {
+                    BlockState as = level.getBlockState(attached);
+                    if (isPylon(as)) {
+                        PylonBaseBlockEntity base = resolveBase(level, attached);
+                        if (base != null) {
+                            enqueueBaseTower(level, base.getBlockPos(), d, nodes, seenNodes, seenEndpoints, visitedBases, queue, depth);
+                        }
+                    } else if (as.getBlock() instanceof PylonTransformerBlock) {
+                        if (seenEndpoints.add(attached)) {
+                            queue.add(attached);
+                            depth.add(d);
+                        }
+                    }
+                }
+            } else if (ep instanceof PylonTransformerBlockEntity) {
+                if (seenNodes.add(epPos)) nodes.add(epPos);
+                // Link to any adjacent pylon tower, mounted connector, or neighbouring transformer
+                for (Direction dir : Direction.values()) {
+                    BlockPos np = epPos.relative(dir);
+                    if (!level.isLoaded(np)) continue;
+                    BlockState ns = level.getBlockState(np);
+                    if (isPylon(ns)) {
+                        PylonBaseBlockEntity base = resolveBase(level, np);
+                        if (base != null) {
+                            enqueueBaseTower(level, base.getBlockPos(), d, nodes, seenNodes, seenEndpoints, visitedBases, queue, depth);
+                        }
+                    } else if (level.getBlockEntity(np) instanceof HvConnectorBlockEntity conn && conn.getAttachedPos().equals(epPos)) {
+                        if (seenEndpoints.add(np)) {
+                            queue.add(np);
+                            depth.add(d);
+                        }
+                    } else if (ns.getBlock() instanceof PylonTransformerBlock) {
+                        if (seenEndpoints.add(np)) {
+                            queue.add(np);
+                            depth.add(d);
+                        }
                     }
                 }
             } else if (ep instanceof PylonTopBlockEntity || ep instanceof PylonForkBlockEntity) {
@@ -324,11 +358,16 @@ public final class PylonNetwork {
             }
         }
 
-        // Enqueue any connectors mounted directly on this base
+        // Enqueue any connectors mounted directly on this base, or transformers placed adjacent to it
         for (Direction dir : Direction.values()) {
             BlockPos np = basePos.relative(dir);
             if (!level.isLoaded(np)) continue;
             if (level.getBlockEntity(np) instanceof HvConnectorBlockEntity conn && conn.getAttachedPos().equals(basePos)) {
+                if (seenEndpoints.add(np)) {
+                    queue.add(np);
+                    depth.add(d);
+                }
+            } else if (level.getBlockState(np).getBlock() instanceof PylonTransformerBlock) {
                 if (seenEndpoints.add(np)) {
                     queue.add(np);
                     depth.add(d);

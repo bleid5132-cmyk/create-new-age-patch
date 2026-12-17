@@ -14,7 +14,7 @@
   "block.createnewagepatch.pylon_section": "Power Pylon Section",
   "block.createnewagepatch.pylon_top": "Power Pylon Top",
   "item.createnewagepatch.hv_wire": "Power Line Wire",
-  "createnewagepatch.hv_wire.tooltip": "Right-click two Pylon Tops, Fork Sections, or Power Line Connectors (max %s blocks apart)",
+  "createnewagepatch.hv_wire.tooltip": "Right-click two Pylon Tops, Fork Sections, Connectors, or Transformers (max %s blocks apart)",
   "createnewagepatch.hv_wire.tooltip_selected": "First point: %s, %s, %s",
   "createnewagepatch.hv_wire.first": "First connection point selected at %s, %s, %s",
   "createnewagepatch.hv_wire.first_missing": "The first connection point no longer exists",
@@ -51,5 +51,10 @@
   "createnewagepatch.goggles.hv_connector.nodes": "Network nodes: %s",
   "createnewagepatch.goggles.pylon.tops_linked": "Linked to %s pylon tops",
   "subtitles.createnewagepatch.hv_hum": "Power line hums",
-  "createnewagepatch.goggles.pylon_fork.header": "Pylon Fork Section:"
+  "createnewagepatch.goggles.pylon_fork.header": "Pylon Fork Section:",
+  "block.createnewagepatch.pylon_transformer": "Power Line Transformer",
+  "createnewagepatch.goggles.pylon_transformer.header": "Power Line Transformer:",
+  "createnewagepatch.goggles.pylon_transformer.output": "FE Output: %s FE/t",
+  "createnewagepatch.goggles.pylon_transformer.status_active": "Status: Power flowing",
+  "createnewagepatch.goggles.pylon_transformer.status_idle": "Status: Idle"
 }

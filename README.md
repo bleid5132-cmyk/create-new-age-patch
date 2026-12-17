@@ -218,3 +218,12 @@ The jar is written to `build/libs/`. Pushing to `main` builds the mod in GitHub 
 - **Один провод на коннекторе ЛЭП:** любое соединение с участием `hv_connector` теперь рисует ровно один провод; два встречных провода остались только между опорами (верхушки и развилки).
 - **Плавный стык коннектора с основанием опоры:** переработана 3D-модель `hv_connector` — его фланец, пропорции, стальные рёбра, латунные клеммы и медное кольцо подогнаны под `pylon_base`, чтобы при установке вплотную они читались как единая конструкция.
 - **Нейтральные названия без «высоковольтный»:** во всех отображаемых названиях, подсказках и очках инженера используется нейтральная терминология ЛЭП («Коннектор ЛЭП», «Провод ЛЭП») без смены внутренних ID блоков.
+
+## v1.2.5 — Power Line Transformer (`createnewagepatch:pylon_transformer`)
+
+- Added **Power Line Transformer** (RU: **Трансформатор ЛЭП**, `createnewagepatch:pylon_transformer`): a compact Create-style block that extracts FE from the power-line network out into standard Create: New Age networks (connectors, accumulators, cables, machines).
+- Clean power-line flow separation:
+  - **Power Line Connector** (`hv_connector`) is the power-line **input** and wire-link node (accepts external FE and balances it into the power-line grid).
+  - **Power Pylon Base** (`pylon_base`) relays and balances FE strictly within the power-line grid.
+  - **Power Line Transformer** (`pylon_transformer`) receives FE from a connected **Power Line Wire** (top insulator bushing, single sagging wire with continuous per-tick glow and hum) or from an adjacent Connector / Pylon Base, and outputs standard FE on its horizontal and bottom faces.
+- Crafted in the Create **Mechanical Crafter** (` H / BWB / ICI ` — Power Line Connector, Brass Sheets, Copper Wire, Iron Sheets, Block of Copper).

@@ -61,7 +61,7 @@ public class HvConnectorBlockEntity extends BlockEntity implements IHvEndpoint, 
 
         @Override
         public int extractEnergy(int toExtract, boolean simulate) {
-            return extract(toExtract, simulate);
+            return 0;
         }
 
         @Override
@@ -76,7 +76,7 @@ public class HvConnectorBlockEntity extends BlockEntity implements IHvEndpoint, 
 
         @Override
         public boolean canExtract() {
-            return true;
+            return false;
         }
 
         @Override
@@ -303,30 +303,8 @@ public class HvConnectorBlockEntity extends BlockEntity implements IHvEndpoint, 
 
     private void distribute() {
         if (level == null) return;
-        // 1) Push buffered FE into the attached external FE block (battery, machine, cable), respecting input memory.
-        int budget = Math.min(energy, MAX_TRANSFER);
-        if (budget > 0 && level.getGameTime() - lastInputTick >= INPUT_MEMORY_TICKS) {
-            BlockPos attached = getAttachedPos();
-            if (level.isLoaded(attached) && !PylonNetwork.isHvBlock(level.getBlockState(attached))) {
-                PylonNetwork.distributing = true;
-                int sent = 0;
-                try {
-                    IEnergyStorage cap = level.getCapability(Capabilities.EnergyStorage.BLOCK, attached, getFacing());
-                    if (cap != null && cap.canReceive()) {
-                        sent = cap.receiveEnergy(budget, false);
-                    }
-                } finally {
-                    PylonNetwork.distributing = false;
-                }
-                if (sent > 0) {
-                    energy -= Math.min(sent, energy);
-                    outputAccum += sent;
-                    markMoved();
-                    setChanged();
-                }
-            }
-        }
-        // 2) Balance FE across all connected energy nodes (pylon bases + other connectors + directly attached pylon base).
+        // Power Line Connector is the power-line input & wire-link node: it never pushes FE directly out
+        // to external non-power-line receivers (use a Power Line Transformer to extract FE from the grid).
         balanceNetwork();
     }
 
@@ -340,9 +318,14 @@ public class HvConnectorBlockEntity extends BlockEntity implements IHvEndpoint, 
             }
         }
         BlockPos attached = getAttachedPos();
-        if (level.isLoaded(attached) && PylonNetwork.isPylon(level.getBlockState(attached))) {
-            PylonBaseBlockEntity base = PylonNetwork.resolveBase(level, attached);
-            if (base != null && !out.contains(base)) out.add(base);
+        if (level.isLoaded(attached)) {
+            BlockState as = level.getBlockState(attached);
+            if (PylonNetwork.isPylon(as)) {
+                PylonBaseBlockEntity base = PylonNetwork.resolveBase(level, attached);
+                if (base != null && !out.contains(base)) out.add(base);
+            } else if (level.getBlockEntity(attached) instanceof PylonTransformerBlockEntity tr && !out.contains(tr)) {
+                out.add(tr);
+            }
         }
         return out;
     }
