@@ -1,42 +1,37 @@
 {
-  "parent": "minecraft:block/block",
-  "textures": {
-    "0": "fissioncore:block/heat_pipe_connected_hot",
-    "particle": "fissioncore:block/heat_pipe_connected_hot"
-  },
-  "elements": [
-    {
-      "faces": {
-        "east": {
-          "texture": "#0",
-          "uv": [
-            4.0,
-            4.0,
-            8.0,
-            8.0
-          ]
-        },
-        "west": {
-          "texture": "#0",
-          "uv": [
-            8.0,
-            4.0,
-            4.0,
-            8.0
-          ]
-        }
-      },
-      "from": [
-        4,
-        4,
-        4
-      ],
-      "to": [
-        12,
-        12,
-        12
-      ]
+ "parent": "fissioncore:block/heat_pipe/hot/core_x",
+ "elements": [
+  {
+   "faces": {
+    "east": {
+     "texture": "#0",
+     "uv": [
+      4.0,
+      4.0,
+      8.0,
+      8.0
+     ]
+    },
+    "west": {
+     "texture": "#0",
+     "uv": [
+      8.0,
+      4.0,
+      4.0,
+      8.0
+     ]
     }
-  ],
-  "render_type": "minecraft:cutout"
+   },
+   "from": [
+    4,
+    4,
+    4
+   ],
+   "to": [
+    12,
+    12,
+    12
+   ]
+  }
+ ]
 }

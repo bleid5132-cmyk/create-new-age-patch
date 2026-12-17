@@ -46,7 +46,8 @@ import java.util.Map;
  *   <li>Connects automatically on all 6 sides to heat pipes (PIPE) and to any heat device (FLANGE): reactor
  *       controller, heat port, steam generator, water radiator or any block entity implementing {@link IHeatNode}.
  *       Create fluid pipes are deliberately NOT joined: they carry fluids, a heat pipe carries heat only.</li>
- *   <li>Create Wrench: right-click toggles WINDOWED (glass pipe, the steam / heat stream inside becomes visible);
+ *   <li>Create Wrench: right-click turns a STRAIGHT pipe into a glass pipe and back (Create glass_fluid_pipe window
+ *       model; live steam visible inside). Glass pipes join only along their axis, like Create's glass fluid pipe;
  *       sneak + wrench dismantles.</li>
  *   <li>Waterloggable: a pipe in water and every adjacent water block cool it (see {@link HeatPipeBlockEntity}).</li>
  * </ul>
@@ -165,7 +166,10 @@ public class HeatPipeBlock extends Block implements EntityBlock, SimpleWaterlogg
     /** How this pipe joins the neighbour on {@code side}. */
     public static PipeConnection connectionTo(BlockGetter level, BlockPos pos, Direction side, BlockState neighbor) {
         Block b = neighbor.getBlock();
-        if (b instanceof HeatPipeBlock) return PipeConnection.PIPE;
+        if (b instanceof HeatPipeBlock) {
+            Direction.Axis glass = glassAxis(neighbor);
+            return glass == null || glass == side.getAxis() ? PipeConnection.PIPE : PipeConnection.NONE;
+        }
         if (b instanceof ReactorBlock || b instanceof ReactorHeatPortBlock || b instanceof SteamGeneratorBlock
                 || b instanceof SteamGeneratorCasingBlock
                 || b instanceof WaterRadiatorBlock) return PipeConnection.FLANGE;
@@ -178,10 +182,42 @@ public class HeatPipeBlock extends Block implements EntityBlock, SimpleWaterlogg
 
     /** Recomputes all 6 sides (used on placement and by the block entity to repair pre-0.2.1 states). */
     public static BlockState withConnections(BlockState state, BlockGetter level, BlockPos pos) {
+        Direction.Axis glass = glassAxis(state);
         for (Direction d : Direction.values()) {
-            state = state.setValue(PROPERTY_BY_DIRECTION.get(d), connectionTo(level, pos, d, level.getBlockState(pos.relative(d))));
+            PipeConnection c = glass != null && d.getAxis() != glass ? PipeConnection.NONE
+                    : connectionTo(level, pos, d, level.getBlockState(pos.relative(d)));
+            state = state.setValue(PROPERTY_BY_DIRECTION.get(d), c);
         }
-        return state;
+        return validateGlass(state);
+    }
+
+    /**
+     * Create's {@code FluidPropagator.getStraightPipeAxis}: the axis when the tube runs straight through (exactly the two
+     * opposite ends, counting open ends), otherwise {@code null} (elbow, T, cross).
+     */
+    public static Direction.Axis straightAxis(BlockState state) {
+        if (!state.hasProperty(NORTH)) return null;
+        Direction.Axis axis = null;
+        int tubes = 0;
+        java.util.Set<Direction> open = openEnds(state);
+        for (Direction d : Direction.values()) {
+            if (!isConnected(state, d) && !open.contains(d)) continue;
+            tubes++;
+            if (axis == null) axis = d.getAxis();
+            else if (axis != d.getAxis()) return null;
+        }
+        return tubes == 2 ? axis : null;
+    }
+
+    /** Axis of a glass (windowed) straight pipe, {@code null} for a regular pipe. */
+    public static Direction.Axis glassAxis(BlockState state) {
+        if (!state.hasProperty(WINDOWED) || !state.getValue(WINDOWED)) return null;
+        return straightAxis(state);
+    }
+
+    /** Glass is only valid on a straight pipe (Create: GlassFluidPipeBlock is an axis pipe). */
+    private static BlockState validateGlass(BlockState state) {
+        return state.getValue(WINDOWED) && straightAxis(state) == null ? state.setValue(WINDOWED, false) : state;
     }
 
     @Override
@@ -196,7 +232,9 @@ public class HeatPipeBlock extends Block implements EntityBlock, SimpleWaterlogg
     protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level,
                                      BlockPos pos, BlockPos neighborPos) {
         if (state.getValue(WATERLOGGED)) level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
-        return state.setValue(PROPERTY_BY_DIRECTION.get(direction), connectionTo(level, pos, direction, neighborState));
+        Direction.Axis glass = glassAxis(state);
+        if (glass != null && direction.getAxis() != glass) return state; // glass pipe: side neighbours never join
+        return validateGlass(state.setValue(PROPERTY_BY_DIRECTION.get(direction), connectionTo(level, pos, direction, neighborState)));
     }
 
     @Override
@@ -221,13 +259,25 @@ public class HeatPipeBlock extends Block implements EntityBlock, SimpleWaterlogg
 
     // ---------------------------------------------------------------- Create wrench
 
-    /** Right-click with a Create Wrench: toggle the glass window mode (every click, anywhere on the pipe). */
+    /**
+     * Right-click with a Create Wrench, like Create's fluid pipe <-> glass fluid pipe: a straight pipe becomes a glass
+     * pipe (steam visible inside) and back. Elbows, T-pieces and crosses stay metal (action-bar hint).
+     */
     @Override
     public InteractionResult onWrenched(BlockState state, UseOnContext context) {
         Level level = context.getLevel();
         BlockPos pos = context.getClickedPos();
+        if (!state.getValue(WINDOWED) && straightAxis(state) == null) {
+            if (!level.isClientSide && context.getPlayer() != null) {
+                context.getPlayer().displayClientMessage(
+                        net.minecraft.network.chat.Component.translatable("fissioncore.heat_pipe.glass_straight_only"), true);
+            }
+            return InteractionResult.SUCCESS;
+        }
         if (!level.isClientSide) {
-            level.setBlock(pos, state.cycle(WINDOWED), 3);
+            BlockState next = state.cycle(WINDOWED);
+            next = next.getValue(WINDOWED) ? next : withConnections(next, level, pos); // back to metal: re-join side pipes
+            level.setBlock(pos, next, 3);
             IWrenchable.playRotateSound(level, pos);
             if (level.getBlockEntity(pos) instanceof HeatPipeBlockEntity pipe) pipe.syncNow();
         }

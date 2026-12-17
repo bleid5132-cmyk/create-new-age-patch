@@ -1274,6 +1274,14 @@ def _pipe_model(src_path, tex0, translucent=False, inner=False):
 
 
 def write_heat_pipe():
+    # v0.3.4: heat pipe assets are rebuilt 1:1 from Create's fluid pipe by tools/gen_heat_pipe.py
+    save_png(None, "heat_pipe_steam", steam_texture(), frametime=2)
+    import importlib.util as _u
+    _spec = _u.spec_from_file_location("gen_heat_pipe", os.path.join(os.path.dirname(os.path.abspath(__file__)), "gen_heat_pipe.py"))
+    _g = _u.module_from_spec(_spec); _spec.loader.exec_module(_g)
+    _g.build_textures(); _g.build_models(); _g.build_blockstate()
+    return
+
     """Heat pipe = Create 6.0.11 Fluid Pipe geometry 1:1 (core planes, connections, rims, rim connectors, drains),
     FissionCore textures in Create's UV layout, the same multipart logic (open ends included)."""
     import shutil

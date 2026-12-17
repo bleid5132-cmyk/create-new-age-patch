@@ -195,5 +195,6 @@
   "fissioncore.goggles.pressure": "Давление: %s / %s атм",
   "fissioncore.gui.pressure_short": "%s",
   "fissioncore.gui.pressure_tooltip": "Давление пара: %s / 5000 атм (взрыв при 5000)",
-  "fissioncore.gui.pressure_danger": "ОПАСНО: давление выше 4000 атм — дайте пару выход (трубы к парогенератору / радиатору) или SCRAM!"
+  "fissioncore.gui.pressure_danger": "ОПАСНО: давление выше 4000 атм — дайте пару выход (трубы к парогенератору / радиатору) или SCRAM!",
+  "fissioncore.heat_pipe.glass_straight_only": "Стеклянной можно сделать только прямую трубу"
 }

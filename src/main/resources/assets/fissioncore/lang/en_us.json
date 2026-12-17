@@ -195,5 +195,6 @@
   "fissioncore.goggles.pressure": "Pressure: %s / %s atm",
   "fissioncore.gui.pressure_short": "%s",
   "fissioncore.gui.pressure_tooltip": "Steam pressure: %s / 5000 atm (explosion at 5000)",
-  "fissioncore.gui.pressure_danger": "DANGER: pressure above 4000 atm - give the steam an outlet (pipes to a steam generator / radiator) or SCRAM!"
+  "fissioncore.gui.pressure_danger": "DANGER: pressure above 4000 atm - give the steam an outlet (pipes to a steam generator / radiator) or SCRAM!",
+  "fissioncore.heat_pipe.glass_straight_only": "Only a straight pipe can be turned into a glass pipe"
 }
