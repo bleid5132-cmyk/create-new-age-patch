@@ -8,6 +8,7 @@
     "fissioncore:corium",
     "fissioncore:reactor_casing",
     "fissioncore:reactor_glass",
-    "fissioncore:reactor_heat_port"
+    "fissioncore:reactor_heat_port",
+    "fissioncore:reactor_rod"
   ]
 }

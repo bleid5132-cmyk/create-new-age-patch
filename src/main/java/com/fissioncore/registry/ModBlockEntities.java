@@ -37,5 +37,9 @@ public final class ModBlockEntities {
             BLOCK_ENTITY_TYPES.register("reactor_heat_port", () -> BlockEntityType.Builder
                     .of(ReactorHeatPortBlockEntity::new, ModBlocks.REACTOR_HEAT_PORT.get()).build(null));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FissionReactorRodBlockEntity>> REACTOR_ROD =
+            BLOCK_ENTITY_TYPES.register("reactor_rod", () -> BlockEntityType.Builder
+                    .of(FissionReactorRodBlockEntity::new, ModBlocks.REACTOR_ROD.get()).build(null));
+
     private ModBlockEntities() {}
 }

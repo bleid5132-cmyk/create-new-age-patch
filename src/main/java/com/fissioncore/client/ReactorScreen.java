@@ -103,7 +103,7 @@ public class ReactorScreen extends AbstractContainerScreen<ReactorMenu> {
         return 0xFF39FF14;
     }
 
-    /** Gauges span 0 .. the CNA rod explosion temperature (26000 ˚T x overheatingMultiplier). */
+    /** Gauges span 0 .. the rod maximum (26000 ˚T, the corium point). */
     private int gaugeY(int t) {
         double f = Math.max(0.0, Math.min(1.0, t / (double) menu.explosionT()));
         return BAR_BOTTOM - (int) Math.round(f * (BAR_BOTTOM - BAR_TOP));
@@ -265,7 +265,7 @@ public class ReactorScreen extends AbstractContainerScreen<ReactorMenu> {
         renderTooltip(g, mouseX, mouseY);
         int rx = mouseX - leftPos, ry = mouseY - topPos;
         if (ry >= BAR_TOP && ry < BAR_BOTTOM) {
-            if (rx >= 10 && rx <= 20) g.renderTooltip(font, Component.translatable("fissioncore.gui.core", menu.coreTemp()), mouseX, mouseY);
+            if (rx >= 10 && rx <= 20) g.renderTooltip(font, Component.translatable("fissioncore.gui.core_tooltip", menu.coreTemp(), menu.exchangerTemp()), mouseX, mouseY);
             else if (rx >= 26 && rx <= 36) g.renderTooltip(font, Component.translatable("fissioncore.gui.rod", menu.rodTemp()), mouseX, mouseY);
         }
     }

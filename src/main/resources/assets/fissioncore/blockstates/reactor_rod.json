@@ -1,0 +1,65 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "fissioncore:block/reactor_rod/frame"
+      }
+    },
+    {
+      "when": {
+        "power": "0"
+      },
+      "apply": {
+        "model": "fissioncore:block/reactor_rod/core_0"
+      }
+    },
+    {
+      "when": {
+        "power": "1"
+      },
+      "apply": {
+        "model": "fissioncore:block/reactor_rod/core_1"
+      }
+    },
+    {
+      "when": {
+        "power": "2"
+      },
+      "apply": {
+        "model": "fissioncore:block/reactor_rod/core_2"
+      }
+    },
+    {
+      "when": {
+        "power": "3"
+      },
+      "apply": {
+        "model": "fissioncore:block/reactor_rod/core_3"
+      }
+    },
+    {
+      "when": {
+        "power": "4"
+      },
+      "apply": {
+        "model": "fissioncore:block/reactor_rod/core_4"
+      }
+    },
+    {
+      "when": {
+        "up": "false"
+      },
+      "apply": {
+        "model": "fissioncore:block/reactor_rod/cap_top"
+      }
+    },
+    {
+      "when": {
+        "down": "false"
+      },
+      "apply": {
+        "model": "fissioncore:block/reactor_rod/cap_bottom"
+      }
+    }
+  ]
+}

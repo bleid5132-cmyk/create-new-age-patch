@@ -35,7 +35,7 @@ public class ReactorControllerRenderer implements BlockEntityRenderer<ReactorBlo
     public static int color(double t, double m) {
         if (t >= ReactorPhysics.ROD_CRITICAL * m) return 0xFFFF3B30;
         if (t >= ReactorPhysics.ROD_WARN * m) return 0xFFFFB000;
-        if (t >= 0.65 * ReactorPhysics.CNA_ROD_MAX_HEAT * m) return 0xFFFFE04A;
+        if (t >= 0.65 * ReactorPhysics.ROD_MAX_HEAT * m) return 0xFFFFE04A;
         return 0xFF39FF14;
     }
 
@@ -45,9 +45,9 @@ public class ReactorControllerRenderer implements BlockEntityRenderer<ReactorBlo
         if (!(state.getBlock() instanceof ReactorBlock)) return;
         Direction facing = state.getValue(ReactorBlock.FACING);
         double rod = be.getRodTemperature();
-        double core = be.getTemperature();
+        double core = be.getCoreAverage();          // mean of the live rods, ˚T
         double m = be.multiplier();
-        String line1 = "ROD " + Math.round(rod) + " T";   // live CNA rod heat, 1:1 with the goggles
+        String line1 = "ROD " + Math.round(rod) + " T";   // live fissioncore:reactor_rod heat, 1:1 with its goggles
         String line2;
         int color2;
         long time = be.getLevel() != null ? be.getLevel().getGameTime() : 0L;

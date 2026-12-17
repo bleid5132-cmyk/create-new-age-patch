@@ -14,6 +14,7 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> REACTOR = ITEMS.registerSimpleBlockItem("reactor", ModBlocks.REACTOR);
     public static final DeferredItem<BlockItem> REACTOR_CASING = ITEMS.registerSimpleBlockItem("reactor_casing", ModBlocks.REACTOR_CASING);
     public static final DeferredItem<BlockItem> REACTOR_GLASS = ITEMS.registerSimpleBlockItem("reactor_glass", ModBlocks.REACTOR_GLASS);
+    public static final DeferredItem<BlockItem> REACTOR_ROD = ITEMS.registerSimpleBlockItem("reactor_rod", ModBlocks.REACTOR_ROD);
     public static final DeferredItem<BlockItem> REACTOR_HEAT_PORT = ITEMS.registerSimpleBlockItem("reactor_heat_port", ModBlocks.REACTOR_HEAT_PORT);
     public static final DeferredItem<BlockItem> HEAT_PIPE = ITEMS.registerSimpleBlockItem("heat_pipe", ModBlocks.HEAT_PIPE);
     public static final DeferredItem<BlockItem> WATER_RADIATOR = ITEMS.registerSimpleBlockItem("water_radiator", ModBlocks.WATER_RADIATOR);

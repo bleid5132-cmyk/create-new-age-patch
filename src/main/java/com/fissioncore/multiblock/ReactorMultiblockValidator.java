@@ -11,6 +11,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import org.antarcticgardens.cna.content.nuclear.reactor.fuelacceptor.ReactorFuelAcceptorBlock;
+import com.fissioncore.block.FissionReactorRodBlock;
 import org.antarcticgardens.cna.content.nuclear.reactor.rod.ReactorRodBlock;
 
 import java.util.ArrayList;
@@ -26,7 +27,7 @@ import java.util.Set;
  *   <li>Walls (ring of 8 blocks on every inner level): Reactor Casing or Reactor Glass, plus exactly one Reactor
  *       Controller facing outward.</li>
  *   <li>Roof (3x3): Reactor Casing or Create: New Age Reactor Fuel Acceptor, at least 1 Fuel Acceptor.</li>
- *   <li>Central column (1 x (H-2) x 1): Create: New Age Reactor Rods, air or corium (a burnt rod: FissionCore or
+ *   <li>Central column (1 x (H-2) x 1): FissionCore reactor rods ({@code fissioncore:reactor_rod}), air or corium (a burnt rod: FissionCore or
  *       Create: New Age corium / solid corium — tracked, never counted as a rod), at least 1 rod or corium tier.</li>
  * </ul>
  * The central column starts directly behind the controller; the scan walks up and down it to find roof and floor.
@@ -143,7 +144,8 @@ public final class ReactorMultiblockValidator {
                         if (b instanceof ReactorFuelAcceptorBlock) acceptors.add(p);
                         else if (!(b instanceof ReactorCasingBlock)) return ValidationResult.fail("roof", at(p, b.getName()));
                     } else if (dx == 0 && dz == 0) {
-                        if (b instanceof ReactorRodBlock) rods.add(p);
+                        if (b instanceof FissionReactorRodBlock) rods.add(p);
+                        else if (b instanceof ReactorRodBlock) return ValidationResult.fail("cna_rod", at(p, b.getName()));
                         else if (isCorium(s)) corium.add(p);
                         else if (!s.isAir()) return ValidationResult.fail("interior", at(p, b.getName()));
                     } else if (b instanceof ReactorBlock) {

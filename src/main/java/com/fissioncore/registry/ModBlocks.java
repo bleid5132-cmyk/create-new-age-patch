@@ -47,6 +47,15 @@ public final class ModBlocks {
                     .sound(SoundType.BASALT).lightLevel(s -> 15).pushReaction(PushReaction.BLOCK)
                     .hasPostProcess((s, l, p) -> true).emissiveRendering((s, l, p) -> true)));
 
+    /** FissionCore's own reactor fuel rod: Cherenkov glow 0/3/6/9/12 with POWER 0..4. */
+    public static final DeferredBlock<FissionReactorRodBlock> REACTOR_ROD = BLOCKS.register("reactor_rod",
+            () -> new FissionReactorRodBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL).strength(5.0F, 10.0F).requiresCorrectToolForDrops()
+                    .sound(SoundType.NETHERITE_BLOCK).noOcclusion()
+                    .lightLevel(FissionReactorRodBlock::lightFor)
+                    .isRedstoneConductor((s, l, p) -> false).isSuffocating((s, l, p) -> false)
+                    .isViewBlocking((s, l, p) -> false)));
+
     // ---- multiblock reactor hull & core
     public static final DeferredBlock<ReactorCasingBlock> REACTOR_CASING = BLOCKS.register("reactor_casing",
             () -> new ReactorCasingBlock(BlockBehaviour.Properties.of()

@@ -34,7 +34,7 @@ public class ReactorMenu extends AbstractContainerMenu {
             public boolean isItemValid(int slot, ItemStack stack) {
                 return ReactorFuel.isFuel(stack);
             }
-        }, new SimpleContainerData(ReactorBlockEntity.DATA_COUNT));
+        }, new SimpleContainerData(ReactorBlockEntity.DATA_COUNT * 2));
     }
 
     /** Server constructor. */
@@ -84,36 +84,44 @@ public class ReactorMenu extends AbstractContainerMenu {
         return copy;
     }
 
-    public int coreTemp() { return data.get(0); }
-    public int rodTemp() { return data.get(1); }
-    public int heat() { return data.get(2); }
-    public boolean running() { return data.get(3) != 0; }
-    public boolean scram() { return data.get(4) != 0; }
-    public boolean autoScram() { return data.get(5) != 0; }
-    public int controlRods() { return data.get(6); }
-    public boolean formed() { return data.get(7) != 0; }
-    public int activeRods() { return data.get(8); }
-    public int rods() { return data.get(9); }
-    public int fuelMinutes() { return data.get(10); }
-    public int height() { return data.get(11); }
-    public int heatOut() { return data.get(12); }
-    public int meltdownTimer() { return data.get(13); }
-    public int effectiveInsertion() { return data.get(14); }
-    public int portOut() { return data.get(15); }
-    public int acceptorItems() { return data.get(16); }
-    public int acceptorMinutes() { return data.get(17); }
-    public int peakTemp() { return data.get(18); }
-    public int warnThreshold() { return data.get(19); }
-    public int rodEntries() { return Math.max(0, Math.min(ReactorBlockEntity.MAX_RODS, data.get(20))); }
-    public int mode() { return data.get(21); }
-    public boolean redstone() { return data.get(22) != 0; }
-    public int rodTempAt(int i) { return data.get(ReactorBlockEntity.ROD_TEMP_BASE + i); }
-    public int rodLevelAt(int i) { return data.get(ReactorBlockEntity.ROD_Y_BASE + i); }
+    /** Logical value i = two 16-bit ContainerData halves (full 32-bit int, never truncated). */
+    private int v(int i) {
+        return (data.get(2 * i + 1) << 16) | (data.get(2 * i) & 0xFFFF);
+    }
+
+    /** Core = mean heat of the live rods, ˚T. */
+    public int coreTemp() { return v(0); }
+    /** Heat exchanger (thermal network side), ˚T. */
+    public int exchangerTemp() { return v(28); }
+    public int rodTemp() { return v(1); }
+    public int heat() { return v(2); }
+    public boolean running() { return v(3) != 0; }
+    public boolean scram() { return v(4) != 0; }
+    public boolean autoScram() { return v(5) != 0; }
+    public int controlRods() { return v(6); }
+    public boolean formed() { return v(7) != 0; }
+    public int activeRods() { return v(8); }
+    public int rods() { return v(9); }
+    public int fuelMinutes() { return v(10); }
+    public int height() { return v(11); }
+    public int heatOut() { return v(12); }
+    public int meltdownTimer() { return v(13); }
+    public int effectiveInsertion() { return v(14); }
+    public int portOut() { return v(15); }
+    public int acceptorItems() { return v(16); }
+    public int acceptorMinutes() { return v(17); }
+    public int peakTemp() { return v(18); }
+    public int warnThreshold() { return v(19); }
+    public int rodEntries() { return Math.max(0, Math.min(ReactorBlockEntity.MAX_RODS, v(20))); }
+    public int mode() { return v(21); }
+    public boolean redstone() { return v(22) != 0; }
+    public int rodTempAt(int i) { return v(ReactorBlockEntity.ROD_TEMP_BASE + i); }
+    public int rodLevelAt(int i) { return v(ReactorBlockEntity.ROD_Y_BASE + i); }
     /** {@link ReactorBlockEntity#TIER_ROD} / {@link ReactorBlockEntity#TIER_CORIUM} / empty. */
-    public int tierStateAt(int i) { return data.get(ReactorBlockEntity.ROD_STATE_BASE + i); }
-    public int coriumCount() { return data.get(23); }
-    public int autoScramT() { return data.get(24); }
-    public int criticalT() { return data.get(25); }
-    public int explosionT() { return Math.max(1, data.get(26)); }
-    public int ventCapT() { return data.get(27); }
+    public int tierStateAt(int i) { return v(ReactorBlockEntity.ROD_STATE_BASE + i); }
+    public int coriumCount() { return v(23); }
+    public int autoScramT() { return v(24); }
+    public int criticalT() { return v(25); }
+    public int explosionT() { return Math.max(1, v(26)); }
+    public int ventCapT() { return v(27); }
 }

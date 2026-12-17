@@ -35,8 +35,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import org.antarcticgardens.cna.content.nuclear.reactor.fuelacceptor.ReactorFuelAcceptorBlockEntity;
-import org.antarcticgardens.cna.content.nuclear.reactor.rod.ReactorRodBlock;
-import org.antarcticgardens.cna.content.nuclear.reactor.rod.ReactorRodBlockEntity;
+import com.fissioncore.block.FissionReactorRodBlock;
 
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -44,24 +43,24 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Controller of the 3x3xH reactor built around Create: New Age Reactor Rods ({@code create_new_age:reactor_rod}).
+ * Controller of the 3x3xH reactor built around FissionCore's own reactor rods ({@code fissioncore:reactor_rod}).
+ * Every rod temperature is read straight from {@link FissionReactorRodBlockEntity#getHeat()} - the value the goggles
+ * on that rod print - and synced to the GUI as full 32-bit ints (two 16-bit ContainerData halves).
  *
  * <h2>Units: Create: New Age ˚T, 1 to 1 with the Engineer's Goggles</h2>
- * Every rod temperature shown anywhere (GUI gauges, per-rod rows, CRT, goggles, peak, thresholds) is the live
- * {@code ReactorRodBlockEntity.heat} value — exactly the number CNA's goggles show (26.0K ˚T = 26000 ˚T).
- * Thresholds follow CNA: a rod loses heat above 16000 x overheatingMultiplier and explodes above
- * {@code maxHeat()} = 26000 x overheatingMultiplier.
+ * Every rod temperature shown anywhere (GUI gauges, per-rod rows, CRT, controller goggles, peak) is the live
+ * {@link FissionReactorRodBlockEntity#getHeat()} of a {@code fissioncore:reactor_rod} - exactly what the Create goggles
+ * print on that rod ("18800 / 26000 ˚T"). No scaling, no extra cache, full 32-bit sync.
  *
  * <h2>Heat flow (every game tick, rod heat is never snapped to 0)</h2>
  * <ul>
- *   <li>Running: a fuelled CNA rod adds {@code ReactorRodHeat} (30) ˚T/tick by itself; control rods absorb
- *       insertion x that amount.</li>
- *   <li>Every rod hotter than the core gives 2 % of the difference per tick to the core (1 ˚T = 1/3 HU); the core
- *       sends it on through the floor heat ports, heat pipes, generators and radiators.</li>
- *   <li>STOP / SCRAM / redstone off / broken shell: the fuel is withdrawn (kept in the controller), so nothing heats
- *       the rods any more, and they cool down smoothly: 1.2 %/tick (min 3 ˚T) passive + the core heat exchanger.</li>
- *   <li>Safety: auto-SCRAM at 20000 ˚T; any rod heat above 25000 ˚T is vented, so CNA's 26000 ˚T explosion never
- *       triggers. 30 s at the vent cap while running (auto-SCRAM off) = controlled meltdown to corium.</li>
+ *   <li>Running with fuel: each rod burns 1 fuel tick and gains 30 x (1 - insertion) ˚T; above 16000 ˚T it sheds 10 ˚T.</li>
+ *   <li>Every rod hotter than the heat exchanger gives 0.25 % of the difference per tick to it (1 ˚T = 1/3 HU); the
+ *       exchanger sends it on through the floor heat ports, heat pipes, generators and radiators.</li>
+ *   <li>STOP / SCRAM / redstone off / no fuel / broken shell: no fission, rods cool down smoothly
+ *       (1.2 %/tick, min 3 ˚T, + the exchanger). Fuel stays in the rods.</li>
+ *   <li>Core = mean heat of the live rods (˚T); the exchanger temperature is shown separately.</li>
+ *   <li>Safety: auto-SCRAM at 20000 ˚T. A rod held at 26000 ˚T for 20 s melts into corium (no explosion).</li>
  *   <li>Corium (FissionCore or Create: New Age corium / solid corium) in the rod column is detected, shown as CORIUM
  *       and never counted as an active rod.</li>
  * </ul>
@@ -70,8 +69,9 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
     /** Max column tiers (rods / corium) listed. */
     public static final int MAX_RODS = ReactorMultiblockValidator.MAX_HEIGHT - 2;
     public static final int TIER_EMPTY = 0, TIER_ROD = 1, TIER_CORIUM = 2;
-    /** ContainerData: 0..27 scalar telemetry, then per-tier temperature, Y level and state (bottom to top). */
-    public static final int ROD_TEMP_BASE = 28;
+    /** Logical ContainerData: 0..28 scalar telemetry, then per-tier temperature, Y level and state (bottom to top).
+     *  Every logical value is sent as two 16-bit halves (physical slots 2i / 2i+1) so nothing is ever truncated. */
+    public static final int ROD_TEMP_BASE = 29;
     public static final int ROD_Y_BASE = ROD_TEMP_BASE + MAX_RODS;
     public static final int ROD_STATE_BASE = ROD_Y_BASE + MAX_RODS;
     public static final int DATA_COUNT = ROD_STATE_BASE + MAX_RODS;
@@ -88,7 +88,9 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
     private boolean scram;
     private boolean autoScram = true;
     private double temperature = ReactorPhysics.AMBIENT_TEMPERATURE; // core heat exchanger, ˚T
-    private double rodTemperature;          // hottest live CNA rod, ˚T
+    private double rodTemperature;          // hottest live rod, ˚T (= its goggles)
+    private double coreAverage;             // core = mean heat of the live rods, ˚T
+    private int maxMeltdownTicks;           // longest time any rod has been sitting at 26000 ˚T
     private int meltdownTimer;
     private double lastHeatGenerated;       // HU/s from the rods into the core
     private double heatToCoreAccumulator;
@@ -111,7 +113,7 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
     private int lastComparator;
     private int rodBlocks;           // rods of the last formed structure (persisted: thermal capacity)
     private int lastWorkingRods;
-    private long storedFuel;         // CNA fuel ticks withdrawn from the rods / taken from the slot
+    private long storedFuel;         // fuel ticks buffered from the slot / roof acceptor (and old saves)
     private long rodFuel;            // fuel ticks currently inside the rods (last scan)
     private int syncTimer;
     private int lastSyncHash;
@@ -138,10 +140,15 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
 
     private final ContainerData data = new ContainerData() {
         @Override
-        public int get(int index) {
+        public int get(int physical) {
+            int v = logical(physical >> 1);
+            return (physical & 1) == 0 ? (v & 0xFFFF) : (v >>> 16);
+        }
+
+        private int logical(int index) {
             double m = multiplier();
             return switch (index) {
-                case 0 -> clamp(Math.round(temperature));
+                case 0 -> clamp(Math.round(coreAverage));
                 case 1 -> clamp(Math.round(rodTemperature));
                 case 2 -> clamp(Math.round(lastHeatGenerated));
                 case 3 -> running ? 1 : 0;
@@ -167,8 +174,9 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
                 case 23 -> coriumCount;
                 case 24 -> clamp(Math.round(ReactorPhysics.ROD_AUTO_SCRAM * m));
                 case 25 -> clamp(Math.round(ReactorPhysics.ROD_CRITICAL * m));
-                case 26 -> clamp(Math.round(ReactorPhysics.CNA_ROD_MAX_HEAT * m));
+                case 26 -> clamp(Math.round(ReactorPhysics.ROD_MAX_HEAT * m));
                 case 27 -> clamp(Math.round(ReactorPhysics.ROD_VENT_CAP * m));
+                case 28 -> clamp(Math.round(temperature));
                 default -> {
                     if (index >= ROD_TEMP_BASE && index < ROD_Y_BASE) {
                         int i = index - ROD_TEMP_BASE;
@@ -193,7 +201,7 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
 
         @Override
         public int getCount() {
-            return DATA_COUNT;
+            return DATA_COUNT * 2;
         }
     };
 
@@ -201,12 +209,12 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
         super(ModBlockEntities.REACTOR.get(), pos, state);
     }
 
-    /** ContainerData is synced as a short. */
+    /** Full 32-bit value (ContainerData carries it as two 16-bit halves, see {@link #getData()}). */
     private static int clamp(long v) {
-        return (int) Math.max(-32000, Math.min(32000, v));
+        return (int) Math.max(Integer.MIN_VALUE, Math.min(Integer.MAX_VALUE, v));
     }
 
-    /** CNA overheating multiplier (server config; mirrored to clients through the update tag). */
+    /** Threshold scale (fixed 1.0 for native rods; mirrored to clients through the update tag). */
     public double multiplier() {
         if (level != null && level.isClientSide) return clientMultiplier;
         return ReactorPhysics.cnaOverheatMultiplier();
@@ -222,7 +230,7 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
         if (ThermalNetwork.isThermalTick(level)) thermalTick();
         if (++syncTimer >= 10) {
             syncTimer = 0;
-            int hash = java.util.Objects.hash((int) temperature, (int) rodTemperature, (int) lastHeatGenerated, running, scram,
+            int hash = java.util.Objects.hash((int) temperature, (int) rodTemperature, (int) coreAverage, (int) lastHeatGenerated, running, scram,
                     autoScram, isFormed(), controlRodInsertion, lastWorkingRods, getRodCount(), getHeight(), meltdownTimer,
                     manualStart, isActivelyGenerating(), coriumCount);
             if (hash != lastSyncHash) {
@@ -292,19 +300,19 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
     }
 
     /**
-     * Every tick, for every live CNA rod of the column: control-rod absorption, rod -> core heat exchange, passive
-     * loss or smooth cooldown, safety vent below the CNA explosion; withdraws the fuel when not producing.
-     * The live rod heat stays the source of truth (what the goggles show) and is never set to 0.
+     * Every tick, for every live FissionCore rod of the column: fission heat (scaled by the control rods) and fuel burn
+     * while running, self-loss above 16000 ˚T, rod -> core heat exchanger, smooth cooldown when not fissioning
+     * (never snapped to 0), meltdown of a single rod into corium after 20 s at 26000 ˚T.
+     * The value written with {@link FissionReactorRodBlockEntity#setHeat} is read back unchanged for the GUI.
      */
     private void rodTick() {
         boolean produce = producing();
-        double m = ReactorPhysics.cnaOverheatMultiplier();
-        double ventCap = ReactorPhysics.ROD_VENT_CAP * m;
-        double gen = ReactorPhysics.cnaRodHeatPerTick();
         double insertion = getEffectiveInsertion();
-        double toCore = 0.0;
+        int powerPct = (int) Math.round((1.0 - insertion) * 100.0);
+        long now = level.getGameTime();
+        double toCore = 0.0, sum = 0.0;
         long inRods = 0;
-        int working = 0, rods = 0, corium = 0;
+        int working = 0, rods = 0, corium = 0, maxMelt = 0;
         double max = 0.0;
         boolean changedTiers = false;
         for (int i = 0; i < tiers.size() && i < MAX_RODS; i++) {
@@ -318,9 +326,9 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
                 continue;
             }
             BlockPos pos = tiers.get(i);
-            ReactorRodBlockEntity rod = rodAt(pos);
+            FissionReactorRodBlockEntity rod = rodAt(pos);
             if (rod == null) {
-                if (level.isLoaded(pos)) { // the rod burnt to corium / was removed since the last scan
+                if (level.isLoaded(pos)) { // the rod melted / was removed since the last scan
                     tierStates[i] = ReactorMultiblockValidator.isCorium(level.getBlockState(pos)) ? TIER_CORIUM : TIER_EMPTY;
                     if (tierStates[i] == TIER_CORIUM) corium++;
                     changedTiers = true;
@@ -328,34 +336,41 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
                 rodTemps[i] = 0.0;
                 continue;
             }
-            rods++;
-            double h = rod.heat;
-            if (produce && rod.fuel > 0) h -= insertion * gen;        // control rods absorb neutrons
-            if (h > temperature) {                                     // heat exchanger: rod -> core
+            double h = rod.getHeat();
+            boolean fission = produce && powerPct > 0 && rod.getFuel() > 0;
+            if (fission) {
+                rod.burnFuel(1);
+                h += ReactorPhysics.ROD_HEAT_PER_TICK * (1.0 - insertion);
+            }
+            if (h > ReactorPhysics.ROD_WARN) h -= ReactorPhysics.ROD_SELF_LOSS;      // hot rods shed some heat
+            if (h > temperature) {                                                  // heat exchanger: rod -> core
                 double q = ReactorPhysics.ROD_TO_CORE_TRANSFER * (h - temperature);
                 h -= q;
                 toCore += q * ReactorPhysics.ROD_HU_PER_T;
             }
-            if (produce) h -= h * ReactorPhysics.ROD_PASSIVE_RUNNING;
-            else h -= Math.max(ReactorPhysics.ROD_COOLDOWN_MIN, h * ReactorPhysics.ROD_COOLDOWN_RATE); // smooth cooldown
-            if (h > ventCap) {                                         // safety vent: never reach 26000 x m
-                ventedThisSecond += h - ventCap;
-                h = ventCap;
+            if (!fission) h -= Math.max(ReactorPhysics.ROD_COOLDOWN_MIN, h * ReactorPhysics.ROD_COOLDOWN_RATE); // smooth cooldown
+            rod.setHeat(h);                                                         // clamped to 0..26000
+            if (rod.getHeat() >= ReactorPhysics.ROD_MAX_HEAT) {
+                rod.setMeltdownTicks(rod.getMeltdownTicks() + 1);
+                ventedThisSecond += 1.0;
+            } else if (rod.getMeltdownTicks() > 0) {
+                rod.setMeltdownTicks(rod.getMeltdownTicks() - 2);                   // cooling below 26000 resets it
             }
-            h = Math.max(0.0, h);
-            if ((float) h != rod.heat) {
-                rod.heat = (float) h;
-                rod.setChanged();
+            if (rod.getMeltdownTicks() >= ReactorPhysics.ROD_MELTDOWN_TICKS) {
+                meltRod(i, pos);
+                corium++;
+                changedTiers = true;
+                continue;
             }
-            if (!produce && rod.fuel > 0) { // stopped: pull the fuel out so the rod stops heating
-                storedFuel += rod.fuel;
-                rod.fuel = 0;
-                rod.setChanged();
-            }
-            inRods += rod.fuel;
-            if (produce && rod.fuel > 0) working++;
-            rodTemps[i] = h;
-            max = Math.max(max, h);
+            rod.drive(now, fission ? powerPct : 0);
+            rods++;
+            inRods += rod.getFuel();
+            if (fission) working++;
+            double t = rod.getHeat();
+            rodTemps[i] = t;
+            sum += t;
+            max = Math.max(max, t);
+            maxMelt = Math.max(maxMelt, rod.getMeltdownTicks());
         }
         if (toCore > 0) {
             temperature += toCore / getThermalCapacity();
@@ -364,40 +379,76 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
         rodFuel = inRods;
         lastWorkingRods = produce ? working : 0;
         rodTemperature = max;
+        coreAverage = rods > 0 ? sum / rods : 0.0;
+        maxMeltdownTicks = maxMelt;
+        meltdownTimer = maxMelt > 0 ? Math.min(ReactorPhysics.MELTDOWN_SECONDS - 1, maxMelt / 20) + 1 : 0;
         peakTemperature = Math.max(peakTemperature, max);
         if (changedTiers || corium != coriumCount || rods != liveRods) {
             coriumCount = corium;
             liveRods = rods;
             setChanged();
         }
-        if (autoScram && running && max >= ReactorPhysics.ROD_AUTO_SCRAM * m) {
+        if (autoScram && running && max >= ReactorPhysics.ROD_AUTO_SCRAM) {
             tripScram();
         }
     }
 
-    /** Running: top up rods below 1 min of fuel from the buffer, then from the GUI fuel slot. */
+    /** One rod sat at 26000 ˚T for 20 s: it (and its fuel) becomes FissionCore corium. No explosion. */
+    private void meltRod(int i, BlockPos p) {
+        level.removeBlockEntity(p);
+        level.setBlock(p, ModBlocks.CORIUM.get().defaultBlockState(), 3);
+        tierStates[i] = TIER_CORIUM;
+        rodTemps[i] = 0.0;
+        level.playSound(null, p, SoundEvents.GENERIC_EXTINGUISH_FIRE, SoundSource.BLOCKS, 2.0F, 0.6F);
+        if (level instanceof ServerLevel server) {
+            server.sendParticles(ParticleTypes.LAVA, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, 12, 0.3, 0.3, 0.3, 0.05);
+            server.sendParticles(ParticleTypes.LARGE_SMOKE, p.getX() + 0.5, p.getY() + 0.8, p.getZ() + 0.5, 10, 0.3, 0.3, 0.3, 0.02);
+        }
+        setChanged();
+    }
+
+    /** Running: top up rods below 1 min of fuel from the buffer, then the GUI fuel slot, then the roof fuel acceptor(s). */
     private void feedRods() {
         for (int i = 0; i < tiers.size() && i < MAX_RODS; i++) {
             if (tierStates[i] != TIER_ROD) continue;
-            ReactorRodBlockEntity rod = rodAt(tiers.get(i));
-            if (rod == null || rod.fuel >= ReactorFuel.FEED_THRESHOLD) continue;
-            int want = ReactorFuel.FEED_TARGET - rod.fuel;
-            if (storedFuel < want) pullFromSlot();
+            FissionReactorRodBlockEntity rod = rodAt(tiers.get(i));
+            if (rod == null || rod.getFuel() >= ReactorFuel.FEED_THRESHOLD) continue;
+            int want = ReactorFuel.FEED_TARGET - rod.getFuel();
+            if (storedFuel < want && !pullFromSlot()) pullFromAcceptors();
             int give = (int) Math.min(want, storedFuel);
             if (give <= 0) continue;
-            rod.fuel = Math.min(ReactorFuel.ROD_FUEL_CAP, rod.fuel + give);
-            storedFuel -= give;
-            rod.setChanged();
+            storedFuel -= rod.addFuel(give);
         }
     }
 
-    private void pullFromSlot() {
+    private boolean pullFromSlot() {
         ItemStack stack = fuelSlot.getStackInSlot(0);
         int value = ReactorFuel.fuelValue(stack);
-        if (value <= 0) return;
+        if (value <= 0) return false;
         fuelSlot.extractItem(0, 1, false);
         storedFuel += value;
         setChanged();
+        return true;
+    }
+
+    /** Takes one fuel item (nuclear fuel, fuel-tagged item, radioactive thorium) out of a roof Create: New Age fuel acceptor. */
+    private boolean pullFromAcceptors() {
+        if (structure == null || !structure.valid) return false;
+        for (BlockPos p : structure.fuelAcceptors) {
+            if (!level.isLoaded(p)) continue;
+            if (!(level.getBlockEntity(p) instanceof ReactorFuelAcceptorBlockEntity acceptor) || acceptor.container == null) continue;
+            for (int i = 0; i < acceptor.container.getContainerSize(); i++) {
+                ItemStack st = acceptor.container.getItem(i);
+                int value = ReactorFuel.fuelValue(st);
+                if (value <= 0) continue;
+                acceptor.container.removeItem(i, 1);
+                acceptor.setChanged();
+                storedFuel += value;
+                setChanged();
+                return true;
+            }
+        }
+        return false;
     }
 
     private void thermalTick() {
@@ -417,7 +468,7 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
         portOutAccumulator = 0;
         scanAcceptors(s);
 
-        // safety vent: visible steam + meltdown timer while the rods sit at the vent cap
+        // a rod at 26000 ˚T: heavy smoke above the reactor while its meltdown countdown runs
         ventedLastSecond = ventedThisSecond > 0.0;
         if (ventedLastSecond && level instanceof ServerLevel server) {
             BlockPos top = formed ? new BlockPos(worldPosition.getX(), s.max.getY(), worldPosition.getZ()) : worldPosition;
@@ -425,15 +476,6 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
             server.sendParticles(ParticleTypes.CLOUD, top.getX() + 0.5, top.getY() + 1.1, top.getZ() + 0.5, 4, 0.4, 0.2, 0.4, 0.02);
         }
         ventedThisSecond = 0.0;
-        if (running && ventedLastSecond) {
-            meltdownTimer++;
-            if (meltdownTimer >= ReactorPhysics.MELTDOWN_SECONDS) {
-                meltdown();
-                return;
-            }
-        } else {
-            meltdownTimer = 0;
-        }
 
         applyActiveState(producing() && lastWorkingRods > 0);
         int comparator = getComparatorLevel();
@@ -452,29 +494,6 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
         controlRodInsertion = 100;
         if (level != null) level.playSound(null, worldPosition, SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.BLOCKS, 1.0F, 0.5F);
         setChanged();
-    }
-
-    /** Controlled meltdown: every live rod becomes FissionCore corium (with its fuel); the shell survives. */
-    private void meltdown() {
-        level.playSound(null, worldPosition, SoundEvents.GENERIC_EXTINGUISH_FIRE, SoundSource.BLOCKS, 2.0F, 0.6F);
-        BlockState corium = ModBlocks.CORIUM.get().defaultBlockState();
-        for (int i = 0; i < tiers.size() && i < MAX_RODS; i++) {
-            BlockPos p = tiers.get(i);
-            if (level.isLoaded(p) && level.getBlockState(p).getBlock() instanceof ReactorRodBlock) {
-                level.removeBlockEntity(p);
-                level.setBlock(p, corium, 3);
-                tierStates[i] = TIER_CORIUM;
-            }
-        }
-        meltdownTimer = 0;
-        running = false;
-        manualStart = false;
-        scram = true;
-        storedFuel = 0;
-        lastHeatGenerated = 0.0;
-        setChanged();
-        applyActiveState(false);
-        revalidate();
     }
 
     // ---------------------------------------------------------------- multiblock
@@ -515,7 +534,7 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
         int[] states = new int[sorted.size()];
         for (int i = 0; i < sorted.size(); i++) {
             BlockState bs = level.getBlockState(sorted.get(i));
-            states[i] = bs.getBlock() instanceof ReactorRodBlock ? TIER_ROD : ReactorMultiblockValidator.isCorium(bs) ? TIER_CORIUM : TIER_EMPTY;
+            states[i] = bs.getBlock() instanceof FissionReactorRodBlock ? TIER_ROD : ReactorMultiblockValidator.isCorium(bs) ? TIER_CORIUM : TIER_EMPTY;
             if (states[i] == TIER_ROD) rods++;
             if (states[i] == TIER_CORIUM) corium++;
         }
@@ -554,7 +573,7 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
         acceptorFuel = fuel;
     }
 
-    /** Overheat warning (blink): CNA's own overheating zone, 16000 ˚T x overheatingMultiplier. */
+    /** Overheat warning (blink): 16000 ˚T. */
     public double warnThreshold() {
         return ReactorPhysics.ROD_WARN * multiplier();
     }
@@ -573,30 +592,25 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
                 BlockPos p = center.above(dir * i);
                 if (!level.isLoaded(p)) break;
                 BlockState s = level.getBlockState(p);
-                if (s.getBlock() instanceof ReactorRodBlock || ReactorMultiblockValidator.isCorium(s)) found.add(p);
+                if (s.getBlock() instanceof FissionReactorRodBlock || ReactorMultiblockValidator.isCorium(s)) found.add(p);
                 else if (!s.isAir()) break;
             }
         }
         return found;
     }
 
-    private ReactorRodBlockEntity rodAt(BlockPos pos) {
+    private FissionReactorRodBlockEntity rodAt(BlockPos pos) {
         if (level == null || !level.isLoaded(pos)) return null;
-        return level.getBlockEntity(pos) instanceof ReactorRodBlockEntity rod ? rod : null;
+        return level.getBlockEntity(pos) instanceof FissionReactorRodBlockEntity rod ? rod : null;
     }
 
     /** Controller removed: give the withheld fuel back to the rods, drop the rest as items with the slot content. */
     public void dropContents() {
         if (level == null || level.isClientSide) return;
         for (BlockPos p : tiers) {
-            ReactorRodBlockEntity rod = rodAt(p);
+            FissionReactorRodBlockEntity rod = rodAt(p);
             if (rod == null || storedFuel <= 0) continue;
-            int give = (int) Math.min(ReactorFuel.ROD_FUEL_CAP - rod.fuel, storedFuel);
-            if (give > 0) {
-                rod.fuel += give;
-                storedFuel -= give;
-                rod.setChanged();
-            }
+            storedFuel -= rod.addFuel((int) Math.min(Integer.MAX_VALUE, storedFuel));
         }
         while (storedFuel >= ReactorFuel.NUCLEAR_FUEL_VALUE) {
             storedFuel -= ReactorFuel.NUCLEAR_FUEL_VALUE;
@@ -776,7 +790,12 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
         return glowColumn;
     }
 
-    /** Hottest live CNA rod, ˚T (= goggles). */
+    /** Core = mean heat of the live rods, ˚T. */
+    public double getCoreAverage() {
+        return coreAverage;
+    }
+
+    /** Hottest live rod, ˚T (= its goggles). */
     public double getRodTemperature() {
         return rodTemperature;
     }
@@ -786,7 +805,7 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
     }
 
     public int getComparatorLevel() {
-        double f = rodTemperature / (ReactorPhysics.CNA_ROD_MAX_HEAT * multiplier());
+        double f = rodTemperature / (ReactorPhysics.ROD_MAX_HEAT * multiplier());
         return (int) Math.max(0, Math.min(15, Math.round(f * 15)));
     }
 
@@ -795,7 +814,7 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
         double m = multiplier();
         if (t >= ReactorPhysics.ROD_CRITICAL * m) return ChatFormatting.RED;
         if (t >= ReactorPhysics.ROD_WARN * m) return ChatFormatting.GOLD;
-        if (t >= 0.65 * ReactorPhysics.CNA_ROD_MAX_HEAT * m) return ChatFormatting.YELLOW;
+        if (t >= 0.65 * ReactorPhysics.ROD_MAX_HEAT * m) return ChatFormatting.YELLOW;
         return ChatFormatting.GREEN;
     }
 
@@ -812,7 +831,7 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
         ReactorPhysics.Zone zone = ReactorPhysics.rodZone(rodTemperature, multiplier());
         ChatFormatting color = tempColor(rodTemperature);
         MutableComponent line = Component.translatable("fissioncore.status.reactor",
-                ReactorPhysics.fmtT(rodTemperature), ReactorPhysics.fmtT(temperature), getActiveRods(), getRodCount(),
+                ReactorPhysics.fmtT(rodTemperature), ReactorPhysics.fmtT(coreAverage), getActiveRods(), getRodCount(),
                 ReactorPhysics.fmt(getEffectiveInsertion() * 100), ReactorPhysics.fmt(lastHeatGenerated),
                 ReactorPhysics.fmt(lastHeatOut)).withStyle(color);
         line.append(" ").append(Component.translatable(zone.key()).withStyle(color, ChatFormatting.BOLD));
@@ -841,10 +860,12 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
                     coriumCount)).withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD));
         }
         tooltip.add(Component.literal(pad).append(Component.translatable("fissioncore.goggles.rod_temp",
-                ReactorPhysics.fmtT(rodTemperature), ReactorPhysics.fmtT(ReactorPhysics.CNA_ROD_MAX_HEAT * m)))
+                ReactorPhysics.fmtT(rodTemperature), ReactorPhysics.fmtT(ReactorPhysics.ROD_MAX_HEAT * m)))
                 .withStyle(tempColor(rodTemperature)));
         tooltip.add(Component.literal(pad).append(Component.translatable("fissioncore.goggles.core_temp",
-                ReactorPhysics.fmtT(temperature))).withStyle(ChatFormatting.AQUA));
+                ReactorPhysics.fmtT(coreAverage))).withStyle(ChatFormatting.AQUA));
+        tooltip.add(Component.literal(pad).append(Component.translatable("fissioncore.goggles.exchanger",
+                ReactorPhysics.fmtT(temperature))).withStyle(ChatFormatting.DARK_AQUA));
         tooltip.add(Component.literal(pad).append(Component.translatable("fissioncore.goggles.power",
                 ReactorPhysics.fmt(lastHeatGenerated))).withStyle(ChatFormatting.GOLD));
         tooltip.add(Component.literal(pad).append(Component.translatable("fissioncore.goggles.control_rods",
@@ -912,6 +933,7 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
         tag.putBoolean("AutoScram", autoScram);
         tag.putDouble("Temperature", temperature);
         tag.putDouble("RodTemperature", rodTemperature);
+        tag.putDouble("CoreAverage", coreAverage);
         tag.putDouble("HeatGenerated", lastHeatGenerated);
         tag.putBoolean("Formed", isFormed());
         tag.putInt("Rods", getRodCount());
@@ -926,8 +948,8 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
             List<Integer> ys = new ArrayList<>();
             for (int i = 0; i < tiers.size() && i < MAX_RODS; i++) {
                 if (tierStates[i] != TIER_ROD) continue;
-                ReactorRodBlockEntity rod = rodAt(tiers.get(i));
-                if (rod != null && rod.fuel > 0) ys.add(tiers.get(i).getY());
+                FissionReactorRodBlockEntity rod = rodAt(tiers.get(i));
+                if (rod != null && rod.getPowerPercent() > 0) ys.add(tiers.get(i).getY());
             }
             tag.putIntArray("GlowRods", ys.stream().mapToInt(Integer::intValue).toArray());
             if (!tiers.isEmpty()) tag.putLong("GlowColumn", tiers.get(0).asLong());
@@ -945,6 +967,7 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
         autoScram = !tag.contains("AutoScram") || tag.getBoolean("AutoScram");
         temperature = tag.contains("Temperature") ? tag.getDouble("Temperature") : ReactorPhysics.AMBIENT_TEMPERATURE;
         rodTemperature = tag.getDouble("RodTemperature");
+        coreAverage = tag.getDouble("CoreAverage");
         lastHeatGenerated = tag.getDouble("HeatGenerated");
         clientFormed = tag.getBoolean("Formed");
         clientRods = tag.getInt("Rods");

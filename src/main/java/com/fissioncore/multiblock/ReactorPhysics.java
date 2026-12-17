@@ -23,7 +23,7 @@ public final class ReactorPhysics {
     /** Rod cladding runs hotter than the core: +0.5 ˚T per HU/s produced by that rod. */
     public static final double ROD_TEMP_PER_HU = 0.5;
     /** Seconds above {@link #MELTDOWN} before the core turns into corium (no explosion). */
-    public static final int MELTDOWN_SECONDS = 30;
+    public static final int MELTDOWN_SECONDS = 20;
 
     // --- fuel: exclusively Create: New Age (nuclear_fuel via the Reactor Fuel Acceptor) ---
     /**
@@ -169,23 +169,28 @@ public final class ReactorPhysics {
     /** Safety vent: excess rod heat above this is vented (never reaches the 26000 ˚T explosion). */
     public static final double ROD_VENT_CAP = 25000.0;
     /** Fraction of (rod - core) that flows from every rod into the core (heat exchanger) per game tick. */
-    public static final double ROD_TO_CORE_TRANSFER = 0.02;
+    public static final double ROD_TO_CORE_TRANSFER = 0.0025;
     /** HU carried by 1 ˚T of rod heat (600 ˚T/s of one rod = 200 HU/s). */
     public static final double ROD_HU_PER_T = CNA_HEAT_TO_HU;
     /** Passive rod loss per tick while running (tiny: a reactor still needs cooling). */
-    public static final double ROD_PASSIVE_RUNNING = 0.0004;
+    public static final double ROD_PASSIVE_RUNNING = 0.0;
     /** STOP / SCRAM / no redstone: fuel is withdrawn and the rods cool down smoothly (fraction per tick + minimum). */
     public static final double ROD_COOLDOWN_RATE = 0.012;
     public static final double ROD_COOLDOWN_MIN = 3.0;
 
-    /** Create: New Age server config {@code overheatingMultiplier} (-1 = overheating disabled -> our scale uses 1). */
+    // =================================================================== FissionCore native reactor rods (v0.3.0)
+    /** Max heat of a {@code fissioncore:reactor_rod}: the goggles print heat / 26000 ˚T. Held here for 20 s = corium. */
+    public static final double ROD_MAX_HEAT = 26000.0;
+    /** ˚T a fissioning rod gains per tick at 0 % control-rod insertion (same rate as a Create: New Age rod). */
+    public static final double ROD_HEAT_PER_TICK = 30.0;
+    /** Above {@link #ROD_WARN} a rod sheds this much ˚T per tick by itself. */
+    public static final double ROD_SELF_LOSS = 10.0;
+    /** Ticks a rod may sit at {@link #ROD_MAX_HEAT} before it melts into corium (20 s). */
+    public static final int ROD_MELTDOWN_TICKS = 400;
+
+    /** Native rods use a fixed scale (no external config): always 1. */
     public static double cnaOverheatMultiplier() {
-        try {
-            double m = org.antarcticgardens.cna.config.CNAConfig.getServer().overheatingMultiplier.get();
-            return m > 0 ? m : 1.0;
-        } catch (Throwable t) {
-            return 1.0;
-        }
+        return 1.0;
     }
 
     /** True when CNA can blow up overheated components (multiplier > 0). */
@@ -208,7 +213,7 @@ public final class ReactorPhysics {
 
     /** Reactor zone from the hottest rod (˚T), thresholds scaled by the CNA overheating multiplier. */
     public static Zone rodZone(double t, double m) {
-        if (t >= ROD_VENT_CAP * m) return Zone.MELTDOWN;
+        if (t >= ROD_MAX_HEAT * m) return Zone.MELTDOWN;
         if (t >= ROD_CRITICAL * m) return Zone.CRITICAL;
         if (t >= ROD_WARN * m) return Zone.OVERHEAT;
         if (t >= 1000.0) return Zone.NORMAL;
