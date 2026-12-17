@@ -6,6 +6,11 @@ public final class StirlingHeat {
     public static final int MAX = 6000;
     public static final int STEP = 50;
     public static final String NBT_KEY = "CnaPatchTargetHeat";
+    public static final String FACTOR_NBT_KEY = "CnaPatchOutputFactor";
+    /** v1.2.1: max change of the smoothed output factor per second (full ramp in about 8 s). */
+    public static final float FACTOR_STEP_PER_SECOND = 0.125F;
+    /** v1.2.1: lowest RPM while the engine still produces something (keeps stress-per-RPM finite and stable). */
+    public static final float MIN_SMOOTH_RPM = 8.0F;
     /** Create: New Age block id of the Stirling Engine. */
     public static final String STIRLING_ENGINE_ID = "create_new_age:stirling_engine";
 
@@ -57,6 +62,13 @@ public final class StirlingHeat {
     /** Low-tier generated speed: half of the full-tier speed (16..128 RPM). */
     public static int halfRpm(int targetHeat) {
         return Math.max(16, fullRpm(targetHeat) / 2);
+    }
+
+    /** v1.2.1: generated speed at output factor (0..1): fullRpm x factor, floored at MIN_SMOOTH_RPM while running. */
+    public static float smoothRpm(int targetHeat, float factor) {
+        if (factor <= 0.0F) return 0.0F;
+        float rpm = fullRpm(targetHeat) * Math.min(1.0F, factor);
+        return Math.max(MIN_SMOOTH_RPM, Math.round(rpm));
     }
 
     /**

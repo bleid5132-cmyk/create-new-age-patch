@@ -149,7 +149,7 @@ public class PylonBaseBlockEntity extends BlockEntity implements IHaveGoggleInfo
             avgOutput = outputAccum / 20;
             inputAccum = 0;
             outputAccum = 0;
-            int hash = Objects.hash(energy / 1000, avgInput, avgOutput, networkThroughput, towerHeight, lineCount, networkTowers, topLinked);
+            int hash = Objects.hash(energy / 250, avgInput, avgOutput, networkThroughput, towerHeight, lineCount, networkTowers, topLinked);
             if (hash != lastSyncHash) {
                 lastSyncHash = hash;
                 level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
@@ -184,27 +184,90 @@ public class PylonBaseBlockEntity extends BlockEntity implements IHaveGoggleInfo
         networkThroughput = total;
     }
 
-    /** Pushes buffered energy into FE receivers next to every base of the network (round-robin start, fair). */
+    /**
+     * v1.2.1: real energy flow through the HV network.
+     * 1) This base pushes its own buffered FE into adjacent non-pylon FE receivers (input sides remembered).
+     * 2) Energy is moved along base -> sections -> top -> HV wire -> top -> sections -> base into the buffers of
+     *    connected network bases (and into other towers touching this base directly), from fuller bases to
+     *    emptier ones, so every base really holds the energy and can push it out or be extracted from.
+     */
     private void distribute() {
-        if (level == null || energy <= 0 || networkBases.isEmpty()) return;
+        if (level == null) return;
         int budget = Math.min(energy, MAX_TRANSFER);
-        int sent = 0;
-        int n = networkBases.size();
-        int start = Math.floorMod(tickCounter, n);
-        PylonNetwork.distributing = true;
-        try {
-            for (int k = 0; k < n && sent < budget; k++) {
-                BlockPos bp = networkBases.get((start + k) % n);
-                if (!level.isLoaded(bp) || !(level.getBlockEntity(bp) instanceof PylonBaseBlockEntity target)) continue;
-                sent += target.pushToNeighbours(budget - sent);
+        if (budget > 0) {
+            PylonNetwork.distributing = true;
+            int sent;
+            try {
+                sent = pushToNeighbours(budget);
+            } finally {
+                PylonNetwork.distributing = false;
             }
-        } finally {
-            PylonNetwork.distributing = false;
+            if (sent > 0) {
+                energy -= Math.min(sent, energy);
+                setChanged();
+            }
+        }
+        balanceNetwork();
+    }
+
+    /** Bases reachable from this base: over the HV wire network, plus other towers touching this base directly. */
+    private List<PylonBaseBlockEntity> collectLinkedBases() {
+        List<PylonBaseBlockEntity> out = new ArrayList<>();
+        if (level == null) return out;
+        for (BlockPos bp : networkBases) {
+            if (bp.equals(worldPosition) || !level.isLoaded(bp)) continue;
+            if (level.getBlockEntity(bp) instanceof PylonBaseBlockEntity b && b != this && !out.contains(b)) out.add(b);
+        }
+        for (Direction d : Direction.values()) {
+            BlockPos np = worldPosition.relative(d);
+            if (!level.isLoaded(np) || !PylonNetwork.isPylon(level.getBlockState(np))) continue;
+            PylonBaseBlockEntity b = PylonNetwork.resolveBase(level, np);
+            if (b != null && b != this && !out.contains(b)) out.add(b);
+        }
+        return out;
+    }
+
+    /**
+     * Moves FE from this base into linked bases that hold less, equalising the buffers. Only a base fuller than the
+     * group average sends, and it never sends more than its surplus over the average, so energy never ping-pongs
+     * and is strictly conserved. Limited to MAX_TRANSFER FE/t per sending base.
+     */
+    private void balanceNetwork() {
+        if (level == null || energy <= 0) return;
+        List<PylonBaseBlockEntity> peers = collectLinkedBases();
+        if (peers.isEmpty()) return;
+        long sum = energy;
+        for (PylonBaseBlockEntity p : peers) sum += p.energy;
+        int avg = (int) (sum / (peers.size() + 1));
+        int budget = Math.min(MAX_TRANSFER, energy - avg);
+        if (budget <= 0) return;
+        int sent = 0;
+        int n = peers.size();
+        int start = Math.floorMod(tickCounter, n);
+        for (int k = 0; k < n && sent < budget; k++) {
+            PylonBaseBlockEntity p = peers.get((start + k) % n);
+            int want = Math.min(budget - sent, avg - p.energy);
+            if (want <= 0) continue;
+            int accepted = p.acceptFromNetwork(want);
+            if (accepted > 0) {
+                sent += accepted;
+                energy -= accepted;
+            }
         }
         if (sent > 0) {
-            energy -= Math.min(sent, energy);
+            outputAccum += sent;
             setChanged();
         }
+    }
+
+    /** Receives FE delivered through the pylon network (sections, tops, HV wires or a touching pylon). */
+    int acceptFromNetwork(int amount) {
+        int accepted = Math.min(Math.max(0, amount), CAPACITY - energy);
+        if (accepted <= 0) return 0;
+        energy += accepted;
+        inputAccum += accepted;
+        setChanged();
+        return accepted;
     }
 
     private int pushToNeighbours(int max) {

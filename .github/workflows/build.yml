@@ -82,6 +82,10 @@ jobs:
             - Energy entering any base flows across the whole network (up to 64 hops) and out of every base into adjacent FE receivers (Create: New Age connectors, FE cables, machines). Goggles show height, lines, buffer and throughput.
             - All parts are crafted in the Create **Mechanical Crafter**.
 
+            **v1.2.1 - HV Power Line transfer fix + smooth Stirling ramp-down:**
+            - Fixed: energy did not reach the next pylon. Previously a base only pushed FE into non-pylon receivers next to remote bases, never into their buffers, so Tower 2 stayed at 0 FE and anything pulling from it got nothing. Now FE really moves along base -> sections -> top -> HV wire -> next top -> sections -> next base (and between pylons touching each other): fuller bases equalize into emptier connected bases (up to 50 000 FE/t), so Tower 2 fills up, pushes into its neighbours and can be extracted from. No duplication, no ping-pong.
+            - Stirling Engine: on heat deficit, RPM and available SU now ramp down smoothly and linearly (output factor moves at most 12.5% per second, SU = 25 x T x factor) instead of dropping abruptly (e.g. 75000 SU -> ~150 SU), and ramp back up smoothly when heat returns. At full heat the output is unchanged (SU = 25 x T, full RPM).
+
             **High-Speed Heat Pipes (v1.2.0+):**
             - New **High-Speed Heat Pipe** (`createnewagepatch:fast_heat_pipe`): a connected run equalizes heat across up to 128 pipes **every tick**, pulling from hotter CNA heat blocks (reactor vents, rods, heaters, CNA pipes) and pushing into cooler ones (Stirling engine), strictly heat-conserving. Fixes the slow 1-block-per-second CNA heat diffusion that starved high-T Stirling engines.
             - Mechanical Crafter recipe (x4): `BSDSB / HPRPH / BSCSB` - brass sheet, overcharged golden sheet, overcharged diamond, CNA heat pipe, precision mechanism, blaze rod, copper block. Place the pipe directly under the Stirling engine.
@@ -94,6 +98,8 @@ jobs:
             - Скорость вращения тоже растёт: от 32 RPM при 100 T до 256 RPM при 6000 T (полный режим), 16 ... 128 RPM (половинный).
 
             **ЛЭП (v1.1.0+):** опоры из основания, секций (чем больше, тем выше) и верхушки с траверсами и изоляторами; отдельный провод ЛЭП (до 35 блоков между опорами), передача энергии (FE) по всей сети; крафт на механическом сборщике.
+
+            **v1.2.1:** исправлена передача энергии между опорами ЛЭП (энергия реально записывается в буфер основания второй опоры по цепочке основание → секции → верхушка → провод → верхушка → секции → основание); двигатель Стирлинга при нехватке тепла плавно и линейно снижает обороты и мощность вместо резкого обвала, при полном тепле выдача прежняя.
 
             **Высокоскоростные тепловые трубы (v1.2.0+):** вся линия труб выравнивает тепло каждый тик, быстро доставляя тепло от стержней реактора к двигателю Стирлинга; дорогой крафт на механическом сборщике.
 

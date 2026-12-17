@@ -94,6 +94,33 @@ public final class PylonNetwork {
         return b != null && level.getBlockEntity(b) instanceof PylonBaseBlockEntity base ? base : null;
     }
 
+    /**
+     * Base that a pylon block belongs to: the base itself, the base below a top, or the base below a section.
+     * Returns null if the tower is broken (gap) or has no base.
+     */
+    @Nullable
+    public static PylonBaseBlockEntity resolveBase(Level level, BlockPos pos) {
+        if (!level.isLoaded(pos)) return null;
+        Block b = level.getBlockState(pos).getBlock();
+        if (b instanceof PylonBaseBlock) {
+            return level.getBlockEntity(pos) instanceof PylonBaseBlockEntity base ? base : null;
+        }
+        if (b instanceof PylonTopBlock) return baseOf(level, pos);
+        if (b instanceof PylonSectionBlock) {
+            BlockPos.MutableBlockPos p = pos.mutable();
+            for (int i = 0; i < MAX_TOWER_HEIGHT; i++) {
+                p.move(0, -1, 0);
+                if (!level.isLoaded(p)) return null;
+                Block bb = level.getBlockState(p).getBlock();
+                if (bb instanceof PylonBaseBlock) {
+                    return level.getBlockEntity(p) instanceof PylonBaseBlockEntity base ? base : null;
+                }
+                if (!(bb instanceof PylonSectionBlock)) return null;
+            }
+        }
+        return null;
+    }
+
     /** Breadth-first walk over the HV lines (loaded towers only, up to MAX_HOPS hops away). */
     public static List<PylonTopBlockEntity> collectTops(Level level, PylonTopBlockEntity start) {
         List<PylonTopBlockEntity> out = new ArrayList<>();

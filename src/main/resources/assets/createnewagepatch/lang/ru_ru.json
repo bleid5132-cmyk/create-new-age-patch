@@ -7,6 +7,7 @@
   "createnewagepatch.gui.stirling.range": "Диапазон 100 - 6000 T, шаг 50 T",
   "createnewagepatch.gui.stirling.current_heat": "Температура двигателя: %s T",
   "createnewagepatch.gui.stirling.done": "Готово",
+  "createnewagepatch.goggles.smooth_output": "Выход: %s%% (нехватка тепла) - %s RPM, %s SU",
   "createnewagepatch.goggles.target_heat": "Целевое тепло: %s T (x%s) - до %s RPM, %s SU",
   "itemGroup.createnewagepatch": "Create: New Age Patch",
   "block.createnewagepatch.pylon_base": "Основание опоры ЛЭП",

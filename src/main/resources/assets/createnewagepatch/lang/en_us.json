@@ -7,6 +7,7 @@
   "createnewagepatch.gui.stirling.range": "Range 100 - 6000 T, step 50 T",
   "createnewagepatch.gui.stirling.current_heat": "Engine temperature: %s T",
   "createnewagepatch.gui.stirling.done": "Done",
+  "createnewagepatch.goggles.smooth_output": "Output: %s%% (heat deficit) - %s RPM, %s SU",
   "createnewagepatch.goggles.target_heat": "Target heat: %s T (x%s) - up to %s RPM, %s SU",
   "itemGroup.createnewagepatch": "Create: New Age Patch",
   "block.createnewagepatch.pylon_base": "Power Pylon Base",
