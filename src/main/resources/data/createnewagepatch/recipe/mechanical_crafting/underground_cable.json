@@ -1,0 +1,28 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
+  "category": "misc",
+  "key": {
+    "I": {
+      "item": "create:iron_sheet"
+    },
+    "B": {
+      "item": "create:brass_sheet"
+    },
+    "C": {
+      "item": "create:copper_sheet"
+    },
+    "W": {
+      "item": "create_new_age:copper_wire"
+    }
+  },
+  "pattern": [
+    "IBBBI",
+    "CWWWC",
+    "IBBBI"
+  ],
+  "result": {
+    "count": 8,
+    "id": "createnewagepatch:underground_cable"
+  }
+}

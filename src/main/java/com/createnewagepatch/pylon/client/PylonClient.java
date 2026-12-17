@@ -17,5 +17,6 @@ public final class PylonClient {
         event.registerBlockEntityRenderer(PylonRegistry.PYLON_FORK_BE.get(), PylonForkRenderer::new);
         event.registerBlockEntityRenderer(PylonRegistry.HV_CONNECTOR_BE.get(), HvConnectorRenderer::new);
         event.registerBlockEntityRenderer(PylonRegistry.PYLON_TRANSFORMER_BE.get(), PylonTransformerRenderer::new);
+        event.registerBlockEntityRenderer(PylonRegistry.UNDERGROUND_CABLE_BE.get(), UndergroundCableRenderer::new);
     }
 }

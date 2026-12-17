@@ -6,6 +6,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.lang.reflect.Method;
 import java.util.Objects;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
@@ -14,28 +15,29 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ClientGamePacketListener;
-import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.energy.IEnergyStorage;
+import org.antarcticgardens.cna.content.electricity.connector.AbstractElectricalConnector;
+import org.antarcticgardens.cna.content.electricity.network.ElectricalNetwork;
+import org.antarcticgardens.cna.content.electricity.wire.WireType;
 
 /**
  * Power Line Transformer block entity:
  * <ul>
  *   <li>Receives FE strictly from the power-line network (wires attached to its top bushing, or adjacent
- *       Power Line Connectors / Pylon Bases).</li>
+ *       Underground Power Line Cables / Power Line Connectors / Pylon Bases).</li>
  *   <li>Outputs standard FE on its horizontal faces and bottom face to external Create: New Age blocks
- *       (connectors, accumulators, cables, machines).</li>
+ *       AND directly through attached Create: New Age wires (copper, overcharged iron/gold/diamond)
+ *       without needing a separate Create: New Age electrical connector.</li>
  *   <li>Tracks live per-tick FE flow with zero timeouts so connected wires glow and hum continuously while
  *       power is flowing and stop immediately when idle.</li>
  * </ul>
  */
-public class PylonTransformerBlockEntity extends BlockEntity implements IHvEndpoint, IHvEnergyNode, IHaveGoggleInformation {
+public class PylonTransformerBlockEntity extends AbstractElectricalConnector implements IHvEndpoint, IHvEnergyNode, IHaveGoggleInformation {
     public static final int CAPACITY = 100_000;
     public static final int MAX_TRANSFER = 50_000;
 
@@ -64,6 +66,46 @@ public class PylonTransformerBlockEntity extends BlockEntity implements IHvEndpo
         super(PylonRegistry.PYLON_TRANSFORMER_BE.get(), pos, state);
     }
 
+    // ---------------------------------------------------------------- AbstractElectricalConnector (CNA wires)
+
+    @Override
+    public Direction getFacing() {
+        return Direction.UP;
+    }
+
+    /**
+     * Points to self with facing UP where {@link #getEnergyHandler(Direction)} returns {@code null},
+     * so CNA's {@code ElectricalNetwork.updateConsumersAndSources()} safely skips {@code ElectricalConnectorBlock.MODE}
+     * while still keeping this transformer as a full network node that pushes FE into {@link #network}.
+     */
+    @Override
+    public BlockPos getSupportingBlockPos() {
+        return worldPosition;
+    }
+
+    /** Block-local attachment point for Create: New Age wires on the top bushing. */
+    @Override
+    public Vec3 getConnectionPoint() {
+        return new Vec3(0.5, 15.0 / 16.0, 0.5);
+    }
+
+    @Override
+    public void connect(AbstractElectricalConnector other, WireType wireType) {
+        if (this.network == null) setNetwork(new ElectricalNetwork(this));
+        if (other.getNetwork() == null) other.setNetwork(new ElectricalNetwork(other));
+        super.connect(other, wireType);
+    }
+
+    @Override
+    public void remove(Level level) {
+        if (this.network == null && !level.isClientSide) {
+            setNetwork(new ElectricalNetwork(this));
+        }
+        super.remove(level);
+    }
+
+    // ---------------------------------------------------------------- FE output capability
+
     /** Exposes extract-only standard FE on horizontal faces and bottom; top face is the power-line bushing. */
     @Nullable
     public IEnergyStorage getEnergyHandler(@Nullable Direction side) {
@@ -73,6 +115,16 @@ public class PylonTransformerBlockEntity extends BlockEntity implements IHvEndpo
 
     private void markMoved() {
         if (level != null) lastMovedGameTime = level.getGameTime();
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        if (level != null && !level.isClientSide) {
+            for (BlockPos remote : connections) {
+                PowerLineChunkLoader.registerWireSpan(level, worldPosition, remote);
+            }
+        }
     }
 
     @Override
@@ -113,6 +165,9 @@ public class PylonTransformerBlockEntity extends BlockEntity implements IHvEndpo
     public boolean addConnection(BlockPos pos) {
         if (pos.equals(worldPosition) || connections.contains(pos) || connections.size() >= getMaxLines()) return false;
         connections.add(pos.immutable());
+        if (level != null && !level.isClientSide) {
+            PowerLineChunkLoader.registerWireSpan(level, worldPosition, pos);
+        }
         linksChanged();
         return true;
     }
@@ -120,24 +175,29 @@ public class PylonTransformerBlockEntity extends BlockEntity implements IHvEndpo
     @Override
     public boolean removeConnection(BlockPos pos) {
         if (!connections.remove(pos)) return false;
+        if (level != null && !level.isClientSide) {
+            PowerLineChunkLoader.unregisterWireSpan(level, worldPosition, pos);
+        }
         linksChanged();
         return true;
     }
 
     @Override
     public int disconnectAll() {
-        if (connections.isEmpty()) return 0;
+        int n = connections.size();
+        if (n == 0) return 0;
         List<BlockPos> copy = new ArrayList<>(connections);
         connections.clear();
-        if (level != null) {
+        if (level != null && !level.isClientSide) {
             for (BlockPos remote : copy) {
+                PowerLineChunkLoader.unregisterWireSpan(level, worldPosition, remote);
                 if (level.isLoaded(remote) && level.getBlockEntity(remote) instanceof IHvEndpoint other) {
                     other.removeConnection(worldPosition);
                 }
             }
         }
         linksChanged();
-        return copy.size();
+        return n;
     }
 
     private void linksChanged() {
@@ -192,8 +252,6 @@ public class PylonTransformerBlockEntity extends BlockEntity implements IHvEndpo
         return accepted;
     }
 
-    // ---------------------------------------------------------------- FE output capability
-
     private int extractExternal(int max, boolean simulate) {
         if (PylonNetwork.distributing || max <= 0) return 0;
         int extracted = Math.min(Math.min(max, MAX_TRANSFER), energy);
@@ -241,8 +299,10 @@ public class PylonTransformerBlockEntity extends BlockEntity implements IHvEndpo
 
     // ---------------------------------------------------------------- ticking & distribution
 
+    @Override
     public void serverTick() {
         if (level == null) return;
+        super.serverTick();
         tickCounter++;
         if (seenTopology != PylonNetwork.version()) refreshNetwork();
         if (tickCounter % 40 == 0 && !connections.isEmpty()) pruneBrokenLinks();
@@ -250,8 +310,11 @@ public class PylonTransformerBlockEntity extends BlockEntity implements IHvEndpo
 
         // Live per-tick energized check (zero timers or timeouts)
         long nowTick = level.getGameTime();
-        boolean nowEnergized = !connections.isEmpty() && PylonNetwork.isNetworkFlowing(level, networkNodes, nowTick);
-        byte[] dirs = nowEnergized ? PylonNetwork.computeFlowDirections(level, worldPosition, connections, nowTick) : new byte[0];
+        boolean hasLink = !connections.isEmpty() || networkNodes.size() > 1 || !getConnectorPositions().isEmpty();
+        boolean nowEnergized = hasLink && PylonNetwork.isNetworkFlowing(level, networkNodes, nowTick);
+        byte[] dirs = (nowEnergized && !connections.isEmpty())
+                ? PylonNetwork.computeFlowDirections(level, worldPosition, connections, nowTick)
+                : new byte[0];
         if (nowEnergized != energized || !Arrays.equals(dirs, connectionDirs)) {
             energized = nowEnergized;
             connectionDirs = dirs;
@@ -264,7 +327,7 @@ public class PylonTransformerBlockEntity extends BlockEntity implements IHvEndpo
             inputAccum = 0;
             outputAccum = 0;
             refreshNetwork();
-            int hash = Objects.hash(energy / 250, avgInput, avgOutput, networkThroughput, networkNodeCount, energized, connections.size());
+            int hash = Objects.hash(energy / 250, avgInput, avgOutput, networkThroughput, networkNodeCount, energized, connections.size(), getConnectorPositions().size());
             if (hash != lastSyncHash) {
                 lastSyncHash = hash;
                 level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
@@ -279,6 +342,7 @@ public class PylonTransformerBlockEntity extends BlockEntity implements IHvEndpo
             if (!level.isLoaded(remote)) continue;
             if (!(level.getBlockEntity(remote) instanceof IHvEndpoint other) || !other.isConnectedTo(worldPosition)) {
                 connections.remove(remote);
+                PowerLineChunkLoader.unregisterWireSpan(level, worldPosition, remote);
                 any = true;
             }
         }
@@ -304,7 +368,21 @@ public class PylonTransformerBlockEntity extends BlockEntity implements IHvEndpo
 
     private void distribute() {
         if (level == null) return;
-        // 1) Push buffered FE out to adjacent external (non-power-line) FE receivers on horizontal & bottom faces.
+        // 1) Push buffered FE directly through attached Create: New Age wires (copper / overcharged iron, gold, diamond).
+        if (this.network != null && !getConnectorPositions().isEmpty() && energy > 0) {
+            int cnaBudget = Math.min(energy, MAX_TRANSFER);
+            long sentCna = pushToCnaWireNetwork(this.network, this, cnaBudget);
+            if (sentCna > 0) {
+                int s = (int) Math.min(sentCna, energy);
+                energy -= s;
+                outputAccum += s;
+                markMoved();
+                lastExternalOutTick = level.getGameTime();
+                setChanged();
+            }
+        }
+
+        // 2) Push buffered FE out to adjacent external (non-power-line) FE receivers on horizontal & bottom faces.
         int budget = Math.min(energy, MAX_TRANSFER);
         if (budget > 0) {
             PylonNetwork.distributing = true;
@@ -322,8 +400,65 @@ public class PylonTransformerBlockEntity extends BlockEntity implements IHvEndpo
                 setChanged();
             }
         }
-        // 2) Balance remaining FE across linked power-line nodes (supports chained transformers).
+
+        // 3) Balance remaining FE across linked power-line nodes (supports chained transformers & cables).
         balanceNetwork();
+    }
+
+
+    // Cached reflection handles for CNA's jar-in-jarred ESL transaction API
+    private static volatile boolean cnaBridgeInit;
+    private static Method mStackGet;
+    private static Method mOpenOuter;
+    private static Method mNetInsert;
+    private static Method mTxCommit;
+    private static Method mTxClose;
+
+    private static void initCnaBridge() {
+        if (cnaBridgeInit) return;
+        synchronized (PylonTransformerBlockEntity.class) {
+            if (cnaBridgeInit) return;
+            try {
+                Class<?> stackCls = Class.forName("org.antarcticgardens.esl.transaction.TransactionStack");
+                Class<?> txCls = Class.forName("org.antarcticgardens.esl.transaction.Transaction");
+                Class<?> txCtxCls = Class.forName("org.antarcticgardens.esl.transaction.TransactionContext");
+                mStackGet = stackCls.getMethod("get");
+                mOpenOuter = stackCls.getMethod("openOuter");
+                mNetInsert = ElectricalNetwork.class.getMethod("insert", AbstractElectricalConnector.class, long.class, txCtxCls);
+                mTxCommit = txCls.getMethod("commit");
+                mTxClose = txCls.getMethod("close");
+            } catch (Throwable ignored) {
+                mStackGet = null;
+            }
+            cnaBridgeInit = true;
+        }
+    }
+
+    private static long pushToCnaWireNetwork(ElectricalNetwork net, AbstractElectricalConnector source, long amount) {
+        initCnaBridge();
+        if (mStackGet == null || mOpenOuter == null || mNetInsert == null || mTxCommit == null || mTxClose == null) {
+            return 0L;
+        }
+        PylonNetwork.distributing = true;
+        Object tx = null;
+        try {
+            Object stack = mStackGet.invoke(null);
+            tx = mOpenOuter.invoke(stack);
+            long inserted = (Long) mNetInsert.invoke(net, source, amount, tx);
+            if (inserted > 0L) {
+                mTxCommit.invoke(tx);
+            }
+            return inserted;
+        } catch (Throwable ignored) {
+            return 0L;
+        } finally {
+            if (tx != null) {
+                try {
+                    mTxClose.invoke(tx);
+                } catch (Throwable ignored) {}
+            }
+            PylonNetwork.distributing = false;
+        }
     }
 
     private int pushToExternalNeighbours(int max) {
@@ -363,6 +498,8 @@ public class PylonTransformerBlockEntity extends BlockEntity implements IHvEndpo
                 if (!out.contains(conn)) out.add(conn);
             } else if (level.getBlockEntity(np) instanceof PylonTransformerBlockEntity other && other != this) {
                 if (!out.contains(other)) out.add(other);
+            } else if (level.getBlockEntity(np) instanceof UndergroundCableBlockEntity cable) {
+                if (!out.contains(cable)) out.add(cable);
             }
         }
         return out;
@@ -396,20 +533,30 @@ public class PylonTransformerBlockEntity extends BlockEntity implements IHvEndpo
         }
     }
 
-    // ---------------------------------------------------------------- persistence / sync
+    // ---------------------------------------------------------------- persistence / sync (SmartBlockEntity)
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
+    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
+        super.write(tag, registries, clientPacket);
         tag.putInt("Energy", energy);
         long[] arr = new long[connections.size()];
         for (int i = 0; i < connections.size(); i++) arr[i] = connections.get(i).asLong();
         tag.putLongArray("Connections", arr);
+        if (clientPacket) {
+            CompoundTag s = new CompoundTag();
+            s.putInt("In", avgInput);
+            s.putInt("Out", avgOutput);
+            s.putInt("Net", networkThroughput);
+            s.putInt("Nodes", networkNodeCount);
+            s.putBoolean("Energized", energized);
+            s.putByteArray("FlowDirs", connectionDirs);
+            tag.put("Sync", s);
+        }
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
+    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
+        super.read(tag, registries, clientPacket);
         energy = Math.max(0, Math.min(CAPACITY, tag.getInt("Energy")));
         connections.clear();
         for (long l : tag.getLongArray("Connections")) connections.add(BlockPos.of(l));
@@ -424,27 +571,6 @@ public class PylonTransformerBlockEntity extends BlockEntity implements IHvEndpo
         }
     }
 
-    @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        CompoundTag tag = new CompoundTag();
-        saveAdditional(tag, registries);
-        CompoundTag s = new CompoundTag();
-        s.putInt("In", avgInput);
-        s.putInt("Out", avgOutput);
-        s.putInt("Net", networkThroughput);
-        s.putInt("Nodes", networkNodeCount);
-        s.putBoolean("Energized", energized);
-        s.putByteArray("FlowDirs", connectionDirs);
-        tag.put("Sync", s);
-        return tag;
-    }
-
-    @Nullable
-    @Override
-    public Packet<ClientGamePacketListener> getUpdatePacket() {
-        return ClientboundBlockEntityDataPacket.create(this);
-    }
-
     // ---------------------------------------------------------------- goggles
 
     @Override
@@ -457,6 +583,10 @@ public class PylonTransformerBlockEntity extends BlockEntity implements IHvEndpo
             double d = Math.sqrt(remote.distSqr(worldPosition));
             tooltip.add(Component.literal("      ").append(Component.translatable("createnewagepatch.goggles.pylon.line_entry",
                     remote.getX(), remote.getY(), remote.getZ(), String.format(Locale.ROOT, "%.1f", d)).withStyle(ChatFormatting.DARK_GRAY)));
+        }
+        int cnaWires = getConnectorPositions().size();
+        if (cnaWires > 0) {
+            tooltip.add(PylonBaseBlockEntity.line("createnewagepatch.goggles.pylon_transformer.cna_wires", cnaWires));
         }
         tooltip.add(PylonBaseBlockEntity.line("createnewagepatch.goggles.pylon.stored", PylonBaseBlockEntity.fmt(energy), PylonBaseBlockEntity.fmt(CAPACITY)));
         tooltip.add(PylonBaseBlockEntity.line("createnewagepatch.goggles.pylon_transformer.output", PylonBaseBlockEntity.fmt(avgOutput)));

@@ -56,6 +56,8 @@ public final class PylonRegistry {
     public static final DeferredBlock<PylonTopBlock> PYLON_TOP = BLOCKS.register("pylon_top", () -> new PylonTopBlock(metal()));
     public static final DeferredBlock<HvConnectorBlock> HV_CONNECTOR = BLOCKS.register("hv_connector", () -> new HvConnectorBlock(metal().strength(2.5F, 6.0F)));
     public static final DeferredBlock<PylonTransformerBlock> PYLON_TRANSFORMER = BLOCKS.register("pylon_transformer", () -> new PylonTransformerBlock(metal().strength(3.5F, 8.0F)));
+    public static final DeferredBlock<UndergroundCableBlock> UNDERGROUND_CABLE = BLOCKS.register("underground_cable", () -> new UndergroundCableBlock(
+            metal().strength(3.5F, 8.0F).lightLevel(state -> state.getValue(UndergroundCableBlock.ENERGIZED) ? 6 : 0)));
 
     public static final DeferredBlock<FastHeatPipeBlock> FAST_HEAT_PIPE = BLOCKS.register("fast_heat_pipe", () -> new FastHeatPipeBlock(
             BlockBehaviour.Properties.of()
@@ -72,6 +74,7 @@ public final class PylonRegistry {
     public static final DeferredItem<BlockItem> PYLON_TOP_ITEM = ITEMS.registerSimpleBlockItem(PYLON_TOP);
     public static final DeferredItem<BlockItem> HV_CONNECTOR_ITEM = ITEMS.registerSimpleBlockItem(HV_CONNECTOR);
     public static final DeferredItem<BlockItem> PYLON_TRANSFORMER_ITEM = ITEMS.registerSimpleBlockItem(PYLON_TRANSFORMER);
+    public static final DeferredItem<BlockItem> UNDERGROUND_CABLE_ITEM = ITEMS.registerSimpleBlockItem(UNDERGROUND_CABLE);
     public static final DeferredItem<BlockItem> FAST_HEAT_PIPE_ITEM = ITEMS.registerSimpleBlockItem(FAST_HEAT_PIPE);
     public static final DeferredItem<HvWireItem> HV_WIRE = ITEMS.register("hv_wire", () -> new HvWireItem(new Item.Properties().stacksTo(64)));
 
@@ -90,6 +93,8 @@ public final class PylonRegistry {
     @SuppressWarnings("DataFlowIssue")
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PylonTransformerBlockEntity>> PYLON_TRANSFORMER_BE =
             BLOCK_ENTITIES.register("pylon_transformer", () -> BlockEntityType.Builder.of(PylonTransformerBlockEntity::new, PYLON_TRANSFORMER.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<UndergroundCableBlockEntity>> UNDERGROUND_CABLE_BE =
+            BLOCK_ENTITIES.register("underground_cable", () -> BlockEntityType.Builder.of(UndergroundCableBlockEntity::new, UNDERGROUND_CABLE.get()).build(null));
 
     @SuppressWarnings("DataFlowIssue")
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FastHeatPipeBlockEntity>> FAST_HEAT_PIPE_BE =
@@ -105,6 +110,7 @@ public final class PylonRegistry {
                 output.accept(PYLON_TOP_ITEM.get());
                 output.accept(HV_CONNECTOR_ITEM.get());
                 output.accept(PYLON_TRANSFORMER_ITEM.get());
+                output.accept(UNDERGROUND_CABLE_ITEM.get());
                 output.accept(HV_WIRE.get());
                 output.accept(FAST_HEAT_PIPE_ITEM.get());
             })
@@ -117,6 +123,7 @@ public final class PylonRegistry {
         TABS.register(modBus);
         SOUNDS.register(modBus);
         modBus.addListener(PylonRegistry::registerCapabilities);
+        modBus.addListener(PowerLineChunkLoader::registerTicketControllers);
     }
 
     private static void registerCapabilities(RegisterCapabilitiesEvent event) {

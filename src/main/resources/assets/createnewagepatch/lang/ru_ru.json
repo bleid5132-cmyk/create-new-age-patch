@@ -56,5 +56,11 @@
   "createnewagepatch.goggles.pylon_transformer.header": "Трансформатор ЛЭП:",
   "createnewagepatch.goggles.pylon_transformer.output": "Выход FE: %s FE/t",
   "createnewagepatch.goggles.pylon_transformer.status_active": "Статус: идёт поток энергии",
-  "createnewagepatch.goggles.pylon_transformer.status_idle": "Статус: простой"
+  "createnewagepatch.goggles.pylon_transformer.status_idle": "Статус: простой",
+  "block.createnewagepatch.underground_cable": "Подземный кабель ЛЭП",
+  "createnewagepatch.goggles.underground_cable.header": "Подземный кабель ЛЭП:",
+  "createnewagepatch.goggles.underground_cable.chunks": "Прогружено чанков в измерении: %s",
+  "createnewagepatch.goggles.underground_cable.status_active": "Активен: передаёт энергию под землёй",
+  "createnewagepatch.goggles.underground_cable.status_idle": "Ожидание: потока энергии нет",
+  "createnewagepatch.goggles.pylon_transformer.cna_wires": "Проводов Create: New Age подключено: %s"
 }

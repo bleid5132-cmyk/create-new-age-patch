@@ -263,6 +263,12 @@ public class PylonBaseBlockEntity extends BlockEntity implements IHvEnergyNode, 
                 if (!out.contains(tr)) out.add(tr);
             }
         }
+        for (Direction d : Direction.values()) {
+            BlockPos np = worldPosition.relative(d);
+            if (level.isLoaded(np) && level.getBlockEntity(np) instanceof UndergroundCableBlockEntity cable && !out.contains(cable)) {
+                out.add(cable);
+            }
+        }
         return out;
     }
 

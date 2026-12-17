@@ -24,6 +24,7 @@ public final class PylonNetwork {
     public static final int MAX_HOPS = 64;
     public static final int MAX_TOWERS = 1024;
     public static final int MAX_LINES_PER_TOP = 8;
+    public static final int MAX_CABLE_BLOCKS = 2048;
 
     private static long topologyVersion;
     /** Re-entrancy guard: while a pylon network is pushing energy out, no node accepts energy (prevents ping-pong loops). */
@@ -50,7 +51,8 @@ public final class PylonNetwork {
     public static boolean isHvBlock(BlockState state) {
         return isPylon(state)
                 || state.getBlock() instanceof HvConnectorBlock
-                || state.getBlock() instanceof PylonTransformerBlock;
+                || state.getBlock() instanceof PylonTransformerBlock
+                || state.getBlock() instanceof UndergroundCableBlock;
     }
 
     /** Connected structural summary of a single pylon tower (supports forked multi-top towers and fork wire endpoints). */
@@ -218,16 +220,30 @@ public final class PylonNetwork {
      * - Forked/multi-top towers (all tops, forks, and bases sharing a tower structure)
      * - Connectors mounted directly on a pylon base (or any pylon block of a tower)
      */
+    /** Unified BFS seeded directly from an {@link UndergroundCableBlock} position. */
+    public static NetworkSnapshot collectNetworkFromCable(Level level, BlockPos seedCable) {
+        return collectNetworkInternal(level, List.of(), null, seedCable);
+    }
+
     public static NetworkSnapshot collectNetwork(Level level, List<BlockPos> seedEndpoints, @Nullable BlockPos seedBase) {
+        return collectNetworkInternal(level, seedEndpoints, seedBase, null);
+    }
+
+    private static NetworkSnapshot collectNetworkInternal(
+            Level level, List<BlockPos> seedEndpoints, @Nullable BlockPos seedBase, @Nullable BlockPos seedCable) {
         List<BlockPos> nodes = new ArrayList<>();
         Set<BlockPos> seenNodes = new HashSet<>();
         Set<BlockPos> seenEndpoints = new HashSet<>();
         Set<BlockPos> visitedBases = new HashSet<>();
+        Set<BlockPos> visitedCables = new HashSet<>();
         ArrayDeque<BlockPos> queue = new ArrayDeque<>();
         ArrayDeque<Integer> depth = new ArrayDeque<>();
 
         if (seedBase != null) {
-            enqueueBaseTower(level, seedBase, 0, nodes, seenNodes, seenEndpoints, visitedBases, queue, depth);
+            enqueueBaseTower(level, seedBase, 0, nodes, seenNodes, seenEndpoints, visitedBases, visitedCables, queue, depth);
+        }
+        if (seedCable != null) {
+            floodUndergroundCables(level, seedCable, 0, nodes, seenNodes, seenEndpoints, visitedBases, visitedCables, queue, depth);
         }
         for (BlockPos ep : seedEndpoints) {
             if (seenEndpoints.add(ep)) {
@@ -246,25 +262,34 @@ public final class PylonNetwork {
 
             if (ep instanceof HvConnectorBlockEntity conn) {
                 if (seenNodes.add(epPos)) nodes.add(epPos);
-                // If mounted on a pylon block (e.g. pylon_base) or transformer, link into it too
+                // If mounted on a pylon block (e.g. pylon_base), transformer, or underground cable, link into it too
                 BlockPos attached = conn.getAttachedPos();
                 if (level.isLoaded(attached)) {
                     BlockState as = level.getBlockState(attached);
                     if (isPylon(as)) {
                         PylonBaseBlockEntity base = resolveBase(level, attached);
                         if (base != null) {
-                            enqueueBaseTower(level, base.getBlockPos(), d, nodes, seenNodes, seenEndpoints, visitedBases, queue, depth);
+                            enqueueBaseTower(level, base.getBlockPos(), d, nodes, seenNodes, seenEndpoints, visitedBases, visitedCables, queue, depth);
                         }
                     } else if (as.getBlock() instanceof PylonTransformerBlock) {
                         if (seenEndpoints.add(attached)) {
                             queue.add(attached);
                             depth.add(d);
                         }
+                    } else if (as.getBlock() instanceof UndergroundCableBlock) {
+                        floodUndergroundCables(level, attached, d, nodes, seenNodes, seenEndpoints, visitedBases, visitedCables, queue, depth);
+                    }
+                }
+                // Also link to any adjacent underground cable on all 6 faces
+                for (Direction dir : Direction.values()) {
+                    BlockPos np = epPos.relative(dir);
+                    if (level.isLoaded(np) && level.getBlockState(np).getBlock() instanceof UndergroundCableBlock) {
+                        floodUndergroundCables(level, np, d, nodes, seenNodes, seenEndpoints, visitedBases, visitedCables, queue, depth);
                     }
                 }
             } else if (ep instanceof PylonTransformerBlockEntity) {
                 if (seenNodes.add(epPos)) nodes.add(epPos);
-                // Link to any adjacent pylon tower, mounted connector, or neighbouring transformer
+                // Link to any adjacent pylon tower, mounted connector, underground cable, or neighbouring transformer
                 for (Direction dir : Direction.values()) {
                     BlockPos np = epPos.relative(dir);
                     if (!level.isLoaded(np)) continue;
@@ -272,7 +297,7 @@ public final class PylonNetwork {
                     if (isPylon(ns)) {
                         PylonBaseBlockEntity base = resolveBase(level, np);
                         if (base != null) {
-                            enqueueBaseTower(level, base.getBlockPos(), d, nodes, seenNodes, seenEndpoints, visitedBases, queue, depth);
+                            enqueueBaseTower(level, base.getBlockPos(), d, nodes, seenNodes, seenEndpoints, visitedBases, visitedCables, queue, depth);
                         }
                     } else if (level.getBlockEntity(np) instanceof HvConnectorBlockEntity conn && conn.getAttachedPos().equals(epPos)) {
                         if (seenEndpoints.add(np)) {
@@ -284,12 +309,14 @@ public final class PylonNetwork {
                             queue.add(np);
                             depth.add(d);
                         }
+                    } else if (ns.getBlock() instanceof UndergroundCableBlock) {
+                        floodUndergroundCables(level, np, d, nodes, seenNodes, seenEndpoints, visitedBases, visitedCables, queue, depth);
                     }
                 }
             } else if (ep instanceof PylonTopBlockEntity || ep instanceof PylonForkBlockEntity) {
                 TowerInfo tower = inspectTower(level, epPos);
                 for (BlockPos bp : tower.bases()) {
-                    enqueueBaseTower(level, bp, d, nodes, seenNodes, seenEndpoints, visitedBases, queue, depth);
+                    enqueueBaseTower(level, bp, d, nodes, seenNodes, seenEndpoints, visitedBases, visitedCables, queue, depth);
                 }
                 // Also traverse all sibling tops and forks on the same tower
                 for (BlockPos siblingTop : tower.tops()) {
@@ -379,6 +406,14 @@ public final class PylonNetwork {
                         linkTowerEndpoints(level, cur, attached, lList, visited, q);
                     } else if (as.getBlock() instanceof PylonTransformerBlock) {
                         addLocalLink(cur, attached, lList, localAdj, visited, q);
+                    } else if (as.getBlock() instanceof UndergroundCableBlock) {
+                        linkCableEndpoints(level, cur, attached, lList, localAdj, visited, q);
+                    }
+                }
+                for (Direction d : Direction.values()) {
+                    BlockPos np = cur.relative(d);
+                    if (level.isLoaded(np) && level.getBlockState(np).getBlock() instanceof UndergroundCableBlock) {
+                        linkCableEndpoints(level, cur, np, lList, localAdj, visited, q);
                     }
                 }
             } else if (ep instanceof PylonTransformerBlockEntity tr) {
@@ -393,6 +428,8 @@ public final class PylonNetwork {
                         addLocalLink(cur, np, lList, localAdj, visited, q);
                     } else if (ns.getBlock() instanceof PylonTransformerBlock) {
                         addLocalLink(cur, np, lList, localAdj, visited, q);
+                    } else if (ns.getBlock() instanceof UndergroundCableBlock) {
+                        linkCableEndpoints(level, cur, np, lList, localAdj, visited, q);
                     }
                 }
             } else if (ep instanceof PylonTopBlockEntity || ep instanceof PylonForkBlockEntity) {
@@ -412,6 +449,8 @@ public final class PylonNetwork {
                             addLocalLink(cur, np, lList, localAdj, visited, q);
                         } else if (level.getBlockState(np).getBlock() instanceof PylonTransformerBlock) {
                             addLocalLink(cur, np, lList, localAdj, visited, q);
+                        } else if (level.getBlockState(np).getBlock() instanceof UndergroundCableBlock) {
+                            linkCableEndpoints(level, cur, np, lList, localAdj, visited, q);
                         }
                     }
                 }
@@ -533,7 +572,8 @@ public final class PylonNetwork {
     private static void enqueueBaseTower(
             Level level, BlockPos basePos, int d,
             List<BlockPos> nodes, Set<BlockPos> seenNodes, Set<BlockPos> seenEndpoints,
-            Set<BlockPos> visitedBases, ArrayDeque<BlockPos> queue, ArrayDeque<Integer> depth) {
+            Set<BlockPos> visitedBases, Set<BlockPos> visitedCables,
+            ArrayDeque<BlockPos> queue, ArrayDeque<Integer> depth) {
         if (!visitedBases.add(basePos)) return;
         if (seenNodes.add(basePos)) nodes.add(basePos);
         if (!level.isLoaded(basePos)) return;
@@ -556,19 +596,92 @@ public final class PylonNetwork {
             }
         }
 
-        // Enqueue any connectors mounted directly on this base, or transformers placed adjacent to it
+        // Enqueue any connectors, transformers, or underground cables adjacent to this base
         for (Direction dir : Direction.values()) {
             BlockPos np = basePos.relative(dir);
             if (!level.isLoaded(np)) continue;
+            BlockState ns = level.getBlockState(np);
             if (level.getBlockEntity(np) instanceof HvConnectorBlockEntity conn && conn.getAttachedPos().equals(basePos)) {
                 if (seenEndpoints.add(np)) {
                     queue.add(np);
                     depth.add(d);
                 }
-            } else if (level.getBlockState(np).getBlock() instanceof PylonTransformerBlock) {
+            } else if (ns.getBlock() instanceof PylonTransformerBlock) {
                 if (seenEndpoints.add(np)) {
                     queue.add(np);
                     depth.add(d);
+                }
+            } else if (ns.getBlock() instanceof UndergroundCableBlock) {
+                floodUndergroundCables(level, np, d, nodes, seenNodes, seenEndpoints, visitedBases, visitedCables, queue, depth);
+            }
+        }
+    }
+
+    /** Flood-fills contiguous underground cable blocks and links them directly to any touching tower, connector, or transformer. */
+    private static void floodUndergroundCables(
+            Level level, BlockPos startCable, int d,
+            List<BlockPos> nodes, Set<BlockPos> seenNodes, Set<BlockPos> seenEndpoints,
+            Set<BlockPos> visitedBases, Set<BlockPos> visitedCables,
+            ArrayDeque<BlockPos> queue, ArrayDeque<Integer> depth) {
+        if (!visitedCables.add(startCable)) return;
+        ArrayDeque<BlockPos> cq = new ArrayDeque<>();
+        cq.add(startCable);
+        int count = 0;
+        while (!cq.isEmpty() && count < MAX_CABLE_BLOCKS) {
+            BlockPos cur = cq.poll();
+            if (!level.isLoaded(cur)) continue;
+            if (!(level.getBlockState(cur).getBlock() instanceof UndergroundCableBlock)) continue;
+            count++;
+            if (seenNodes.add(cur)) nodes.add(cur);
+
+            for (Direction dir : Direction.values()) {
+                BlockPos np = cur.relative(dir);
+                if (!level.isLoaded(np)) continue;
+                BlockState ns = level.getBlockState(np);
+                Block b = ns.getBlock();
+                if (b instanceof UndergroundCableBlock) {
+                    if (visitedCables.add(np)) cq.add(np);
+                } else if (isPylon(ns)) {
+                    PylonBaseBlockEntity base = resolveBase(level, np);
+                    if (base != null) {
+                        enqueueBaseTower(level, base.getBlockPos(), d, nodes, seenNodes, seenEndpoints, visitedBases, visitedCables, queue, depth);
+                    }
+                } else if (b instanceof HvConnectorBlock || b instanceof PylonTransformerBlock) {
+                    if (seenEndpoints.add(np)) {
+                        queue.add(np);
+                        depth.add(d);
+                    }
+                }
+            }
+        }
+    }
+
+    /** Links an endpoint {@code from} across a contiguous underground cable run to all endpoints touching that cable run. */
+    private static void linkCableEndpoints(
+            Level level, BlockPos from, BlockPos startCable,
+            List<BlockPos> fromList, Map<BlockPos, List<BlockPos>> localAdj,
+            Set<BlockPos> visited, ArrayDeque<BlockPos> q) {
+        Set<BlockPos> seen = new HashSet<>();
+        ArrayDeque<BlockPos> cq = new ArrayDeque<>();
+        seen.add(startCable);
+        cq.add(startCable);
+        int count = 0;
+        while (!cq.isEmpty() && count < MAX_CABLE_BLOCKS) {
+            BlockPos cur = cq.poll();
+            if (!level.isLoaded(cur)) continue;
+            if (!(level.getBlockState(cur).getBlock() instanceof UndergroundCableBlock)) continue;
+            count++;
+            for (Direction dir : Direction.values()) {
+                BlockPos np = cur.relative(dir);
+                if (!level.isLoaded(np)) continue;
+                BlockState ns = level.getBlockState(np);
+                Block b = ns.getBlock();
+                if (b instanceof UndergroundCableBlock) {
+                    if (seen.add(np)) cq.add(np);
+                } else if (isPylon(ns)) {
+                    linkTowerEndpoints(level, from, np, fromList, visited, q);
+                } else if (b instanceof HvConnectorBlock || b instanceof PylonTransformerBlock) {
+                    if (!np.equals(from)) addLocalLink(from, np, fromList, localAdj, visited, q);
                 }
             }
         }

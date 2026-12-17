@@ -27,8 +27,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * Power Line Transformer: receives FE from the power-line network (via a Power Line Wire connected
- * to its top insulator bushing, or an adjacent Power Line Connector / Pylon Base) and outputs
- * standard FE to adjacent Create: New Age connectors, accumulators, cables, and machines.
+ * to its top insulator bushing, or an adjacent Underground Cable / Power Line Connector / Pylon Base)
+ * and outputs standard FE directly via Create: New Age wires or adjacent FE blocks.
  */
 public class PylonTransformerBlock extends Block implements EntityBlock, IWrenchable {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
@@ -90,6 +90,14 @@ public class PylonTransformerBlock extends Block implements EntityBlock, IWrench
     }
 
     @Override
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, BlockPos neighborPos, boolean movedByPiston) {
+        super.neighborChanged(state, level, pos, neighborBlock, neighborPos, movedByPiston);
+        if (!level.isClientSide && level.getBlockEntity(pos) instanceof PylonTransformerBlockEntity transformer) {
+            transformer.neighborChanged();
+        }
+    }
+
+    @Override
     protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
         super.onPlace(state, level, pos, oldState, movedByPiston);
         PylonNetwork.bump();
@@ -97,9 +105,12 @@ public class PylonTransformerBlock extends Block implements EntityBlock, IWrench
 
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (!state.is(newState.getBlock()) && !level.isClientSide && level.getBlockEntity(pos) instanceof PylonTransformerBlockEntity transformer) {
-            int n = transformer.disconnectAll();
-            if (n > 0) Block.popResource(level, pos, new ItemStack(PylonRegistry.HV_WIRE.get(), n));
+        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof PylonTransformerBlockEntity transformer) {
+            if (!level.isClientSide) {
+                int n = transformer.disconnectAll();
+                if (n > 0) Block.popResource(level, pos, new ItemStack(PylonRegistry.HV_WIRE.get(), n));
+            }
+            transformer.remove(level);
         }
         super.onRemove(state, level, pos, newState, movedByPiston);
         PylonNetwork.bump();

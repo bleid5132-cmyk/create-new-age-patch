@@ -172,9 +172,22 @@ public class HvConnectorBlockEntity extends BlockEntity implements IHvEndpoint, 
     }
 
     @Override
+    public void onLoad() {
+        super.onLoad();
+        if (level != null && !level.isClientSide) {
+            for (BlockPos remote : connections) {
+                PowerLineChunkLoader.registerWireSpan(level, worldPosition, remote);
+            }
+        }
+    }
+
+    @Override
     public boolean addConnection(BlockPos pos) {
         if (pos.equals(worldPosition) || connections.contains(pos)) return false;
         connections.add(pos.immutable());
+        if (level != null && !level.isClientSide) {
+            PowerLineChunkLoader.registerWireSpan(level, worldPosition, pos);
+        }
         linksChanged();
         return true;
     }
@@ -182,7 +195,12 @@ public class HvConnectorBlockEntity extends BlockEntity implements IHvEndpoint, 
     @Override
     public boolean removeConnection(BlockPos pos) {
         boolean removed = connections.remove(pos);
-        if (removed) linksChanged();
+        if (removed) {
+            if (level != null && !level.isClientSide) {
+                PowerLineChunkLoader.unregisterWireSpan(level, worldPosition, pos);
+            }
+            linksChanged();
+        }
         return removed;
     }
 
@@ -191,6 +209,9 @@ public class HvConnectorBlockEntity extends BlockEntity implements IHvEndpoint, 
         int n = connections.size();
         if (n == 0) return 0;
         for (BlockPos remote : new ArrayList<>(connections)) {
+            if (level != null && !level.isClientSide) {
+                PowerLineChunkLoader.unregisterWireSpan(level, worldPosition, remote);
+            }
             if (level != null && level.isLoaded(remote) && level.getBlockEntity(remote) instanceof IHvEndpoint other) {
                 other.removeConnection(worldPosition);
             }
@@ -344,6 +365,12 @@ public class HvConnectorBlockEntity extends BlockEntity implements IHvEndpoint, 
                 if (base != null && !out.contains(base)) out.add(base);
             } else if (level.getBlockEntity(attached) instanceof PylonTransformerBlockEntity tr && !out.contains(tr)) {
                 out.add(tr);
+            }
+        }
+        for (Direction d : Direction.values()) {
+            BlockPos np = worldPosition.relative(d);
+            if (level.isLoaded(np) && level.getBlockEntity(np) instanceof UndergroundCableBlockEntity cable && !out.contains(cable)) {
+                out.add(cable);
             }
         }
         return out;

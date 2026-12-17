@@ -254,3 +254,11 @@ The jar is written to `build/libs/`. Pushing to `main` builds the mod in GitHub 
 - Wire electricity flow animation now moves strictly **toward the energy consumer** on **both** parallel wires of pylon-to-pylon spans as well as single wires on Power Line Connectors and Power Line Transformers.
 - When multiple consumers are active on different branches, the animation automatically **branches/splits** along each wire toward every consumer (computed live on the server via 0-1 multi-source BFS from active sources/consumers).
 - Continuous per-tick live glow and hum remain completely unchanged.
+
+## v1.2.9 — Underground Power Line Cable, Direct Create: New Age Wires on Transformer & Persistent Chunk Force-Loading
+
+- **Underground Power Line Cable (`createnewagepatch:underground_cable`):** placed block-by-block in the ground with 6-way auto-connection and no air gaps; crafted via Create Mechanical Crafting (5×3 → 8 cables).
+- **Warm Emissive Pulsation:** emits warm light and a traveling golden-amber / copper-orange emissive pulsation wave along connected sleeves strictly while FE is flowing (zero timeouts; completely off when idle).
+- **Direct Power Line Junctions:** connects directly to `pylon_base`, `hv_connector`, `pylon_transformer`, and adjacent `underground_cable` blocks without transition blocks, and NEVER connects directly to dynamos or standard FE blocks (exposes no external FE capability).
+- **Direct Create: New Age Wire Support on Power Line Transformer:** `PylonTransformerBlockEntity` now extends Create: New Age's `AbstractElectricalConnector`, allowing copper and overcharged iron/gold/diamond wires from Create: New Age to connect directly to the Transformer without a separate CNA connector, rendering natively and transferring FE at full wire conductivity.
+- **Persistent Chunk Force-Loading:** `PowerLineChunkLoader` (`SavedData` NBT + NeoForge `TicketController`) force-loads ticking chunks along all underground cable runs and overhead wire spans (2D supercover traversal), cleanly releases chunks on removal, and restores all tickets automatically on server restart.

@@ -56,5 +56,11 @@
   "createnewagepatch.goggles.pylon_transformer.header": "Power Line Transformer:",
   "createnewagepatch.goggles.pylon_transformer.output": "FE Output: %s FE/t",
   "createnewagepatch.goggles.pylon_transformer.status_active": "Status: Power flowing",
-  "createnewagepatch.goggles.pylon_transformer.status_idle": "Status: Idle"
+  "createnewagepatch.goggles.pylon_transformer.status_idle": "Status: Idle",
+  "block.createnewagepatch.underground_cable": "Underground Power Line Cable",
+  "createnewagepatch.goggles.underground_cable.header": "Underground Power Line Cable:",
+  "createnewagepatch.goggles.underground_cable.chunks": "Loaded chunks in dimension: %s",
+  "createnewagepatch.goggles.underground_cable.status_active": "Active: transmitting power underground",
+  "createnewagepatch.goggles.underground_cable.status_idle": "Idle: waiting for power flow",
+  "createnewagepatch.goggles.pylon_transformer.cna_wires": "Create: New Age wires attached: %s"
 }

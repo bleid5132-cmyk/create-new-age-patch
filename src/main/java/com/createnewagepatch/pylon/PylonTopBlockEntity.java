@@ -102,9 +102,22 @@ public class PylonTopBlockEntity extends BlockEntity implements IHvEndpoint, IHa
     }
 
     @Override
+    public void onLoad() {
+        super.onLoad();
+        if (level != null && !level.isClientSide) {
+            for (BlockPos remote : connections) {
+                PowerLineChunkLoader.registerWireSpan(level, worldPosition, remote);
+            }
+        }
+    }
+
+    @Override
     public boolean addConnection(BlockPos pos) {
         if (pos.equals(worldPosition) || connections.contains(pos)) return false;
         connections.add(pos.immutable());
+        if (level != null && !level.isClientSide) {
+            PowerLineChunkLoader.registerWireSpan(level, worldPosition, pos);
+        }
         changed();
         return true;
     }
@@ -112,7 +125,12 @@ public class PylonTopBlockEntity extends BlockEntity implements IHvEndpoint, IHa
     @Override
     public boolean removeConnection(BlockPos pos) {
         boolean removed = connections.remove(pos);
-        if (removed) changed();
+        if (removed) {
+            if (level != null && !level.isClientSide) {
+                PowerLineChunkLoader.unregisterWireSpan(level, worldPosition, pos);
+            }
+            changed();
+        }
         return removed;
     }
 
@@ -122,6 +140,9 @@ public class PylonTopBlockEntity extends BlockEntity implements IHvEndpoint, IHa
         int n = connections.size();
         if (n == 0) return 0;
         for (BlockPos remote : new ArrayList<>(connections)) {
+            if (level != null && !level.isClientSide) {
+                PowerLineChunkLoader.unregisterWireSpan(level, worldPosition, remote);
+            }
             if (level != null && level.isLoaded(remote) && level.getBlockEntity(remote) instanceof IHvEndpoint other) {
                 other.removeConnection(worldPosition);
             }
