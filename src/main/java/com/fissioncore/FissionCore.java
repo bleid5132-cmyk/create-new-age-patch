@@ -53,9 +53,6 @@ public class FissionCore {
         // Hoppers / Create funnels / chutes / belts insert fuel into the roof fuel loader (insert-only).
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.FUEL_LOADER.get(),
                 (be, side) -> be.getAutomationHandler());
-        // Hoppers / Create funnels can insert Create: New Age fuel into the controller's fuel slot.
-        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.REACTOR.get(),
-                (be, side) -> be.getFuelSlot());
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {

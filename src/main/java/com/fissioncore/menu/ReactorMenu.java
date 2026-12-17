@@ -18,9 +18,8 @@ import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import net.neoforged.neoforge.items.SlotItemHandler;
 
-/** Reactor controller container: 1 CNA fuel slot + player inventory, live reactor values via {@link ContainerData}. */
+/** Reactor controller container: player inventory only (fuel goes into the fuel loader, v0.3.3), live reactor values via {@link ContainerData}. */
 public class ReactorMenu extends AbstractContainerMenu {
-    public static final int FUEL_X = 153, FUEL_Y = 21;
     public static final int INV_Y = 158, HOTBAR_Y = 216;
 
     public final BlockPos pos;
@@ -29,25 +28,19 @@ public class ReactorMenu extends AbstractContainerMenu {
 
     /** Client constructor (opened through {@code IMenuTypeExtension}). */
     public ReactorMenu(int id, Inventory inventory, RegistryFriendlyByteBuf buf) {
-        this(id, inventory, buf.readBlockPos(), new ItemStackHandler(1) {
-            @Override
-            public boolean isItemValid(int slot, ItemStack stack) {
-                return ReactorFuel.isFuel(stack);
-            }
-        }, new SimpleContainerData(ReactorBlockEntity.DATA_COUNT * 2));
+        this(id, inventory, buf.readBlockPos(), new SimpleContainerData(ReactorBlockEntity.DATA_COUNT * 2));
     }
 
     /** Server constructor. */
     public ReactorMenu(int id, Inventory inventory, ReactorBlockEntity be) {
-        this(id, inventory, be.getBlockPos(), be.getFuelSlot(), be.getData());
+        this(id, inventory, be.getBlockPos(), be.getData());
     }
 
-    private ReactorMenu(int id, Inventory inventory, BlockPos pos, IItemHandler fuel, ContainerData data) {
+    private ReactorMenu(int id, Inventory inventory, BlockPos pos, ContainerData data) {
         super(ModMenus.REACTOR.get(), id);
         this.pos = pos;
         this.data = data;
         this.access = ContainerLevelAccess.create(inventory.player.level(), pos);
-        addSlot(new SlotItemHandler(fuel, 0, FUEL_X, FUEL_Y));
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
                 addSlot(new Slot(inventory, col + row * 9 + 9, 8 + col * 18, INV_Y + row * 18));
@@ -68,13 +61,9 @@ public class ReactorMenu extends AbstractContainerMenu {
         if (slot == null || !slot.hasItem()) return ItemStack.EMPTY;
         ItemStack stack = slot.getItem();
         ItemStack copy = stack.copy();
-        if (index == 0) {
-            if (!moveItemStackTo(stack, 1, 37, true)) return ItemStack.EMPTY;
-        } else if (ReactorFuel.isFuel(stack)) {
-            if (!moveItemStackTo(stack, 0, 1, false)) return ItemStack.EMPTY;
-        } else if (index < 28) {
-            if (!moveItemStackTo(stack, 28, 37, false)) return ItemStack.EMPTY;
-        } else if (!moveItemStackTo(stack, 1, 28, false)) {
+        if (index < 27) {
+            if (!moveItemStackTo(stack, 27, 36, false)) return ItemStack.EMPTY;
+        } else if (!moveItemStackTo(stack, 0, 27, false)) {
             return ItemStack.EMPTY;
         }
         if (stack.isEmpty()) slot.setByPlayer(ItemStack.EMPTY);
@@ -93,6 +82,8 @@ public class ReactorMenu extends AbstractContainerMenu {
     public int coreTemp() { return v(0); }
     /** Primary coolant water, mB. */
     public int coolant() { return v(29); }
+    /** Steam pressure, atm (0..5000). */
+    public int pressure() { return v(32); }
     public boolean circulating() { return v(30) != 0; }
     /** Primary water vented as steam (net of condensation), mB/s. */
     public int coolantLoss() { return v(31); }

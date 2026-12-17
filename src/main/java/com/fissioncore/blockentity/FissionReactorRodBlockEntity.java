@@ -80,6 +80,14 @@ public class FissionReactorRodBlockEntity extends BlockEntity implements IHaveGo
         return a;
     }
 
+    /** Slow passive cooldown (˚T per tick): 0.08 %/tick (min 0.4) dry, 0.15 %/tick (min 0.5) in water. */
+    public double passiveCooldown(double h) {
+        boolean wet = getBlockState().hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED)
+                && getBlockState().getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED);
+        return wet ? Math.max(ReactorPhysics.ROD_COOLDOWN_MIN_WET, h * ReactorPhysics.ROD_COOLDOWN_RATE_WET)
+                : Math.max(ReactorPhysics.ROD_COOLDOWN_MIN, h * ReactorPhysics.ROD_COOLDOWN_RATE);
+    }
+
     public boolean isCoolantManaged() {
         return coolantManaged;
     }
@@ -124,7 +132,7 @@ public class FissionReactorRodBlockEntity extends BlockEntity implements IHaveGo
         if (level == null || level.isClientSide) return;
         if (level.getGameTime() - lastDriven > 5) { // no controller drives this rod: smooth passive cooldown only
             if (heat > ReactorPhysics.AMBIENT_TEMPERATURE) {
-                setHeat(heat - Math.max(ReactorPhysics.ROD_COOLDOWN_MIN, heat * ReactorPhysics.ROD_COOLDOWN_RATE));
+                setHeat(heat - passiveCooldown(heat));
             }
             meltdownTicks = 0;
             if (powerPercent != 0 || getBlockState().getValue(FissionReactorRodBlock.POWER) != 0) setPower(0);

@@ -147,6 +147,7 @@ public class ReactorScreen extends AbstractContainerScreen<ReactorMenu> {
         int ins = Math.max(0, Math.min(100, menu.effectiveInsertion()));
         g.fill(bx, by, bx + bw * ins / 100, by + 10, 0xFF3D6E8C);
         drawCoolant(g);
+        drawPressure(g);
         int manual = Math.max(0, Math.min(100, menu.controlRods()));
         int mx = bx + bw * manual / 100;
         g.fill(Math.min(mx, bx + bw - 1), by, Math.min(mx, bx + bw - 1) + 1, by + 10, 0xFFF0CA75);
@@ -177,13 +178,37 @@ public class ReactorScreen extends AbstractContainerScreen<ReactorMenu> {
         }
     }
 
+    /** Steam pressure gauge (0..5000 atm) where the old fuel slot was: vertical bar, blinks red from 4000 atm. */
+    private static final int PR_X = 156, PR_Y = 19, PR_W = 9, PR_H = 32, PR_BOTTOM = PR_Y + PR_H;
+
+    private int pressureColor(int p) {
+        if (p >= 4000) return blinkOn() ? 0xFFFF2A1A : 0xFFFFD21A;
+        if (p >= 2500) return 0xFFFFB000;
+        return 0xFF4FD1C5;
+    }
+
+    private void drawPressure(GuiGraphics g) {
+        int x = leftPos + PR_X, top = topPos + PR_Y, bottom = topPos + PR_BOTTOM;
+        int p = Math.max(0, Math.min(5000, menu.pressure()));
+        if (p >= 4000) g.fill(x - 2, top - 2, x + PR_W + 2, bottom + 2, blinkOn() ? 0x90FF2A1A : 0x50FFD21A);
+        g.fill(x - 1, top - 1, x + PR_W + 1, bottom + 1, 0xFF14171B);
+        g.fill(x, top, x + PR_W, bottom, 0xFF0E1A1A);
+        int fill = (int) Math.round(p / 5000.0 * PR_H);
+        if (fill > 0) {
+            int c = pressureColor(p);
+            g.fill(x, bottom - fill, x + PR_W, bottom, c);
+            g.fill(x, bottom - fill, x + 2, bottom, (c & 0x00FFFFFF) | 0x60000000);
+        }
+        int warn = bottom - (int) Math.round(4000 / 5000.0 * PR_H);
+        g.fill(x - 1, warn, x + PR_W + 1, warn + 1, 0xFFFF3B30);
+    }
+
     @Override
     protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
         g.drawString(font, title, titleLabelX, titleLabelY, 0xFF2B3038, false);
         g.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0xFF3A414A, false);
         g.drawString(font, "C", 13, 20, 0xFF2B3038, false);
         g.drawString(font, "R", 29, 20, 0xFF2B3038, false);
-        g.drawString(font, Component.translatable("fissioncore.gui.fuel"), 161 - font.width(Component.translatable("fissioncore.gui.fuel")) / 2, 40, 0xFF2B3038, false);
 
         int y = CRT_Y;
         int green = 0xFF39FF14;
@@ -278,6 +303,8 @@ public class ReactorScreen extends AbstractContainerScreen<ReactorMenu> {
         int cpct = menu.coolant() * 100 / ReactorPhysics.COOLANT_CAPACITY;
         small(g, Component.translatable("fissioncore.gui.coolant", menu.coolant(), cpct), LIST_X, 132,
                 menu.coolant() <= 0 ? (blinkOn() ? 0xFFFF3B30 : 0xFFFF8A1F) : menu.coolant() < ReactorPhysics.COOLANT_FULL_FLOW ? 0xFFFFB000 : 0xFF7FB8FF);
+        Component pv = Component.translatable("fissioncore.gui.pressure_short", menu.pressure());
+        small(g, pv, PR_X + PR_W / 2 - (int) (font.width(pv) * 0.375F), PR_BOTTOM + 2, pressureColor(menu.pressure()));
         // coolant gauge captions: H2O above, circulation ON / OFF below
         small(g, Component.translatable("fissioncore.gui.coolant_label"), COOL_X, COOL_Y - 7, 0xFF2B3038);
         Component circ = Component.translatable(menu.circulating() ? "fissioncore.gui.circ_on" : "fissioncore.gui.circ_off");
@@ -302,7 +329,12 @@ public class ReactorScreen extends AbstractContainerScreen<ReactorMenu> {
             if (rx >= 10 && rx <= 20) g.renderTooltip(font, Component.translatable("fissioncore.gui.core_tooltip", menu.coreTemp(), menu.exchangerTemp()), mouseX, mouseY);
             else if (rx >= 26 && rx <= 36) g.renderTooltip(font, Component.translatable("fissioncore.gui.rod", menu.rodTemp()), mouseX, mouseY);
         }
-        if (rx >= COOL_X - 1 && rx <= COOL_X + COOL_W + 1 && ry >= COOL_Y - 8 && ry <= COOL_Y + COOL_H + 8) {
+        if (rx >= PR_X - 2 && rx <= PR_X + PR_W + 2 && ry >= PR_Y - 2 && ry <= PR_BOTTOM + 9) {
+            java.util.List<Component> lines = new java.util.ArrayList<>();
+            lines.add(Component.translatable("fissioncore.gui.pressure_tooltip", menu.pressure()));
+            if (menu.pressure() >= 4000) lines.add(Component.translatable("fissioncore.gui.pressure_danger"));
+            g.renderComponentTooltip(font, lines, mouseX, mouseY);
+        } else if (rx >= COOL_X - 1 && rx <= COOL_X + COOL_W + 1 && ry >= COOL_Y - 8 && ry <= COOL_Y + COOL_H + 8) {
             java.util.List<Component> lines = new java.util.ArrayList<>();
             lines.add(Component.translatable("fissioncore.gui.coolant_tooltip", menu.coolant(), ReactorPhysics.COOLANT_CAPACITY,
                     menu.coolant() * 100 / ReactorPhysics.COOLANT_CAPACITY));

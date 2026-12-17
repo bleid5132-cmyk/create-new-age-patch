@@ -24,8 +24,8 @@ public final class CoolantLoop {
     public static final int MAX_PIPES = 2048;
 
     /** What one sweep found: pipes, steaming open pipe ends (lose water), condensers (radiators / waterlogged pipes). */
-    public record Scan(int pipes, int ventingEnds, int condensers, int generators) {
-        public static final Scan EMPTY = new Scan(0, 0, 0, 0);
+    public record Scan(int pipes, int ventingEnds, int condensers, int generators, int openEnds, int consumers, double maxPipeTemp) {
+        public static final Scan EMPTY = new Scan(0, 0, 0, 0, 0, 0, 0);
     }
 
     private CoolantLoop() {}
@@ -42,12 +42,15 @@ public final class CoolantLoop {
                 queue.add(n);
             }
         }
-        int pipes = 0, venting = 0, condensers = 0, generators = 0;
+        int pipes = 0, venting = 0, condensers = 0, generators = 0, openEnds = 0, consumers = 0;
+        double maxPipeTemp = ReactorPhysics.AMBIENT_TEMPERATURE;
         while (!queue.isEmpty() && pipes < MAX_PIPES) {
             BlockPos p = queue.poll();
             if (!(level.getBlockEntity(p) instanceof HeatPipeBlockEntity pipe)) continue;
             BlockState state = pipe.getBlockState();
             pipes++;
+            maxPipeTemp = Math.max(maxPipeTemp, pipe.getTemperature());
+            openEnds += HeatPipeBlock.openEnds(state).size();
             pipe.setCirculation(until);
             if (until > 0) {
                 if (pipe.getTemperature() >= ReactorPhysics.BOILING_POINT) venting += HeatPipeBlock.openEnds(state).size();
@@ -66,6 +69,7 @@ public final class CoolantLoop {
                     if (seen.add(n)) {
                         sg.setPrimaryFlow(until);
                         generators++;
+                        if (sg.isFormed()) consumers++;
                     }
                 } else if (be instanceof com.fissioncore.blockentity.SteamGeneratorCasingBlockEntity casing) {
                     seen.add(n);
@@ -73,14 +77,16 @@ public final class CoolantLoop {
                     if (sg != null && seen.add(sg.getBlockPos())) {
                         sg.setPrimaryFlow(until);
                         generators++;
+                        if (sg.isFormed()) consumers++;
                     }
                 } else if (be instanceof WaterRadiatorBlockEntity radiator) {
                     seen.add(n);
                     radiator.setPrimaryFlow(until);
                     condensers++;
+                    consumers++;
                 }
             }
         }
-        return new Scan(pipes, venting, condensers, generators);
+        return new Scan(pipes, venting, condensers, generators, openEnds, consumers, maxPipeTemp);
     }
 }

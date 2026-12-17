@@ -58,7 +58,7 @@
   "fissioncore.status.heat_port_unlinked": "Reactor heat port: not linked to a formed reactor",
   "fissioncore.status.heat_pipe_water": "| water cooling %s HU/s (immersed: %s, water contacts: %s)",
   "fissioncore.multiblock.error.no_port": "No Reactor Heat Port on the reactor shell: put at least 1 heat port on the roof (recommended, steam rises upward), any side wall or the floor.",
-  "fissioncore.multiblock.error.no_acceptor": "No Fuel Loader (fissioncore:fuel_loader): put one in the wall OPPOSITE the controller, at the controller's height: (%s, %s, %s) or (%s, %s, %s).",
+  "fissioncore.multiblock.error.no_acceptor": "No Fuel Loader (fissioncore:fuel_loader): put at least one on any side wall of the reactor, at the controller's height (Y = %s).",
   "fissioncore.gui.reactor.title": "Reactor Controller",
   "fissioncore.gui.start": "START",
   "fissioncore.gui.stop": "STOP",
@@ -142,8 +142,8 @@
   "fissioncore.multiblock.error.cna_rod": "Create: New Age Reactor Rod at (%s, %s, %s) (%s): since v0.3.0 the reactor runs on FissionCore Reactor Rods (fissioncore:reactor_rod). Replace it.",
   "block.fissioncore.fuel_loader": "Fuel Loader",
   "block.fissioncore.steam_generator_casing": "Steam Generator Casing",
-  "fissioncore.multiblock.error.loader_position": "Fuel Loader at (%s, %s, %s) is in the wrong place: it belongs in the wall opposite the controller at the controller's height: (%s, %s, %s) or (%s, %s, %s).",
-  "fissioncore.multiblock.error.loader_roof": "Fuel Loader at (%s, %s, %s) is on the roof: since v0.3.1 it goes in the wall opposite the controller at the controller's height: (%s, %s, %s) or (%s, %s, %s). The roof is 4x4 Reactor Casing.",
+  "fissioncore.multiblock.error.loader_position": "Fuel Loader at (%s, %s, %s) is at the wrong height: it must be on a side wall at the controller's height (Y = %s).",
+  "fissioncore.multiblock.error.loader_roof": "Fuel Loader at (%s, %s, %s) is on the roof: it must be on a side wall at the controller's height (Y = %s).",
   "fissioncore.multiblock.error.cna_acceptor": "Create: New Age Reactor Fuel Acceptor at (%s, %s, %s) (%s): since v0.3.1 the reactor uses the FissionCore Fuel Loader (fissioncore:fuel_loader). Replace it.",
   "fissioncore.gui.coolant": "H2O %s mB %s%%",
   "fissioncore.gui.coolant_label": "H2O",
@@ -190,5 +190,10 @@
   "fissioncore.steam_generator.error.floor": "Floor at (%s, %s, %s) must be Steam Generator Casing, found %s.",
   "fissioncore.steam_generator.error.roof": "Roof at (%s, %s, %s) must be Steam Generator Casing, found %s.",
   "fissioncore.steam_generator.error.wall": "Wall at (%s, %s, %s) must be Steam Generator Casing or Reactor Glass, found %s.",
-  "fissioncore.steam_generator.error.second_controller": "Second steam generator controller at (%s, %s, %s): only one per vessel."
+  "fissioncore.steam_generator.error.second_controller": "Second steam generator controller at (%s, %s, %s): only one per vessel.",
+  "fissioncore.multiblock.error.loader_level": "Fuel Loader at (%s, %s, %s) is at the wrong height: it must be on a side wall at the controller's height (Y = %s).",
+  "fissioncore.goggles.pressure": "Pressure: %s / %s atm",
+  "fissioncore.gui.pressure_short": "%s",
+  "fissioncore.gui.pressure_tooltip": "Steam pressure: %s / 5000 atm (explosion at 5000)",
+  "fissioncore.gui.pressure_danger": "DANGER: pressure above 4000 atm - give the steam an outlet (pipes to a steam generator / radiator) or SCRAM!"
 }

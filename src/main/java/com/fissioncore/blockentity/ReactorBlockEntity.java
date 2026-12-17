@@ -79,7 +79,7 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
     public static final int TIER_EMPTY = 0, TIER_ROD = 1, TIER_CORIUM = 2;
     /** Logical ContainerData: 0..28 scalar telemetry, then per-tier temperature, Y level and state (bottom to top).
      *  Every logical value is sent as two 16-bit halves (physical slots 2i / 2i+1) so nothing is ever truncated. */
-    public static final int ROD_TEMP_BASE = 32; // 29 coolant mB, 30 circulating, 31 vented mB/s
+    public static final int ROD_TEMP_BASE = 33; // 29 coolant mB, 30 circulating, 31 vented mB/s, 32 pressure atm
     public static final int ROD_Y_BASE = ROD_TEMP_BASE + MAX_LISTED;
     public static final int ROD_STATE_BASE = ROD_Y_BASE + MAX_LISTED;
     public static final int DATA_COUNT = ROD_STATE_BASE + MAX_LISTED;
@@ -123,6 +123,7 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
     private long storedFuel;         // fuel ticks buffered from the slot / roof acceptor (and old saves)
     private long rodFuel;            // fuel ticks currently inside the rods (last scan)
     private int syncTimer;
+    private ItemStack legacyFuel = ItemStack.EMPTY;
     private int lastSyncHash;
 
     // ---- primary water coolant loop (PWR)
@@ -149,6 +150,15 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
     private double lastCoolantLoss;   // mB/s vented as steam (net of condensation)
     private double lastCondensed;     // mB/s condensed back by radiators / waterlogged pipes / steam generators
     private int loopVentEnds, loopCondensers, loopPipes, loopGenerators;
+    private int loopOpenEnds, loopConsumers;
+    private double loopPipeTemp;
+    private int lastLoopOpenEnds, lastLoopConsumers;
+    private double lastLoopPipeTemp;
+    /** Steam pressure of the primary loop, atm (0..5000; 5000 = pressure explosion). */
+    private double pressureAtm;
+    private boolean pressureRelieved;
+    private boolean exploded;
+    private int pressureWarnTimer;
     private int lastLoopPipes, lastLoopGenerators;
 
     // client-side mirror of the structure state (from the update tag)
@@ -159,17 +169,7 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
 
     private ValidationResult structure;
 
-    private final ItemStackHandler fuelSlot = new ItemStackHandler(1) {
-        @Override
-        public boolean isItemValid(int slot, ItemStack stack) {
-            return ReactorFuel.isFuel(stack);
-        }
 
-        @Override
-        protected void onContentsChanged(int slot) {
-            setChanged();
-        }
-    };
 
     private final ContainerData data = new ContainerData() {
         @Override
@@ -213,6 +213,7 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
                 case 29 -> getCoolantMb();
                 case 30 -> circulating ? 1 : 0;
                 case 31 -> clamp(Math.round(lastCoolantLoss));
+                case 32 -> clamp(Math.round(pressureAtm));
                 default -> {
                     if (index >= ROD_TEMP_BASE && index < ROD_Y_BASE) {
                         int i = index - ROD_TEMP_BASE;
@@ -261,6 +262,7 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
     public void serverTick() {
         if (level == null || level.isClientSide) return;
         if (structure == null) revalidate();
+        dropLegacyFuel();
         updateRunning();
         updateCirculation();
         rodTick();
@@ -269,7 +271,7 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
             syncTimer = 0;
             int hash = java.util.Objects.hash((int) temperature, (int) rodTemperature, (int) coreAverage, (int) lastHeatGenerated, running, scram,
                     autoScram, isFormed(), controlRodInsertion, lastWorkingRods, getRodCount(), getHeight(), meltdownTimer,
-                    manualStart, isActivelyGenerating(), coriumCount, getCoolantMb() / 100, circulating, submergedRods);
+                    manualStart, isActivelyGenerating(), coriumCount, getCoolantMb() / 100, circulating, submergedRods, (int) (pressureAtm / 20));
             if (hash != lastSyncHash) {
                 lastSyncHash = hash;
                 BlockState s = getBlockState();
@@ -386,7 +388,7 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
                 h -= q;
                 toCore += q * ReactorPhysics.ROD_HU_PER_T;
             }
-            if (!fission) h -= Math.max(ReactorPhysics.ROD_COOLDOWN_MIN, h * ReactorPhysics.ROD_COOLDOWN_RATE); // smooth cooldown
+            if (!fission) h -= rod.passiveCooldown(h); // slow, gradual cooldown (never snapped to 0)
             rod.setHeat(h);                                                         // clamped to 0..26000
             if (rod.getHeat() >= ReactorPhysics.ROD_MAX_HEAT) {
                 rod.setMeltdownTicks(rod.getMeltdownTicks() + 1);
@@ -452,22 +454,14 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
             FissionReactorRodBlockEntity rod = rodAt(tiers.get(i));
             if (rod == null || rod.getFuel() >= ReactorFuel.FEED_THRESHOLD) continue;
             int want = ReactorFuel.FEED_TARGET - rod.getFuel();
-            if (storedFuel < want && !pullFromSlot()) pullFromAcceptors();
+            if (storedFuel < want) pullFromAcceptors(); // fuel comes ONLY from the fuel loader(s)
             int give = (int) Math.min(want, storedFuel);
             if (give <= 0) continue;
             storedFuel -= rod.addFuel(give);
         }
     }
 
-    private boolean pullFromSlot() {
-        ItemStack stack = fuelSlot.getStackInSlot(0);
-        int value = ReactorFuel.fuelValue(stack);
-        if (value <= 0) return false;
-        fuelSlot.extractItem(0, 1, false);
-        storedFuel += value;
-        setChanged();
-        return true;
-    }
+
 
     /** Takes one fuel item (nuclear fuel, fuel-tagged item, radioactive thorium) out of a roof FissionCore fuel loader. */
     private boolean pullFromAcceptors() {
@@ -627,18 +621,87 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
         return ReactorPhysics.COOLANT_DRY_TRANSFER + (1.0 - ReactorPhysics.COOLANT_DRY_TRANSFER) * fill;
     }
 
+    /**
+     * Steam pressure (once per second). Running with water and boiling (>= 100 ˚T): without a steam escape (no circulating
+     * port, no pipes, or pipes that end nowhere: no open end, no formed steam generator, no radiator) the pressure climbs
+     * with rod power and heat, up to 5000 atm = explosion (power 15 = 5 creepers). With an escape the pressure settles at a
+     * safe working level (~200..1500 atm, higher when undersized). Off or cool: bleeds down to 0.
+     */
+    private void pressureTick() {
+        if (exploded) return;
+        boolean boiling = producing() && getCoolantMb() > 0 && (rodTemperature >= ReactorPhysics.BOILING_POINT
+                || temperature >= ReactorPhysics.BOILING_POINT || lastLoopPipeTemp >= ReactorPhysics.BOILING_POINT);
+        if (!boiling) {
+            pressureRelieved = true;
+            pressureAtm = Math.max(0.0, pressureAtm - ReactorPhysics.PRESSURE_BLEED);
+            return;
+        }
+        int rods = Math.max(1, liveRods);
+        double power = Math.max(0.0, Math.min(1.0, lastWorkingRods / (double) rods)) * Math.max(0.05, 1.0 - getEffectiveInsertion());
+        double heatK = Math.max(0.25, Math.min(1.5, rodTemperature / 1000.0));
+        boolean escape = circulating && lastLoopPipes > 0 && (lastLoopOpenEnds > 0 || lastLoopConsumers > 0);
+        pressureRelieved = escape;
+        if (!escape) {
+            pressureAtm += ReactorPhysics.PRESSURE_RISE_BASE * Math.max(0.15, power) * heatK;
+        } else {
+            double target = ReactorPhysics.PRESSURE_RELIEVED_FULL * Math.max(0.1, power) * heatK;
+            if (lastLoopConsumers == 0) target *= 1.3; // relieved only by open ends
+            target = Math.min(3500.0, target);
+            pressureAtm += (target - pressureAtm) * 0.2;
+        }
+        pressureAtm = Math.max(0.0, Math.min(ReactorPhysics.PRESSURE_MAX, pressureAtm));
+        if (pressureAtm >= ReactorPhysics.PRESSURE_WARN && level instanceof ServerLevel server) {
+            if (++pressureWarnTimer >= 2) {
+                pressureWarnTimer = 0;
+                level.playSound(null, worldPosition, SoundEvents.NOTE_BLOCK_BIT.value(), SoundSource.BLOCKS, 1.5F, 0.5F);
+            }
+            server.sendParticles(ParticleTypes.SMOKE, worldPosition.getX() + 0.5, worldPosition.getY() + 1.0, worldPosition.getZ() + 0.5, 4, 0.4, 0.2, 0.4, 0.01);
+        }
+        if (pressureAtm >= ReactorPhysics.PRESSURE_MAX) explodeFromPressure();
+    }
+
+    /** 5000 atm: catastrophic pressure explosion, power 15.0 (5 creepers), centred on the core. */
+    private void explodeFromPressure() {
+        exploded = true;
+        pressureAtm = 0.0;
+        running = false;
+        manualStart = false;
+        circulating = false;
+        BlockPos core = worldPosition;
+        if (structure != null && structure.valid) {
+            core = new BlockPos((structure.min.getX() + structure.max.getX()) / 2, (structure.min.getY() + structure.max.getY()) / 2,
+                    (structure.min.getZ() + structure.max.getZ()) / 2);
+        } else if (getBlockState().getBlock() instanceof ReactorBlock) {
+            core = worldPosition.relative(getBlockState().getValue(ReactorBlock.FACING).getOpposite());
+        }
+        double x = core.getX() + 0.5, y = core.getY() + 0.5, z = core.getZ() + 0.5;
+        structure = null;
+        exploded = false; // a controller that survives can pressurise again
+        level.explode(null, x, y, z, ReactorPhysics.PRESSURE_EXPLOSION_POWER, true, net.minecraft.world.level.Level.ExplosionInteraction.BLOCK);
+    }
+
+    public int getPressureAtm() {
+        return (int) Math.round(pressureAtm);
+    }
+
     /** Called by every circulating heat port once per thermal tick with what its loop sweep found. */
     public void reportLoop(CoolantLoop.Scan scan) {
         loopVentEnds += scan.ventingEnds();
         loopCondensers += scan.condensers() + scan.generators(); // a steam generator condenses primary steam back to water
         loopPipes += scan.pipes();
         loopGenerators += scan.generators();
+        loopOpenEnds += scan.openEnds();
+        loopConsumers += scan.consumers();
+        loopPipeTemp = Math.max(loopPipeTemp, scan.maxPipeTemp());
     }
 
     /** Steam vented at open pipe ends costs water; radiators / waterlogged pipes / steam generators condense it back. */
     private void coolantTick() {
         if (circulating) {
-            double vent = ReactorPhysics.COOLANT_VENT_LOSS * loopVentEnds;
+            // open steaming pipe ends blow steam out: rapid boil-off, faster the hotter the loop
+            double hot = Math.max(0.0, Math.min(1.0, (Math.max(loopPipeTemp, temperature) - ReactorPhysics.BOILING_POINT) / 900.0));
+            double vent = loopVentEnds * (ReactorPhysics.COOLANT_VENT_LOSS
+                    + (ReactorPhysics.COOLANT_VENT_LOSS_HOT - ReactorPhysics.COOLANT_VENT_LOSS) * hot);
             double back = Math.min(vent, ReactorPhysics.COOLANT_CONDENSER_RETURN * loopCondensers);
             lastCoolantLoss = vent - back;
             lastCondensed = back;
@@ -654,7 +717,12 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
         }
         lastLoopPipes = loopPipes;
         lastLoopGenerators = loopGenerators;
-        loopVentEnds = loopCondensers = loopPipes = loopGenerators = 0;
+        lastLoopOpenEnds = loopOpenEnds;
+        lastLoopConsumers = loopConsumers;
+        lastLoopPipeTemp = loopPipeTemp;
+        loopVentEnds = loopCondensers = loopPipes = loopGenerators = loopOpenEnds = loopConsumers = 0;
+        loopPipeTemp = 0.0;
+        pressureTick();
         syncSubmergedRods();
     }
 
@@ -778,10 +846,9 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
                     ReactorFuel.nuclearFuelStack());
         }
         storedFuel = 0;
-        ItemStack slot = fuelSlot.getStackInSlot(0);
-        if (!slot.isEmpty()) {
-            Containers.dropItemStack(level, worldPosition.getX() + 0.5, worldPosition.getY() + 0.5, worldPosition.getZ() + 0.5, slot.copy());
-            fuelSlot.setStackInSlot(0, ItemStack.EMPTY);
+        if (!legacyFuel.isEmpty()) {
+            Containers.dropItemStack(level, worldPosition.getX() + 0.5, worldPosition.getY() + 0.5, worldPosition.getZ() + 0.5, legacyFuel.copy());
+            legacyFuel = ItemStack.EMPTY;
         }
         structure = null;
         tiers = List.of();
@@ -817,8 +884,7 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
 
     /** Minutes of full-power operation left (rods + buffer + slot). */
     public int getFuelMinutes() {
-        long slot = (long) ReactorFuel.fuelValue(fuelSlot.getStackInSlot(0)) * fuelSlot.getStackInSlot(0).getCount();
-        long total = rodFuel + storedFuel + slot;
+        long total = rodFuel + storedFuel;
         int rods = Math.max(1, getRodCount());
         return (int) Math.min(32000, total / rods / 20 / 60);
     }
@@ -912,8 +978,12 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
 
     // ---------------------------------------------------------------- getters
 
-    public ItemStackHandler getFuelSlot() {
-        return fuelSlot;
+    /** v0.3.3: the controller has no fuel slot any more; a leftover item from an old save is dropped once. */
+    private void dropLegacyFuel() {
+        if (legacyFuel.isEmpty() || level == null || level.isClientSide) return;
+        Containers.dropItemStack(level, worldPosition.getX() + 0.5, worldPosition.getY() + 1.0, worldPosition.getZ() + 0.5, legacyFuel.copy());
+        legacyFuel = ItemStack.EMPTY;
+        setChanged();
     }
 
     public ContainerData getData() {
@@ -1035,6 +1105,10 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
                 : "fissioncore.goggles.circulation_off")).withStyle(circulating ? ChatFormatting.GREEN : ChatFormatting.GRAY));
         if (submergedRods > 0) tooltip.add(Component.literal(pad).append(Component.translatable("fissioncore.goggles.submerged",
                 submergedRods, getRodCount())).withStyle(ChatFormatting.DARK_AQUA));
+        int patm = getPressureAtm();
+        tooltip.add(Component.literal(pad).append(Component.translatable("fissioncore.goggles.pressure", patm,
+                (int) ReactorPhysics.PRESSURE_MAX)).withStyle(patm >= ReactorPhysics.PRESSURE_WARN ? ChatFormatting.RED
+                : patm >= 2500 ? ChatFormatting.GOLD : ChatFormatting.AQUA));
         tooltip.add(Component.literal(pad).append(Component.translatable("fissioncore.goggles.power",
                 ReactorPhysics.fmt(lastHeatGenerated))).withStyle(ChatFormatting.GOLD));
         tooltip.add(Component.literal(pad).append(Component.translatable("fissioncore.goggles.control_rods",
@@ -1090,9 +1164,10 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
         tag.putInt("MeltdownTimer", meltdownTimer);
         tag.putInt("RodBlocks", rodBlocks);
         tag.putLong("StoredFuel", storedFuel);
+        tag.putDouble("Pressure", pressureAtm);
         tag.putBoolean("ManualStopped", manualStopped);
         tag.putBoolean("LastRedstone", lastRedstonePowered);
-        tag.put("FuelSlot", fuelSlot.serializeNBT(registries));
+
         tag.put("Coolant", coolant.writeToNBT(registries, new CompoundTag()));
         tag.putDouble("CoolantDebt", coolantDebt);
     }
@@ -1117,6 +1192,7 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
         tag.putInt("CoolantMb", getCoolantMb());
         tag.putBoolean("Circulating", circulating);
         tag.putInt("Submerged", submergedRods);
+        tag.putDouble("Pressure", pressureAtm);
         // Cherenkov glow: position of every rod that is burning while the reactor generates
         List<Long> glow = new ArrayList<>();
         if (level != null && !level.isClientSide && isActivelyGenerating()) {
@@ -1153,7 +1229,12 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
         if (tag.contains("MeltdownTimer")) meltdownTimer = tag.getInt("MeltdownTimer");
         if (tag.contains("RodBlocks")) rodBlocks = tag.getInt("RodBlocks");
         if (tag.contains("StoredFuel")) storedFuel = tag.getLong("StoredFuel");
-        if (tag.contains("FuelSlot")) fuelSlot.deserializeNBT(registries, tag.getCompound("FuelSlot"));
+        if (tag.contains("Pressure")) pressureAtm = tag.getDouble("Pressure");
+        if (tag.contains("FuelSlot")) {
+            ItemStackHandler legacy = new ItemStackHandler(1);
+            legacy.deserializeNBT(registries, tag.getCompound("FuelSlot"));
+            legacyFuel = legacy.getStackInSlot(0).copy();
+        }
         if (tag.contains("Coolant")) coolant.readFromNBT(registries, tag.getCompound("Coolant"));
         if (tag.contains("CoolantDebt")) coolantDebt = tag.getDouble("CoolantDebt");
         clientCoolant = tag.getInt("CoolantMb");

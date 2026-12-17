@@ -58,7 +58,7 @@
   "fissioncore.status.heat_port_unlinked": "Тепловой порт: не подключён к собранному реактору",
   "fissioncore.status.heat_pipe_water": "| охлаждение водой %s ТЕ/с (в воде: %s, контактов с водой: %s)",
   "fissioncore.multiblock.error.no_port": "На оболочке реактора нет теплового порта: поставьте минимум 1 тепловой порт на крышу (рекомендуется — пар выходит вверх), на любую боковую стену или в пол.",
-  "fissioncore.multiblock.error.no_acceptor": "Нет загрузчика топлива (fissioncore:fuel_loader): поставьте его в стену НАПРОТИВ контроллера, на высоте контроллера: (%s, %s, %s) или (%s, %s, %s).",
+  "fissioncore.multiblock.error.no_acceptor": "Нет загрузчика топлива (fissioncore:fuel_loader): поставьте хотя бы один на любую боковую стену реактора на высоте контроллера (Y = %s).",
   "fissioncore.gui.reactor.title": "Контроллер реактора",
   "fissioncore.gui.start": "СТАРТ",
   "fissioncore.gui.stop": "СТОП",
@@ -142,8 +142,8 @@
   "fissioncore.multiblock.error.cna_rod": "Стержень Create: New Age в (%s, %s, %s) (%s): с v0.3.0 реактор работает на стержнях FissionCore (fissioncore:reactor_rod). Замените его.",
   "block.fissioncore.fuel_loader": "Загрузчик топлива",
   "block.fissioncore.steam_generator_casing": "Корпус парогенератора",
-  "fissioncore.multiblock.error.loader_position": "Загрузчик топлива в (%s, %s, %s) стоит не там: его место — в стене напротив контроллера на высоте контроллера: (%s, %s, %s) или (%s, %s, %s).",
-  "fissioncore.multiblock.error.loader_roof": "Загрузчик топлива в (%s, %s, %s) стоит на крыше: с v0.3.1 он ставится в стену напротив контроллера на его высоте: (%s, %s, %s) или (%s, %s, %s). Крыша — 4x4 корпус реактора.",
+  "fissioncore.multiblock.error.loader_position": "Загрузчик топлива в (%s, %s, %s) стоит не на той высоте: он должен быть на боковой стене на высоте контроллера (Y = %s).",
+  "fissioncore.multiblock.error.loader_roof": "Загрузчик топлива в (%s, %s, %s) стоит на крыше: он должен быть на боковой стене на высоте контроллера (Y = %s).",
   "fissioncore.multiblock.error.cna_acceptor": "Загрузчик топлива Create: New Age в (%s, %s, %s) (%s): с v0.3.1 реактор использует загрузчик FissionCore (fissioncore:fuel_loader). Замените его.",
   "fissioncore.gui.coolant": "H2O %s мБ %s%%",
   "fissioncore.gui.coolant_label": "H2O",
@@ -190,5 +190,10 @@
   "fissioncore.steam_generator.error.floor": "Пол в (%s, %s, %s) должен быть корпусом парогенератора, найдено: %s.",
   "fissioncore.steam_generator.error.roof": "Крыша в (%s, %s, %s) должна быть корпусом парогенератора, найдено: %s.",
   "fissioncore.steam_generator.error.wall": "Стена в (%s, %s, %s) должна быть корпусом парогенератора или стеклом реактора, найдено: %s.",
-  "fissioncore.steam_generator.error.second_controller": "Второй контроллер парогенератора в (%s, %s, %s): допускается только один."
+  "fissioncore.steam_generator.error.second_controller": "Второй контроллер парогенератора в (%s, %s, %s): допускается только один.",
+  "fissioncore.multiblock.error.loader_level": "Загрузчик топлива в (%s, %s, %s) стоит не на той высоте: он должен быть на боковой стене на высоте контроллера (Y = %s).",
+  "fissioncore.goggles.pressure": "Давление: %s / %s атм",
+  "fissioncore.gui.pressure_short": "%s",
+  "fissioncore.gui.pressure_tooltip": "Давление пара: %s / 5000 атм (взрыв при 5000)",
+  "fissioncore.gui.pressure_danger": "ОПАСНО: давление выше 4000 атм — дайте пару выход (трубы к парогенератору / радиатору) или SCRAM!"
 }

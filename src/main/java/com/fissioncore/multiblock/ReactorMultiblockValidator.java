@@ -29,9 +29,10 @@ import java.util.Set;
  *       Reactor Heat Ports.</li>
  *   <li>Roof (4x4): Reactor Casing or Reactor Heat Port.</li>
  *   <li>Heat ports: at least 1 anywhere on the outer shell (floor, roof or any side wall).</li>
- *   <li>Fuel loader: at least 1 FissionCore Fuel Loader ({@code fissioncore:fuel_loader}) in the wall OPPOSITE the
- *       controller, at the controller's Y, on one of that wall's 2 middle blocks. A Create: New Age Reactor Fuel
- *       Acceptor is reported with its coordinates (replace it).</li>
+ *   <li>Fuel loader: at least 1 FissionCore Fuel Loader ({@code fissioncore:fuel_loader}) on ANY side wall block,
+ *       anywhere relative to the controller, but strictly at the controller's Y level. A loader at another height,
+ *       on the roof or in the floor is rejected with its coordinates. A Create: New Age Reactor Fuel Acceptor is
+ *       reported with its coordinates (replace it).</li>
  *   <li>Core (2 x (H-2) x 2): FissionCore reactor rods ({@code fissioncore:reactor_rod}, may be waterlogged), air,
  *       water or corium (tracked, never counted as a rod); at least 1 rod or corium block.</li>
  * </ul>
@@ -144,8 +145,6 @@ public final class ReactorMultiblockValidator {
         int minX = Math.min(Math.min(c0.getX(), c1.getX()), Math.min(c2.getX(), c3.getX())) - 1;
         int minZ = Math.min(Math.min(c0.getZ(), c1.getZ()), Math.min(c2.getZ(), c3.getZ())) - 1;
         int maxX = minX + WIDTH - 1, maxZ = minZ + WIDTH - 1;
-        // fuel loader: opposite wall, same Y as the controller, one of its 2 middle blocks
-        BlockPos loaderA = c2.relative(in), loaderB = c3.relative(in);
         BlockPos center = controller.relative(in);
         if (!level.isLoaded(center)) return ValidationResult.fail("unloaded", center.getX(), center.getY(), center.getZ());
         BlockState cs = level.getBlockState(center);
@@ -181,12 +180,14 @@ public final class ReactorMultiblockValidator {
                     BlockPos p = m.immutable();
                     boolean interior = x > minX && x < maxX && z > minZ && z < maxZ;
                     if (y == minY) {
+                        if (b instanceof com.fissioncore.block.ReactorFuelLoaderBlock) return ValidationResult.fail("loader_level",
+                                p.getX(), p.getY(), p.getZ(), controller.getY());
                         if (b instanceof ReactorHeatPortBlock) ports.add(p);
                         else if (!(b instanceof ReactorCasingBlock)) return ValidationResult.fail("floor", at(p, b.getName()));
                     } else if (y == maxY) {
                         if (b instanceof ReactorHeatPortBlock) ports.add(p);
-                        else if (b instanceof com.fissioncore.block.ReactorFuelLoaderBlock) return ValidationResult.fail("loader_roof",
-                                p.getX(), p.getY(), p.getZ(), loaderA.getX(), loaderA.getY(), loaderA.getZ(), loaderB.getX(), loaderB.getY(), loaderB.getZ());
+                        else if (b instanceof com.fissioncore.block.ReactorFuelLoaderBlock) return ValidationResult.fail("loader_level",
+                                p.getX(), p.getY(), p.getZ(), controller.getY());
                         else if (b instanceof ReactorFuelAcceptorBlock) return ValidationResult.fail("cna_acceptor", at(p, b.getName()));
                         else if (!(b instanceof ReactorCasingBlock)) return ValidationResult.fail("roof", at(p, b.getName()));
                     } else if (interior) {
@@ -199,9 +200,8 @@ public final class ReactorMultiblockValidator {
                     } else if (b instanceof ReactorBlock) {
                         if (!p.equals(controller)) return ValidationResult.fail("second_controller", p.getX(), p.getY(), p.getZ());
                     } else if (b instanceof com.fissioncore.block.ReactorFuelLoaderBlock) {
-                        if (!p.equals(loaderA) && !p.equals(loaderB)) return ValidationResult.fail("loader_position",
-                                p.getX(), p.getY(), p.getZ(), loaderA.getX(), loaderA.getY(), loaderA.getZ(), loaderB.getX(), loaderB.getY(), loaderB.getZ());
-                        acceptors.add(p);
+                        if (y != controller.getY()) return ValidationResult.fail("loader_level", p.getX(), p.getY(), p.getZ(), controller.getY());
+                        acceptors.add(p); // any side wall block at the controller's height
                     } else if (b instanceof ReactorFuelAcceptorBlock) {
                         return ValidationResult.fail("cna_acceptor", at(p, b.getName()));
                     } else if (!(b instanceof ReactorCasingBlock) && !(b instanceof ReactorGlassBlock)) {
@@ -213,8 +213,7 @@ public final class ReactorMultiblockValidator {
         }
         int cx = minX + 1, cz = minZ + 1;
         if (ports.isEmpty()) return ValidationResult.fail("no_port");
-        if (acceptors.isEmpty()) return ValidationResult.fail("no_acceptor", loaderA.getX(), loaderA.getY(), loaderA.getZ(),
-                loaderB.getX(), loaderB.getY(), loaderB.getZ());
+        if (acceptors.isEmpty()) return ValidationResult.fail("no_acceptor", controller.getY());
         if (rods.isEmpty() && corium.isEmpty()) return ValidationResult.fail("no_fuel");
         java.util.Comparator<BlockPos> order = java.util.Comparator.<BlockPos>comparingInt(p -> p.getY()).thenComparingInt(p -> p.getZ()).thenComparingInt(p -> p.getX());
         rods.sort(order);

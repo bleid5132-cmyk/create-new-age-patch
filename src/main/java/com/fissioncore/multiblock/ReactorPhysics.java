@@ -20,7 +20,10 @@ public final class ReactorPhysics {
     /** Rod -> exchanger transfer factor with no circulating water (dry core / stopped pumps). */
     public static final double COOLANT_DRY_TRANSFER = 0.1;
     /** mB/s of primary water lost as steam through every open end of a steaming (>= 100 ˚T) circulating heat pipe. */
-    public static final double COOLANT_VENT_LOSS = 5.0;
+    /** mB/s per open steaming pipe end at 100 ˚T ... */
+    public static final double COOLANT_VENT_LOSS = 250.0;
+    /** ... rising to this at 1000 ˚T and above (rapid boil-off of an open vent). */
+    public static final double COOLANT_VENT_LOSS_HOT = 350.0;
     /** mB/s of vented steam condensed back by each water radiator / waterlogged pipe / steam generator of the loop. */
     public static final double COOLANT_CONDENSER_RETURN = 4.0;
     /** Water that keeps one rod submerged (taken back when a bucket scoops it off a rod). */
@@ -203,8 +206,24 @@ public final class ReactorPhysics {
     /** Passive rod loss per tick while running (tiny: a reactor still needs cooling). */
     public static final double ROD_PASSIVE_RUNNING = 0.0;
     /** STOP / SCRAM / no redstone: fuel is withdrawn and the rods cool down smoothly (fraction per tick + minimum). */
-    public static final double ROD_COOLDOWN_RATE = 0.012;
-    public static final double ROD_COOLDOWN_MIN = 3.0;
+    /** Slow passive cooldown of a rod that is not fissioning: 0.08 %/tick when dry ... */
+    public static final double ROD_COOLDOWN_RATE = 0.0008;
+    /** ... 0.15 %/tick while the stopped rod stands in water. */
+    public static final double ROD_COOLDOWN_RATE_WET = 0.0015;
+    public static final double ROD_COOLDOWN_MIN = 0.4;
+    public static final double ROD_COOLDOWN_MIN_WET = 0.5;
+
+    // --- steam pressure (v0.3.3) ---
+    public static final double PRESSURE_MAX = 5000.0;
+    public static final double PRESSURE_WARN = 4000.0;
+    /** atm/s rise with no steam escape at full rod power. */
+    public static final double PRESSURE_RISE_BASE = 60.0;
+    /** Safe operating pressure of a relieved loop at full power (scales with rod power and heat). */
+    public static final double PRESSURE_RELIEVED_FULL = 1500.0;
+    /** atm/s bleed-down when the reactor is off or below 100 ˚T. */
+    public static final double PRESSURE_BLEED = 150.0;
+    /** Explosion power at 5000 atm: 5 creepers (creeper = 3.0). */
+    public static final float PRESSURE_EXPLOSION_POWER = 15.0F;
 
     // =================================================================== FissionCore native reactor rods (v0.3.0)
     /** Max heat of a {@code fissioncore:reactor_rod}: the goggles print heat / 26000 ˚T. Held here for 20 s = corium. */
