@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "createnewagepatch:block/pylon_fork"
+    },
+    "facing=east": {
+      "model": "createnewagepatch:block/pylon_fork",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "createnewagepatch:block/pylon_fork",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "createnewagepatch:block/pylon_fork",
+      "y": 270
+    }
+  }
+}

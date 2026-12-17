@@ -7,22 +7,24 @@ import java.util.List;
 import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Tower / HV-network topology helpers shared by the pylon blocks. */
+/** Tower / HV-network topology helpers shared by pylon bases, sections, forks, tops, and HV connectors. */
 public final class PylonNetwork {
     private PylonNetwork() {}
 
     public static final double MAX_WIRE_LENGTH = 35.0;
     public static final int MAX_TOWER_HEIGHT = 256;
+    public static final int MAX_TOWER_BLOCKS = 512;
     public static final int MAX_HOPS = 64;
     public static final int MAX_TOWERS = 1024;
     public static final int MAX_LINES_PER_TOP = 8;
 
     private static long topologyVersion;
-    /** Re-entrancy guard: while a pylon network is pushing energy out, no pylon accepts energy (prevents ping-pong loops). */
+    /** Re-entrancy guard: while a pylon network is pushing energy out, no HV node accepts energy (prevents ping-pong loops). */
     static boolean distributing;
 
     public static void bump() {
@@ -33,59 +35,147 @@ public final class PylonNetwork {
         return topologyVersion;
     }
 
+    /** Any structural block of a pylon tower (base, section, fork, top). */
     public static boolean isPylon(BlockState state) {
         Block b = state.getBlock();
-        return b instanceof PylonBaseBlock || b instanceof PylonSectionBlock || b instanceof PylonTopBlock;
+        return b instanceof PylonBaseBlock
+                || b instanceof PylonSectionBlock
+                || b instanceof PylonForkBlock
+                || b instanceof PylonTopBlock;
     }
 
-    /** Walks up through a continuous stack of sections and returns the top, or null. */
+    /** True for any block that participates in HV network balancing directly (towers + HV connectors). */
+    public static boolean isHvBlock(BlockState state) {
+        return isPylon(state) || state.getBlock() instanceof HvConnectorBlock;
+    }
+
+    /** Connected structural summary of a single pylon tower (supports forked multi-top towers). */
+    public record TowerInfo(
+            List<BlockPos> bases,
+            List<BlockPos> tops,
+            int minY,
+            int maxY,
+            int blockCount
+    ) {
+        public int height() {
+            return blockCount == 0 ? 0 : (maxY - minY + 1);
+        }
+    }
+
+    /** Returns true if a fork at {@code forkPos} (with state {@code forkState}) has a wing reaching {@code target}. */
+    private static boolean forkWingReaches(BlockPos forkPos, BlockState forkState, BlockPos target) {
+        if (!(forkState.getBlock() instanceof PylonForkBlock)) return false;
+        Direction facing = forkState.getValue(PylonForkBlock.FACING);
+        Direction left = facing.getCounterClockWise();
+        Direction right = facing.getClockWise();
+        return target.equals(forkPos.relative(left))
+                || target.equals(forkPos.relative(right))
+                || target.equals(forkPos.above().relative(left))
+                || target.equals(forkPos.above().relative(right));
+    }
+
+    private static boolean canAttachToForkWing(BlockState state) {
+        Block b = state.getBlock();
+        return b instanceof PylonSectionBlock || b instanceof PylonForkBlock || b instanceof PylonTopBlock;
+    }
+
+    /**
+     * Flood-fills a single pylon tower's structural blocks (base, sections, forks, tops) symmetrically.
+     * Supports straight stacks as well as forked towers branching into 2, 3, or more tops.
+     */
+    public static TowerInfo inspectTower(Level level, BlockPos start) {
+        List<BlockPos> bases = new ArrayList<>();
+        List<BlockPos> tops = new ArrayList<>();
+        if (!level.isLoaded(start)) return new TowerInfo(bases, tops, start.getY(), start.getY(), 0);
+        BlockState startState = level.getBlockState(start);
+        if (!isPylon(startState)) return new TowerInfo(bases, tops, start.getY(), start.getY(), 0);
+
+        Set<BlockPos> seen = new HashSet<>();
+        ArrayDeque<BlockPos> queue = new ArrayDeque<>();
+        seen.add(start.immutable());
+        queue.add(start.immutable());
+
+        int minY = start.getY();
+        int maxY = start.getY();
+        int count = 0;
+
+        while (!queue.isEmpty() && count < MAX_TOWER_BLOCKS) {
+            BlockPos cur = queue.poll();
+            if (!level.isLoaded(cur)) continue;
+            BlockState state = level.getBlockState(cur);
+            if (!isPylon(state)) continue;
+            count++;
+            if (cur.getY() < minY) minY = cur.getY();
+            if (cur.getY() > maxY) maxY = cur.getY();
+            Block b = state.getBlock();
+            if (b instanceof PylonBaseBlock) bases.add(cur);
+            else if (b instanceof PylonTopBlock) tops.add(cur);
+
+            // Vertical connections: up (unless top) and down (unless base)
+            if (!(b instanceof PylonTopBlock)) {
+                BlockPos up = cur.above();
+                if (seen.add(up) && level.isLoaded(up)) {
+                    BlockState us = level.getBlockState(up);
+                    if (isPylon(us) && !(us.getBlock() instanceof PylonBaseBlock)) queue.add(up);
+                }
+            }
+            if (!(b instanceof PylonBaseBlock)) {
+                BlockPos down = cur.below();
+                if (seen.add(down) && level.isLoaded(down)) {
+                    BlockState ds = level.getBlockState(down);
+                    if (isPylon(ds) && !(ds.getBlock() instanceof PylonTopBlock)) queue.add(down);
+                }
+            }
+
+            // Outward from a fork's two lateral wings (left/right and up+left/up+right)
+            if (b instanceof PylonForkBlock) {
+                Direction facing = state.getValue(PylonForkBlock.FACING);
+                Direction left = facing.getCounterClockWise();
+                Direction right = facing.getClockWise();
+                BlockPos[] wings = {
+                        cur.relative(left),
+                        cur.relative(right),
+                        cur.above().relative(left),
+                        cur.above().relative(right)
+                };
+                for (BlockPos w : wings) {
+                    if (seen.add(w) && level.isLoaded(w) && canAttachToForkWing(level.getBlockState(w))) {
+                        queue.add(w);
+                    }
+                }
+            }
+
+            // Symmetric inward check: if cur is a section/fork/top resting on a fork's wing
+            if (canAttachToForkWing(state)) {
+                for (Direction d : Direction.Plane.HORIZONTAL) {
+                    BlockPos side = cur.relative(d);
+                    if (!seen.contains(side) && level.isLoaded(side) && forkWingReaches(side, level.getBlockState(side), cur)) {
+                        seen.add(side);
+                        queue.add(side);
+                    }
+                    BlockPos downSide = cur.below().relative(d);
+                    if (!seen.contains(downSide) && level.isLoaded(downSide) && forkWingReaches(downSide, level.getBlockState(downSide), cur)) {
+                        seen.add(downSide);
+                        queue.add(downSide);
+                    }
+                }
+            }
+        }
+        return new TowerInfo(bases, tops, minY, maxY, count);
+    }
+
+    /** Returns any top connected to the tower containing {@code pos}, or null. */
     @Nullable
     public static BlockPos findTopAbove(Level level, BlockPos base) {
-        BlockPos.MutableBlockPos p = base.mutable();
-        for (int i = 0; i < MAX_TOWER_HEIGHT; i++) {
-            p.move(0, 1, 0);
-            if (!level.isLoaded(p)) return null;
-            Block b = level.getBlockState(p).getBlock();
-            if (b instanceof PylonTopBlock) return p.immutable();
-            if (!(b instanceof PylonSectionBlock)) return null;
-        }
-        return null;
+        TowerInfo info = inspectTower(level, base);
+        return info.tops().isEmpty() ? null : info.tops().get(0);
     }
 
-    /** Walks down through a continuous stack of sections and returns the base, or null. */
+    /** Returns the primary base connected to the tower containing {@code pos}, or null. */
     @Nullable
     public static BlockPos findBaseBelow(Level level, BlockPos top) {
-        BlockPos.MutableBlockPos p = top.mutable();
-        for (int i = 0; i < MAX_TOWER_HEIGHT; i++) {
-            p.move(0, -1, 0);
-            if (!level.isLoaded(p)) return null;
-            Block b = level.getBlockState(p).getBlock();
-            if (b instanceof PylonBaseBlock) return p.immutable();
-            if (!(b instanceof PylonSectionBlock)) return null;
-        }
-        return null;
-    }
-
-    public static int countSectionsAbove(Level level, BlockPos base) {
-        int n = 0;
-        BlockPos.MutableBlockPos p = base.mutable();
-        for (int i = 0; i < MAX_TOWER_HEIGHT; i++) {
-            p.move(0, 1, 0);
-            if (!level.isLoaded(p) || !(level.getBlockState(p).getBlock() instanceof PylonSectionBlock)) break;
-            n++;
-        }
-        return n;
-    }
-
-    public static int countSectionsBelow(Level level, BlockPos top) {
-        int n = 0;
-        BlockPos.MutableBlockPos p = top.mutable();
-        for (int i = 0; i < MAX_TOWER_HEIGHT; i++) {
-            p.move(0, -1, 0);
-            if (!level.isLoaded(p) || !(level.getBlockState(p).getBlock() instanceof PylonSectionBlock)) break;
-            n++;
-        }
-        return n;
+        TowerInfo info = inspectTower(level, top);
+        return info.bases().isEmpty() ? null : info.bases().get(0);
     }
 
     @Nullable
@@ -94,10 +184,7 @@ public final class PylonNetwork {
         return b != null && level.getBlockEntity(b) instanceof PylonBaseBlockEntity base ? base : null;
     }
 
-    /**
-     * Base that a pylon block belongs to: the base itself, the base below a top, or the base below a section.
-     * Returns null if the tower is broken (gap) or has no base.
-     */
+    /** Base that any pylon structural block belongs to, or null if disconnected. */
     @Nullable
     public static PylonBaseBlockEntity resolveBase(Level level, BlockPos pos) {
         if (!level.isLoaded(pos)) return null;
@@ -105,44 +192,130 @@ public final class PylonNetwork {
         if (b instanceof PylonBaseBlock) {
             return level.getBlockEntity(pos) instanceof PylonBaseBlockEntity base ? base : null;
         }
-        if (b instanceof PylonTopBlock) return baseOf(level, pos);
-        if (b instanceof PylonSectionBlock) {
-            BlockPos.MutableBlockPos p = pos.mutable();
-            for (int i = 0; i < MAX_TOWER_HEIGHT; i++) {
-                p.move(0, -1, 0);
-                if (!level.isLoaded(p)) return null;
-                Block bb = level.getBlockState(p).getBlock();
-                if (bb instanceof PylonBaseBlock) {
-                    return level.getBlockEntity(p) instanceof PylonBaseBlockEntity base ? base : null;
-                }
-                if (!(bb instanceof PylonSectionBlock)) return null;
-            }
+        if (isPylon(level.getBlockState(pos))) {
+            return baseOf(level, pos);
         }
         return null;
     }
 
-    /** Breadth-first walk over the HV lines (loaded towers only, up to MAX_HOPS hops away). */
-    public static List<PylonTopBlockEntity> collectTops(Level level, PylonTopBlockEntity start) {
-        List<PylonTopBlockEntity> out = new ArrayList<>();
-        Set<BlockPos> seen = new HashSet<>();
-        ArrayDeque<PylonTopBlockEntity> queue = new ArrayDeque<>();
+    /** Summary of all reachable HV energy nodes and endpoints in a connected HV network. */
+    public record NetworkSnapshot(
+            List<BlockPos> nodePositions,
+            int endpointCount
+    ) {}
+
+    /**
+     * Unified BFS over the HV wire network starting from one or more seed endpoints (pylon tops and/or HV connectors)
+     * and optional seed tower bases. Traverses:
+     * - HV wires between any {@link IHvEndpoint}s (pylon_top <-> pylon_top, hv_connector <-> pylon_top, hv_connector <-> hv_connector)
+     * - Forked/multi-top towers (all tops and bases sharing a tower structure)
+     * - HV connectors mounted directly on a pylon base (or any pylon block of a tower)
+     */
+    public static NetworkSnapshot collectNetwork(Level level, List<BlockPos> seedEndpoints, @Nullable BlockPos seedBase) {
+        List<BlockPos> nodes = new ArrayList<>();
+        Set<BlockPos> seenNodes = new HashSet<>();
+        Set<BlockPos> seenEndpoints = new HashSet<>();
+        Set<BlockPos> visitedBases = new HashSet<>();
+        ArrayDeque<BlockPos> queue = new ArrayDeque<>();
         ArrayDeque<Integer> depth = new ArrayDeque<>();
-        seen.add(start.getBlockPos());
-        queue.add(start);
-        depth.add(0);
-        while (!queue.isEmpty() && out.size() < MAX_TOWERS) {
-            PylonTopBlockEntity t = queue.poll();
+
+        if (seedBase != null) {
+            enqueueBaseTower(level, seedBase, 0, nodes, seenNodes, seenEndpoints, visitedBases, queue, depth);
+        }
+        for (BlockPos ep : seedEndpoints) {
+            if (seenEndpoints.add(ep)) {
+                queue.add(ep);
+                depth.add(0);
+            }
+        }
+
+        int endpointsVisited = 0;
+        while (!queue.isEmpty() && endpointsVisited < MAX_TOWERS) {
+            BlockPos epPos = queue.poll();
             int d = depth.poll();
-            out.add(t);
+            if (!level.isLoaded(epPos)) continue;
+            if (!(level.getBlockEntity(epPos) instanceof IHvEndpoint ep)) continue;
+            endpointsVisited++;
+
+            if (ep instanceof HvConnectorBlockEntity conn) {
+                if (seenNodes.add(epPos)) nodes.add(epPos);
+                // If mounted on a pylon block (e.g. pylon_base), link into that tower too
+                BlockPos attached = conn.getAttachedPos();
+                if (level.isLoaded(attached) && isPylon(level.getBlockState(attached))) {
+                    PylonBaseBlockEntity base = resolveBase(level, attached);
+                    if (base != null) {
+                        enqueueBaseTower(level, base.getBlockPos(), d, nodes, seenNodes, seenEndpoints, visitedBases, queue, depth);
+                    }
+                }
+            } else if (ep instanceof PylonTopBlockEntity) {
+                TowerInfo tower = inspectTower(level, epPos);
+                for (BlockPos bp : tower.bases()) {
+                    enqueueBaseTower(level, bp, d, nodes, seenNodes, seenEndpoints, visitedBases, queue, depth);
+                }
+                // Also traverse all sibling tops on the same forked tower
+                for (BlockPos siblingTop : tower.tops()) {
+                    if (seenEndpoints.add(siblingTop)) {
+                        queue.add(siblingTop);
+                        depth.add(d);
+                    }
+                }
+            }
+
             if (d >= MAX_HOPS) continue;
-            for (BlockPos remote : t.getConnections()) {
-                if (!seen.add(remote) || !level.isLoaded(remote)) continue;
-                if (level.getBlockEntity(remote) instanceof PylonTopBlockEntity rt && rt.isConnectedTo(t.getBlockPos())) {
-                    queue.add(rt);
-                    depth.add(d + 1);
+            for (BlockPos remote : ep.getConnections()) {
+                if (!level.isLoaded(remote)) continue;
+                if (level.getBlockEntity(remote) instanceof IHvEndpoint rep && rep.isConnectedTo(epPos)) {
+                    if (seenEndpoints.add(remote)) {
+                        queue.add(remote);
+                        depth.add(d + 1);
+                    }
                 }
             }
         }
-        return out;
+        return new NetworkSnapshot(nodes, endpointsVisited);
+    }
+
+    /** Returns true if any HV energy node in the network connected to {@code endpointPos} is actively transferring FE. */
+    public static boolean isEndpointNetworkActive(Level level, BlockPos endpointPos) {
+        NetworkSnapshot snap = collectNetwork(level, List.of(endpointPos), null);
+        for (BlockPos np : snap.nodePositions()) {
+            if (!level.isLoaded(np)) continue;
+            if (level.getBlockEntity(np) instanceof PylonBaseBlockEntity b && b.isActivelyTransferring()) return true;
+            if (level.getBlockEntity(np) instanceof HvConnectorBlockEntity c && c.isActivelyTransferring()) return true;
+        }
+        return false;
+    }
+
+    private static void enqueueBaseTower(
+            Level level, BlockPos basePos, int d,
+            List<BlockPos> nodes, Set<BlockPos> seenNodes, Set<BlockPos> seenEndpoints,
+            Set<BlockPos> visitedBases, ArrayDeque<BlockPos> queue, ArrayDeque<Integer> depth) {
+        if (!visitedBases.add(basePos)) return;
+        if (seenNodes.add(basePos)) nodes.add(basePos);
+        if (!level.isLoaded(basePos)) return;
+
+        // Enqueue all tops belonging to this tower (handles single-top and forked multi-top towers)
+        TowerInfo tower = inspectTower(level, basePos);
+        for (BlockPos bp : tower.bases()) {
+            if (seenNodes.add(bp)) nodes.add(bp);
+        }
+        for (BlockPos tp : tower.tops()) {
+            if (seenEndpoints.add(tp)) {
+                queue.add(tp);
+                depth.add(d);
+            }
+        }
+
+        // Enqueue any HV connectors mounted directly on this base
+        for (Direction dir : Direction.values()) {
+            BlockPos np = basePos.relative(dir);
+            if (!level.isLoaded(np)) continue;
+            if (level.getBlockEntity(np) instanceof HvConnectorBlockEntity conn && conn.getAttachedPos().equals(basePos)) {
+                if (seenEndpoints.add(np)) {
+                    queue.add(np);
+                    depth.add(d);
+                }
+            }
+        }
     }
 }

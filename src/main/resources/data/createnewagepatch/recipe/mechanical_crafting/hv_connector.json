@@ -1,0 +1,32 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "create:andesite_alloy"
+    },
+    "B": {
+      "item": "create:brass_sheet"
+    },
+    "C": {
+      "item": "create:copper_sheet"
+    },
+    "I": {
+      "item": "create:iron_sheet"
+    },
+    "Q": {
+      "item": "minecraft:white_terracotta"
+    }
+  },
+  "pattern": [
+    " C ",
+    "QBQ",
+    "IAI"
+  ],
+  "result": {
+    "count": 4,
+    "id": "createnewagepatch:hv_connector"
+  },
+  "show_notification": false
+}

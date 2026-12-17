@@ -5,6 +5,8 @@ import com.createnewagepatch.heat.FastHeatPipeBlock;
 import com.createnewagepatch.heat.FastHeatPipeBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
@@ -32,6 +34,11 @@ public final class PylonRegistry {
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, CreateNewAgePatch.MODID);
     public static final DeferredRegister<CreativeModeTab> TABS =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, CreateNewAgePatch.MODID);
+    public static final DeferredRegister<SoundEvent> SOUNDS =
+            DeferredRegister.create(Registries.SOUND_EVENT, CreateNewAgePatch.MODID);
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> HV_HUM = SOUNDS.register("hv_hum",
+            () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(CreateNewAgePatch.MODID, "hv_hum")));
 
     private static BlockBehaviour.Properties metal() {
         return BlockBehaviour.Properties.of()
@@ -45,7 +52,9 @@ public final class PylonRegistry {
 
     public static final DeferredBlock<PylonBaseBlock> PYLON_BASE = BLOCKS.register("pylon_base", () -> new PylonBaseBlock(metal()));
     public static final DeferredBlock<PylonSectionBlock> PYLON_SECTION = BLOCKS.register("pylon_section", () -> new PylonSectionBlock(metal().strength(2.5F, 6.0F)));
+    public static final DeferredBlock<PylonForkBlock> PYLON_FORK = BLOCKS.register("pylon_fork", () -> new PylonForkBlock(metal().strength(3.0F, 7.0F)));
     public static final DeferredBlock<PylonTopBlock> PYLON_TOP = BLOCKS.register("pylon_top", () -> new PylonTopBlock(metal()));
+    public static final DeferredBlock<HvConnectorBlock> HV_CONNECTOR = BLOCKS.register("hv_connector", () -> new HvConnectorBlock(metal().strength(2.5F, 6.0F)));
 
     public static final DeferredBlock<FastHeatPipeBlock> FAST_HEAT_PIPE = BLOCKS.register("fast_heat_pipe", () -> new FastHeatPipeBlock(
             BlockBehaviour.Properties.of()
@@ -58,7 +67,9 @@ public final class PylonRegistry {
 
     public static final DeferredItem<BlockItem> PYLON_BASE_ITEM = ITEMS.registerSimpleBlockItem(PYLON_BASE);
     public static final DeferredItem<BlockItem> PYLON_SECTION_ITEM = ITEMS.registerSimpleBlockItem(PYLON_SECTION);
+    public static final DeferredItem<BlockItem> PYLON_FORK_ITEM = ITEMS.registerSimpleBlockItem(PYLON_FORK);
     public static final DeferredItem<BlockItem> PYLON_TOP_ITEM = ITEMS.registerSimpleBlockItem(PYLON_TOP);
+    public static final DeferredItem<BlockItem> HV_CONNECTOR_ITEM = ITEMS.registerSimpleBlockItem(HV_CONNECTOR);
     public static final DeferredItem<BlockItem> FAST_HEAT_PIPE_ITEM = ITEMS.registerSimpleBlockItem(FAST_HEAT_PIPE);
     public static final DeferredItem<HvWireItem> HV_WIRE = ITEMS.register("hv_wire", () -> new HvWireItem(new Item.Properties().stacksTo(64)));
 
@@ -68,6 +79,9 @@ public final class PylonRegistry {
     @SuppressWarnings("DataFlowIssue")
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PylonTopBlockEntity>> PYLON_TOP_BE =
             BLOCK_ENTITIES.register("pylon_top", () -> BlockEntityType.Builder.of(PylonTopBlockEntity::new, PYLON_TOP.get()).build(null));
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<HvConnectorBlockEntity>> HV_CONNECTOR_BE =
+            BLOCK_ENTITIES.register("hv_connector", () -> BlockEntityType.Builder.of(HvConnectorBlockEntity::new, HV_CONNECTOR.get()).build(null));
 
     @SuppressWarnings("DataFlowIssue")
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FastHeatPipeBlockEntity>> FAST_HEAT_PIPE_BE =
@@ -79,7 +93,9 @@ public final class PylonRegistry {
             .displayItems((params, output) -> {
                 output.accept(PYLON_BASE_ITEM.get());
                 output.accept(PYLON_SECTION_ITEM.get());
+                output.accept(PYLON_FORK_ITEM.get());
                 output.accept(PYLON_TOP_ITEM.get());
+                output.accept(HV_CONNECTOR_ITEM.get());
                 output.accept(HV_WIRE.get());
                 output.accept(FAST_HEAT_PIPE_ITEM.get());
             })
@@ -90,13 +106,14 @@ public final class PylonRegistry {
         ITEMS.register(modBus);
         BLOCK_ENTITIES.register(modBus);
         TABS.register(modBus);
+        SOUNDS.register(modBus);
         modBus.addListener(PylonRegistry::registerCapabilities);
     }
 
     private static void registerCapabilities(RegisterCapabilitiesEvent event) {
-        // NeoForge FE capability: Create: New Age connectors find neighbours through ESL, which on NeoForge
-        // looks up Capabilities.EnergyStorage.BLOCK - so CNA connectors, FE cables and machines all plug in here.
+        // NeoForge FE capability: Create: New Age connectors, accumulators, FE cables and machines all plug in here.
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, PYLON_BASE_BE.get(), PylonBaseBlockEntity::getEnergyHandler);
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, PYLON_TOP_BE.get(), PylonTopBlockEntity::getEnergyHandler);
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, HV_CONNECTOR_BE.get(), HvConnectorBlockEntity::getEnergyHandler);
     }
 }

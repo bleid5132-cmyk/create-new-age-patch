@@ -229,33 +229,144 @@ def cube(frm, to, tex, rot=None, faces=None, up=None, down=None):
 
 
 def model_section():
+    """Slim 12x12 lattice section ([2..14] x [2..14]) matching pylon_base top collar and pylon_top bottom collar."""
     S, B = "#steel", "#brass"
     els = []
-    for x, z in [(1, 1), (13, 1), (1, 13), (13, 13)]:
-        els.append(cube([x, 0, z], [x + 2, 16, z + 2], S))
+    # Four corner posts within exact [2..14] x [2..14] bounds
+    for x, z in [(2, 2), (12.25, 2), (2, 12.25), (12.25, 12.25)]:
+        els.append(cube([x, 0, z], [x + 1.75, 16, z + 1.75], S))
+    # Top and bottom perimeter rails flush with [2..14]
     for y0, y1 in [(0, 1.5), (14.5, 16)]:
-        els.append(cube([3, y0, 1.25], [13, y1, 2.75], S))
-        els.append(cube([3, y0, 13.25], [13, y1, 14.75], S))
-        els.append(cube([1.25, y0, 3], [2.75, y1, 13], S))
-        els.append(cube([13.25, y0, 3], [14.75, y1, 13], S))
+        els.append(cube([3.75, y0, 2.2], [12.25, y1, 3.55], S))
+        els.append(cube([3.75, y0, 12.45], [12.25, y1, 13.8], S))
+        els.append(cube([2.2, y0, 3.75], [3.55, y1, 12.25], S))
+        els.append(cube([12.45, y0, 3.75], [13.8, y1, 12.25], S))
+    # Cross-bracing diagonals on all four faces
     for ang in (45, -45):
-        for z in (1.4, 13.4):
-            els.append(cube([3, 7.4, z], [13, 8.6, z + 1.2], S,
-                            rot={"angle": ang, "axis": "z", "origin": [8, 8, z + 0.6], "rescale": True}))
-        for x in (1.4, 13.4):
-            els.append(cube([x, 7.4, 3], [x + 1.2, 8.6, 13], S,
-                            rot={"angle": ang, "axis": "x", "origin": [x + 0.6, 8, 8], "rescale": True}))
-    # brass gusset bolts where the cross-braces meet
-    els.append(cube([7, 7, 1.1], [9, 9, 2.9], B))
-    els.append(cube([7, 7, 13.1], [9, 9, 14.9], B))
-    els.append(cube([1.1, 7, 7], [2.9, 9, 9], B))
-    els.append(cube([13.1, 7, 7], [14.9, 9, 9], B))
+        for z in (2.3, 12.6):
+            els.append(cube([3.5, 7.45, z], [12.5, 8.55, z + 1.1], S,
+                            rot={"angle": ang, "axis": "z", "origin": [8, 8, z + 0.55], "rescale": True}))
+        for x in (2.3, 12.6):
+            els.append(cube([x, 7.45, 3.5], [x + 1.1, 8.55, 12.5], S,
+                            rot={"angle": ang, "axis": "x", "origin": [x + 0.55, 8, 8], "rescale": True}))
+    # Brass gusset bolts at brace intersections
+    els.append(cube([7, 7, 2.0], [9, 9, 3.6], B))
+    els.append(cube([7, 7, 12.4], [9, 9, 14.0], B))
+    els.append(cube([2.0, 7, 7], [3.6, 9, 9], B))
+    els.append(cube([12.4, 7, 7], [14.0, 9, 9], B))
     return {
         "parent": "block/block",
         "render_type": "minecraft:cutout",
         "ambientocclusion": False,
         "textures": {"particle": MOD + ":block/pylon_steel", "steel": MOD + ":block/pylon_steel", "brass": MOD + ":block/pylon_brass"},
         "elements": els,
+    }
+
+
+def model_fork():
+    """Triangular Y-fork pylon section: 12x12 bottom collar flaring into left/center/right 12x12 upper mounting pads."""
+    S, D, B = "#steel", "#dark", "#brass"
+    els = [
+        # Bottom mounting collar [2..14] matching pylon_base & slim pylon_section
+        cube([2, 0, 2], [14, 2, 14], S),
+        # Lower trunk corner stubs + central spine + brass hub collar
+        cube([2, 2, 2], [3.75, 5.5, 3.75], S),
+        cube([12.25, 2, 2], [14, 5.5, 3.75], S),
+        cube([2, 2, 12.25], [3.75, 5.5, 14], S),
+        cube([12.25, 2, 12.25], [14, 5.5, 14], S),
+        cube([6, 2, 6], [10, 14, 10], D),
+        cube([5.25, 4.5, 5.25], [10.75, 6.75, 10.75], B),
+        # Three 12x12 top mounting pads (left [-14..-2], center [2..14], right [18..30]) flush under pylon_top/section
+        cube([-14, 14, 2], [-2, 16, 14], S),
+        cube([2, 14, 2], [14, 16, 14], S),
+        cube([18, 14, 2], [30, 16, 14], S),
+        # Upper horizontal girder beams tying all three pads together
+        cube([-12, 12, 2.25], [28, 14, 4.0], D),
+        cube([-12, 12, 12.0], [28, 14, 13.75], D),
+        # Transverse girder cross-ties
+        cube([-9, 12.25, 4.0], [-7, 13.75, 12.0], S),
+        cube([7, 12.25, 4.0], [9, 13.75, 12.0], S),
+        cube([23, 12.25, 4.0], [25, 13.75, 12.0], S),
+    ]
+    # Angled triangular outer diagonal legs (front & back faces) flaring from bottom collar to left & right pads
+    for z in (2.25, 12.0):
+        # Left outer diagonal leg (bottom x~3,y~2 -> top x~-10,y~14)
+        els.append(cube([-11.5, 7.25, z], [4.5, 9.0, z + 1.75], S,
+                        rot={"angle": -45, "axis": "z", "origin": [-3.5, 8.125, z + 0.875], "rescale": True}))
+        # Right outer diagonal leg (bottom x~13,y~2 -> top x~26,y~14)
+        els.append(cube([11.5, 7.25, z], [27.5, 9.0, z + 1.75], S,
+                        rot={"angle": 45, "axis": "z", "origin": [19.5, 8.125, z + 0.875], "rescale": True}))
+        # Inner triangular gusset braces from center spine up to outer arms
+        els.append(cube([-3.5, 8.75, z + 0.2], [7.5, 10.0, z + 1.55], S,
+                        rot={"angle": -45, "axis": "z", "origin": [2.0, 9.375, z + 0.875], "rescale": True}))
+        els.append(cube([8.5, 8.75, z + 0.2], [19.5, 10.0, z + 1.55], S,
+                        rot={"angle": 45, "axis": "z", "origin": [14.0, 9.375, z + 0.875], "rescale": True}))
+    # Brass gusset plates at the upper junction points
+    for x in (-9, 7, 23):
+        els.append(cube([x, 12.0, 1.9], [x + 2, 14.0, 4.1], B))
+        els.append(cube([x, 12.0, 11.9], [x + 2, 14.0, 14.1], B))
+    return {
+        "parent": "block/block",
+        "render_type": "minecraft:cutout",
+        "ambientocclusion": False,
+        "textures": {
+            "particle": MOD + ":block/pylon_steel",
+            "steel": MOD + ":block/pylon_steel",
+            "dark": MOD + ":block/pylon_steel_dark",
+            "brass": MOD + ":block/pylon_brass",
+        },
+        "elements": els,
+        "display": {
+            "gui": {"rotation": [30, 225, 0], "translation": [0, -0.5, 0], "scale": [0.34, 0.34, 0.34]},
+            "ground": {"rotation": [0, 0, 0], "translation": [0, 3, 0], "scale": [0.2, 0.2, 0.2]},
+            "fixed": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [0.36, 0.36, 0.36]},
+            "thirdperson_righthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.25, 0.25, 0.25]},
+            "firstperson_righthand": {"rotation": [0, 45, 0], "translation": [0, 0, 0], "scale": [0.3, 0.3, 0.3]},
+            "firstperson_lefthand": {"rotation": [0, 225, 0], "translation": [0, 0, 0], "scale": [0.3, 0.3, 0.3]},
+        },
+    }
+
+
+def model_hv_connector():
+    """Create-style high-voltage connector (default FACING=UP): dark steel flange, brass collar, porcelain insulator, copper clamp."""
+    S, D, B, I, C = "#steel", "#dark", "#brass", "#insulator", "#copper"
+    els = [
+        # Dark steel mounting flange on y=0..2
+        cube([3, 0, 3], [13, 2, 13], D),
+        # Four brass corner mounting bolts
+        cube([3.25, 2, 3.25], [4.75, 2.75, 4.75], B),
+        cube([11.25, 2, 3.25], [12.75, 2.75, 4.75], B),
+        cube([3.25, 2, 11.25], [4.75, 2.75, 12.75], B),
+        cube([11.25, 2, 11.25], [12.75, 2.75, 12.75], B),
+        # Steel neck + brass retaining ring
+        cube([5, 2, 5], [11, 4, 11], S),
+        cube([4.5, 4, 4.5], [11.5, 5.5, 11.5], B),
+        # Ribbed porcelain HV insulator stack
+        cube([4.5, 5.5, 4.5], [11.5, 6.75, 11.5], I),
+        cube([5.5, 6.75, 5.5], [10.5, 7.75, 10.5], I),
+        cube([4.5, 7.75, 4.5], [11.5, 9.0, 11.5], I),
+        cube([5.5, 9.0, 5.5], [10.5, 10.0, 10.5], I),
+        cube([4.5, 10.0, 4.5], [11.5, 11.25, 11.5], I),
+        # Upper brass cap + copper HV wire clamp tip
+        cube([5.5, 11.25, 5.5], [10.5, 12.5, 10.5], B),
+        cube([6.5, 12.5, 6.5], [9.5, 15.0, 9.5], C),
+        cube([6.0, 13.5, 7.0], [10.0, 14.75, 9.0], B),
+    ]
+    return {
+        "parent": "block/block",
+        "render_type": "minecraft:cutout",
+        "textures": {
+            "particle": MOD + ":block/pylon_steel_dark",
+            "steel": MOD + ":block/pylon_steel",
+            "dark": MOD + ":block/pylon_steel_dark",
+            "brass": MOD + ":block/pylon_brass",
+            "insulator": MOD + ":block/pylon_insulator",
+            "copper": MOD + ":block/pylon_copper",
+        },
+        "elements": els,
+        "display": {
+            "gui": {"rotation": [30, 225, 0], "translation": [0, 0.5, 0], "scale": [0.7, 0.7, 0.7]},
+        },
     }
 
 
@@ -335,17 +446,31 @@ def model_top():
 def gen_models():
     m = os.path.join(ASSETS, "models")
     wjson(os.path.join(m, "block", "pylon_section.json"), model_section())
+    wjson(os.path.join(m, "block", "pylon_fork.json"), model_fork())
     wjson(os.path.join(m, "block", "pylon_base.json"), model_base())
     wjson(os.path.join(m, "block", "pylon_top.json"), model_top())
-    for b in ("pylon_base", "pylon_section", "pylon_top"):
+    wjson(os.path.join(m, "block", "hv_connector.json"), model_hv_connector())
+    for b in ("pylon_base", "pylon_section", "pylon_fork", "pylon_top", "hv_connector"):
         wjson(os.path.join(m, "item", b + ".json"), {"parent": MOD + ":block/" + b})
     wjson(os.path.join(m, "item", "hv_wire.json"), {"parent": "minecraft:item/generated", "textures": {"layer0": MOD + ":item/hv_wire"}})
     bs = os.path.join(ASSETS, "blockstates")
     wjson(os.path.join(bs, "pylon_base.json"), {"variants": {"": {"model": MOD + ":block/pylon_base"}}})
     wjson(os.path.join(bs, "pylon_section.json"), {"variants": {"": {"model": MOD + ":block/pylon_section"}}})
+    wjson(os.path.join(bs, "pylon_fork.json"), {"variants": {
+        "facing=" + f: {"model": MOD + ":block/pylon_fork", **({"y": y} if y else {})}
+        for f, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270))
+    }})
     wjson(os.path.join(bs, "pylon_top.json"), {"variants": {
         "facing=" + f: {"model": MOD + ":block/pylon_top", **({"y": y} if y else {})}
         for f, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270))
+    }})
+    wjson(os.path.join(bs, "hv_connector.json"), {"variants": {
+        "facing=up": {"model": MOD + ":block/hv_connector"},
+        "facing=down": {"model": MOD + ":block/hv_connector", "x": 180},
+        "facing=north": {"model": MOD + ":block/hv_connector", "x": 90},
+        "facing=south": {"model": MOD + ":block/hv_connector", "x": 90, "y": 180},
+        "facing=east": {"model": MOD + ":block/hv_connector", "x": 90, "y": 90},
+        "facing=west": {"model": MOD + ":block/hv_connector", "x": 90, "y": 270},
     }})
 
 
@@ -374,14 +499,21 @@ def gen_data():
     wjson(os.path.join(r, "pylon_section.json"), mc_recipe(
         ["G G", "IAI", "G G"],
         {"G": "create:metal_girder", "I": "create:iron_sheet", "A": "create:andesite_alloy"}, "pylon_section", 4, False))
+    wjson(os.path.join(r, "pylon_fork.json"), mc_recipe(
+        ["G B G", " IGI ", "  G  "],
+        {"G": "create:metal_girder", "B": "create:brass_sheet", "I": "create:iron_sheet"}, "pylon_fork", 2, False))
     wjson(os.path.join(r, "pylon_top.json"), mc_recipe(
         ["QIGIQ", "C B C", "  G  "],
         {"Q": "minecraft:white_terracotta", "I": "create:iron_sheet", "G": "create:metal_girder",
          "C": "create:copper_sheet", "B": "create:brass_sheet"}, "pylon_top", 1, False))
+    wjson(os.path.join(r, "hv_connector.json"), mc_recipe(
+        [" C ", "QBQ", "IAI"],
+        {"C": "create:copper_sheet", "Q": "minecraft:white_terracotta", "B": "create:brass_sheet",
+         "I": "create:iron_sheet", "A": "create:andesite_alloy"}, "hv_connector", 4, False))
     wjson(os.path.join(r, "hv_wire.json"), mc_recipe(
         ["WSW", "WAW", "WSW"],
         {"W": "create_new_age:copper_wire", "S": "create:iron_sheet", "A": "create:andesite_alloy"}, "hv_wire", 4, False))
-    for b in ("pylon_base", "pylon_section", "pylon_top"):
+    for b in ("pylon_base", "pylon_section", "pylon_fork", "pylon_top", "hv_connector"):
         wjson(os.path.join(DATA, "loot_table", "blocks", b + ".json"), {
             "type": "minecraft:block",
             "pools": [{"rolls": 1, "bonus_rolls": 0,
@@ -389,7 +521,14 @@ def gen_data():
                        "conditions": [{"condition": "minecraft:survives_explosion"}]}],
             "random_sequence": MOD + ":blocks/" + b,
         })
-    blocks = [MOD + ":pylon_base", MOD + ":pylon_section", MOD + ":pylon_top"]
+    blocks = [
+        MOD + ":pylon_base",
+        MOD + ":pylon_section",
+        MOD + ":pylon_fork",
+        MOD + ":pylon_top",
+        MOD + ":hv_connector",
+        MOD + ":fast_heat_pipe",
+    ]
     wjson(os.path.join(RES, "data", "minecraft", "tags", "block", "mineable", "pickaxe.json"), {"replace": False, "values": blocks})
     wjson(os.path.join(RES, "data", "minecraft", "tags", "block", "needs_stone_tool.json"), {"replace": False, "values": blocks})
 
@@ -399,67 +538,79 @@ LANG = {
         "itemGroup.createnewagepatch": "Create: New Age Patch",
         "block.createnewagepatch.pylon_base": "Power Pylon Base",
         "block.createnewagepatch.pylon_section": "Power Pylon Section",
+        "block.createnewagepatch.pylon_fork": "Pylon Fork Section",
         "block.createnewagepatch.pylon_top": "Power Pylon Top",
+        "block.createnewagepatch.hv_connector": "High-Voltage Connector",
         "item.createnewagepatch.hv_wire": "High-Voltage Power Wire",
-        "createnewagepatch.hv_wire.tooltip": "Right-click two Power Pylon Tops (max %s blocks apart)",
-        "createnewagepatch.hv_wire.tooltip_selected": "First pylon: %s, %s, %s",
-        "createnewagepatch.hv_wire.first": "First pylon selected at %s, %s, %s",
-        "createnewagepatch.hv_wire.first_missing": "The first pylon no longer exists",
-        "createnewagepatch.hv_wire.other_dimension": "The first pylon is in another dimension",
-        "createnewagepatch.hv_wire.same": "Select a different pylon",
+        "createnewagepatch.hv_wire.tooltip": "Right-click two Pylon Tops or HV Connectors (max %s blocks apart)",
+        "createnewagepatch.hv_wire.tooltip_selected": "First point: %s, %s, %s",
+        "createnewagepatch.hv_wire.first": "First HV point selected at %s, %s, %s",
+        "createnewagepatch.hv_wire.first_missing": "The first HV point no longer exists",
+        "createnewagepatch.hv_wire.other_dimension": "The first HV point is in another dimension",
+        "createnewagepatch.hv_wire.same": "Select a different HV point",
         "createnewagepatch.hv_wire.too_far": "Too far: %s / %s blocks",
-        "createnewagepatch.hv_wire.already": "These pylons are already connected",
-        "createnewagepatch.hv_wire.full": "A pylon top can hold at most %s lines",
+        "createnewagepatch.hv_wire.already": "These points are already connected",
+        "createnewagepatch.hv_wire.full": "An HV endpoint can hold at most %s lines",
         "createnewagepatch.hv_wire.connected": "Power line connected (%s blocks)",
-        "createnewagepatch.hv_wire.cleared": "Pylon selection cleared",
+        "createnewagepatch.hv_wire.cleared": "HV wire selection cleared",
         "createnewagepatch.hv_wire.disconnected": "Disconnected %s power line(s)",
-        "createnewagepatch.hv_wire.no_lines": "This pylon has no power lines",
+        "createnewagepatch.hv_wire.no_lines": "No power lines connected here",
         "createnewagepatch.goggles.pylon_base.header": "Power Pylon Base:",
         "createnewagepatch.goggles.pylon_top.header": "Power Pylon Top:",
+        "createnewagepatch.goggles.hv_connector.header": "High-Voltage Connector:",
+        "createnewagepatch.goggles.hv_connector.nodes": "Network nodes: %s",
         "createnewagepatch.goggles.pylon.height": "Tower height: %s blocks",
         "createnewagepatch.goggles.pylon.top_linked": "Linked to a pylon top",
+        "createnewagepatch.goggles.pylon.tops_linked": "Linked to %s pylon tops",
         "createnewagepatch.goggles.pylon.top_missing": "No pylon top above (stack sections + a top)",
         "createnewagepatch.goggles.pylon.base_linked": "Linked to a pylon base",
         "createnewagepatch.goggles.pylon.base_missing": "No pylon base below",
-        "createnewagepatch.goggles.pylon.lines": "HV lines: %s, towers in network: %s",
+        "createnewagepatch.goggles.pylon.lines": "HV lines: %s, nodes in network: %s",
         "createnewagepatch.goggles.pylon.line_count": "HV lines: %s / %s",
         "createnewagepatch.goggles.pylon.line_entry": "-> %s, %s, %s (%s blocks)",
         "createnewagepatch.goggles.pylon.stored": "Buffer: %s / %s FE",
         "createnewagepatch.goggles.pylon.io": "In: %s FE/t, out: %s FE/t",
         "createnewagepatch.goggles.pylon.network": "Network throughput: %s FE/t",
+        "subtitles.createnewagepatch.hv_hum": "Power line hums",
     },
     "ru_ru": {
         "itemGroup.createnewagepatch": "Create: New Age Patch",
         "block.createnewagepatch.pylon_base": "Основание опоры ЛЭП",
         "block.createnewagepatch.pylon_section": "Секция опоры ЛЭП",
+        "block.createnewagepatch.pylon_fork": "Секция-развилка опоры ЛЭП",
         "block.createnewagepatch.pylon_top": "Верхушка опоры ЛЭП",
+        "block.createnewagepatch.hv_connector": "Высоковольтный коннектор ЛЭП",
         "item.createnewagepatch.hv_wire": "Провод ЛЭП",
-        "createnewagepatch.hv_wire.tooltip": "ПКМ по двум верхушкам опор ЛЭП (не дальше %s блоков)",
-        "createnewagepatch.hv_wire.tooltip_selected": "Первая опора: %s, %s, %s",
-        "createnewagepatch.hv_wire.first": "Выбрана первая опора (%s, %s, %s)",
-        "createnewagepatch.hv_wire.first_missing": "Первая опора больше не существует",
-        "createnewagepatch.hv_wire.other_dimension": "Первая опора в другом измерении",
-        "createnewagepatch.hv_wire.same": "Выберите другую опору",
+        "createnewagepatch.hv_wire.tooltip": "ПКМ по двум верхушкам опор или коннекторам ЛЭП (не дальше %s блоков)",
+        "createnewagepatch.hv_wire.tooltip_selected": "Первая точка: %s, %s, %s",
+        "createnewagepatch.hv_wire.first": "Выбрана первая точка ЛЭП (%s, %s, %s)",
+        "createnewagepatch.hv_wire.first_missing": "Первая точка ЛЭП больше не существует",
+        "createnewagepatch.hv_wire.other_dimension": "Первая точка ЛЭП в другом измерении",
+        "createnewagepatch.hv_wire.same": "Выберите другую точку ЛЭП",
         "createnewagepatch.hv_wire.too_far": "Слишком далеко: %s / %s блоков",
-        "createnewagepatch.hv_wire.already": "Эти опоры уже соединены",
-        "createnewagepatch.hv_wire.full": "К одной верхушке можно подключить не более %s линий",
-        "createnewagepatch.hv_wire.connected": "ЛЭП подключена (%s бл.)",
-        "createnewagepatch.hv_wire.cleared": "Выбор опоры сброшен",
+        "createnewagepatch.hv_wire.already": "Эти точки уже соединены",
+        "createnewagepatch.hv_wire.full": "К одной точке можно подключить не более %s линий",
+        "createnewagepatch.hv_wire.connected": "Линия ЛЭП подключена (%s бл.)",
+        "createnewagepatch.hv_wire.cleared": "Выбор точки ЛЭП сброшен",
         "createnewagepatch.hv_wire.disconnected": "Отключено линий ЛЭП: %s",
-        "createnewagepatch.hv_wire.no_lines": "У этой опоры нет линий ЛЭП",
+        "createnewagepatch.hv_wire.no_lines": "Здесь нет подключённых линий ЛЭП",
         "createnewagepatch.goggles.pylon_base.header": "Основание опоры ЛЭП:",
         "createnewagepatch.goggles.pylon_top.header": "Верхушка опоры ЛЭП:",
+        "createnewagepatch.goggles.hv_connector.header": "Высоковольтный коннектор ЛЭП:",
+        "createnewagepatch.goggles.hv_connector.nodes": "Узлов в сети: %s",
         "createnewagepatch.goggles.pylon.height": "Высота опоры: %s бл.",
         "createnewagepatch.goggles.pylon.top_linked": "Связано с верхушкой опоры",
+        "createnewagepatch.goggles.pylon.tops_linked": "Связано с верхушками опор: %s",
         "createnewagepatch.goggles.pylon.top_missing": "Нет верхушки сверху (поставьте секции и верхушку)",
         "createnewagepatch.goggles.pylon.base_linked": "Связано с основанием опоры",
         "createnewagepatch.goggles.pylon.base_missing": "Нет основания снизу",
-        "createnewagepatch.goggles.pylon.lines": "Линий ЛЭП: %s, опор в сети: %s",
+        "createnewagepatch.goggles.pylon.lines": "Линий ЛЭП: %s, узлов в сети: %s",
         "createnewagepatch.goggles.pylon.line_count": "Линий ЛЭП: %s / %s",
         "createnewagepatch.goggles.pylon.line_entry": "-> %s, %s, %s (%s бл.)",
         "createnewagepatch.goggles.pylon.stored": "Буфер: %s / %s FE",
         "createnewagepatch.goggles.pylon.io": "Вход: %s FE/t, выход: %s FE/t",
         "createnewagepatch.goggles.pylon.network": "Пропускная способность сети: %s FE/t",
+        "subtitles.createnewagepatch.hv_hum": "Гул ЛЭП",
     },
 }
 

@@ -1,0 +1,11 @@
+{
+  "hv_hum": {
+    "subtitle": "subtitles.createnewagepatch.hv_hum",
+    "sounds": [
+      {
+        "name": "createnewagepatch:hv_hum",
+        "stream": false
+      }
+    ]
+  }
+}

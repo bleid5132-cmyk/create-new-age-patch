@@ -20,8 +20,9 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 
-/** Dedicated high-voltage wire: right-click two pylon tops (max 35 blocks apart) to string a power line. */
+/** Dedicated high-voltage wire: right-click any two HV endpoints (pylon tops or HV connectors, max 35 blocks apart). */
 public class HvWireItem extends Item {
     private static final String KEY_POS = "PylonStart";
     private static final String KEY_DIM = "PylonDim";
@@ -53,13 +54,17 @@ public class HvWireItem extends Item {
         return String.format(Locale.ROOT, "%.1f", v);
     }
 
+    private static boolean isEndpointBlock(Block b) {
+        return b instanceof PylonTopBlock || b instanceof HvConnectorBlock;
+    }
+
     @Override
     public InteractionResult useOn(UseOnContext context) {
         Level level = context.getLevel();
         BlockPos pos = context.getClickedPos();
         Player player = context.getPlayer();
         ItemStack stack = context.getItemInHand();
-        if (!(level.getBlockState(pos).getBlock() instanceof PylonTopBlock)) {
+        if (!isEndpointBlock(level.getBlockState(pos).getBlock())) {
             if (player != null && player.isShiftKeyDown() && selection(stack) != null) {
                 if (!level.isClientSide) {
                     clear(stack);
@@ -70,12 +75,12 @@ public class HvWireItem extends Item {
             return InteractionResult.PASS;
         }
         if (level.isClientSide) return InteractionResult.SUCCESS;
-        if (!(level.getBlockEntity(pos) instanceof PylonTopBlockEntity here)) return InteractionResult.FAIL;
+        if (!(level.getBlockEntity(pos) instanceof IHvEndpoint here)) return InteractionResult.FAIL;
 
-        // Shift + right-click a pylon top with the wire: disconnect its lines.
+        // Shift + right-click an HV endpoint with the wire: disconnect all its lines.
         if (player != null && player.isShiftKeyDown()) {
             clear(stack);
-            PylonTopBlock.disconnectLines(level, pos, player);
+            HvConnectorBlock.disconnectLines(level, pos, player);
             return InteractionResult.CONSUME;
         }
 
@@ -94,7 +99,7 @@ public class HvWireItem extends Item {
             message(player, Component.translatable("createnewagepatch.hv_wire.same"));
             return InteractionResult.CONSUME;
         }
-        if (!level.isLoaded(start) || !(level.getBlockEntity(start) instanceof PylonTopBlockEntity first)) {
+        if (!level.isLoaded(start) || !(level.getBlockEntity(start) instanceof IHvEndpoint first)) {
             select(stack, level, pos);
             message(player, Component.translatable("createnewagepatch.hv_wire.first_missing"));
             message(player, Component.translatable("createnewagepatch.hv_wire.first", pos.getX(), pos.getY(), pos.getZ()));
@@ -110,7 +115,7 @@ public class HvWireItem extends Item {
             message(player, Component.translatable("createnewagepatch.hv_wire.already").withStyle(ChatFormatting.RED));
             return InteractionResult.CONSUME;
         }
-        if (first.getConnections().size() >= PylonNetwork.MAX_LINES_PER_TOP || here.getConnections().size() >= PylonNetwork.MAX_LINES_PER_TOP) {
+        if (first.getConnections().size() >= first.getMaxLines() || here.getConnections().size() >= here.getMaxLines()) {
             message(player, Component.translatable("createnewagepatch.hv_wire.full", PylonNetwork.MAX_LINES_PER_TOP).withStyle(ChatFormatting.RED));
             return InteractionResult.CONSUME;
         }

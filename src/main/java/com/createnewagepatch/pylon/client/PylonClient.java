@@ -14,5 +14,6 @@ public final class PylonClient {
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(PylonRegistry.PYLON_TOP_BE.get(), PylonTopRenderer::new);
+        event.registerBlockEntityRenderer(PylonRegistry.HV_CONNECTOR_BE.get(), HvConnectorRenderer::new);
     }
 }

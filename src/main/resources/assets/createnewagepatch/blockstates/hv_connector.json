@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=up": {
+      "model": "createnewagepatch:block/hv_connector"
+    },
+    "facing=down": {
+      "model": "createnewagepatch:block/hv_connector",
+      "x": 180
+    },
+    "facing=north": {
+      "model": "createnewagepatch:block/hv_connector",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "createnewagepatch:block/hv_connector",
+      "x": 90,
+      "y": 180
+    },
+    "facing=east": {
+      "model": "createnewagepatch:block/hv_connector",
+      "x": 90,
+      "y": 90
+    },
+    "facing=west": {
+      "model": "createnewagepatch:block/hv_connector",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

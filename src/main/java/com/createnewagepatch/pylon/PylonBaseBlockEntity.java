@@ -24,10 +24,11 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 
 /**
- * Energy entry/exit point of a power pylon. Energy received here (from Create: New Age connectors, generators,
- * FE cables, ...) is distributed over the whole HV network and pushed into FE receivers next to every linked base.
+ * Energy entry/exit point of a power pylon. Energy received here (from Create: New Age connectors, HV connectors,
+ * generators, FE cables, ...) is balanced over the whole HV network (pylon bases and HV connectors, including
+ * multi-top forked towers) and pushed into adjacent FE receivers.
  */
-public class PylonBaseBlockEntity extends BlockEntity implements IHaveGoggleInformation {
+public class PylonBaseBlockEntity extends BlockEntity implements IHvEnergyNode, IHaveGoggleInformation {
     public static final int CAPACITY = 100_000;
     public static final int MAX_TRANSFER = 50_000;
     /** A side that delivered energy recently is never pushed back into (stops generator/connector ping-pong). */
@@ -37,7 +38,7 @@ public class PylonBaseBlockEntity extends BlockEntity implements IHaveGoggleInfo
     private final long[] lastInputTick = new long[6];
     private final IEnergyStorage[] handlers = new IEnergyStorage[7];
 
-    private final List<BlockPos> networkBases = new ArrayList<>();
+    private final List<BlockPos> networkNodes = new ArrayList<>();
     private long seenTopology = -1;
     private int tickCounter;
     private int inputAccum;
@@ -51,6 +52,7 @@ public class PylonBaseBlockEntity extends BlockEntity implements IHaveGoggleInfo
     private int towerHeight = 1;
     private int lineCount;
     private int networkTowers = 1;
+    private int topCount;
     private boolean topLinked;
 
     public PylonBaseBlockEntity(BlockPos pos, BlockState state) {
@@ -72,6 +74,26 @@ public class PylonBaseBlockEntity extends BlockEntity implements IHaveGoggleInfo
         return networkThroughput;
     }
 
+    public boolean isActivelyTransferring() {
+        return avgInput > 0 || avgOutput > 0 || networkThroughput > 0 || inputAccum > 0 || outputAccum > 0;
+    }
+
+    @Override
+    public BlockPos getNodePos() {
+        return worldPosition;
+    }
+
+    @Override
+    public int getBufferedEnergy() {
+        return energy;
+    }
+
+    @Override
+    public int getBufferCapacity() {
+        return CAPACITY;
+    }
+
+    @Override
     public int getAvgOutput() {
         return avgOutput;
     }
@@ -149,7 +171,7 @@ public class PylonBaseBlockEntity extends BlockEntity implements IHaveGoggleInfo
             avgOutput = outputAccum / 20;
             inputAccum = 0;
             outputAccum = 0;
-            int hash = Objects.hash(energy / 250, avgInput, avgOutput, networkThroughput, towerHeight, lineCount, networkTowers, topLinked);
+            int hash = Objects.hash(energy / 250, avgInput, avgOutput, networkThroughput, towerHeight, lineCount, networkTowers, topCount, topLinked);
             if (hash != lastSyncHash) {
                 lastSyncHash = hash;
                 level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
@@ -160,37 +182,41 @@ public class PylonBaseBlockEntity extends BlockEntity implements IHaveGoggleInfo
     private void refreshNetwork() {
         if (level == null) return;
         seenTopology = PylonNetwork.version();
-        networkBases.clear();
-        BlockPos topPos = PylonNetwork.findTopAbove(level, worldPosition);
-        int sections = PylonNetwork.countSectionsAbove(level, worldPosition);
-        towerHeight = 1 + sections + (topPos != null ? 1 : 0);
-        topLinked = topPos != null;
-        lineCount = 0;
-        networkTowers = 1;
-        if (topPos != null && level.getBlockEntity(topPos) instanceof PylonTopBlockEntity top) {
-            lineCount = top.getConnections().size();
-            List<PylonTopBlockEntity> tops = PylonNetwork.collectTops(level, top);
-            networkTowers = tops.size();
-            for (PylonTopBlockEntity t : tops) {
-                BlockPos b = PylonNetwork.findBaseBelow(level, t.getBlockPos());
-                if (b != null && !networkBases.contains(b)) networkBases.add(b);
+        networkNodes.clear();
+
+        PylonNetwork.TowerInfo tower = PylonNetwork.inspectTower(level, worldPosition);
+        towerHeight = Math.max(1, tower.height());
+        topCount = tower.tops().size();
+        topLinked = topCount > 0;
+
+        int lines = 0;
+        for (BlockPos tp : tower.tops()) {
+            if (level.isLoaded(tp) && level.getBlockEntity(tp) instanceof PylonTopBlockEntity top) {
+                lines += top.getConnections().size();
             }
         }
-        if (!networkBases.contains(worldPosition)) networkBases.add(0, worldPosition);
+        for (Direction d : Direction.values()) {
+            BlockPos np = worldPosition.relative(d);
+            if (level.isLoaded(np) && level.getBlockEntity(np) instanceof HvConnectorBlockEntity conn && conn.getAttachedPos().equals(worldPosition)) {
+                lines += conn.getConnections().size();
+            }
+        }
+        lineCount = lines;
+
+        PylonNetwork.NetworkSnapshot snap = PylonNetwork.collectNetwork(level, List.of(), worldPosition);
+        networkNodes.addAll(snap.nodePositions());
+        if (!networkNodes.contains(worldPosition)) networkNodes.add(0, worldPosition);
+        networkTowers = Math.max(1, networkNodes.size());
+
         int total = 0;
-        for (BlockPos bp : networkBases) {
-            if (level.isLoaded(bp) && level.getBlockEntity(bp) instanceof PylonBaseBlockEntity b) total += b.avgOutput;
+        for (BlockPos bp : networkNodes) {
+            if (level.isLoaded(bp) && level.getBlockEntity(bp) instanceof IHvEnergyNode node) {
+                total += node.getAvgOutput();
+            }
         }
         networkThroughput = total;
     }
 
-    /**
-     * v1.2.1: real energy flow through the HV network.
-     * 1) This base pushes its own buffered FE into adjacent non-pylon FE receivers (input sides remembered).
-     * 2) Energy is moved along base -> sections -> top -> HV wire -> top -> sections -> base into the buffers of
-     *    connected network bases (and into other towers touching this base directly), from fuller bases to
-     *    emptier ones, so every base really holds the energy and can push it out or be extracted from.
-     */
     private void distribute() {
         if (level == null) return;
         int budget = Math.min(energy, MAX_TRANSFER);
@@ -210,34 +236,36 @@ public class PylonBaseBlockEntity extends BlockEntity implements IHaveGoggleInfo
         balanceNetwork();
     }
 
-    /** Bases reachable from this base: over the HV wire network, plus other towers touching this base directly. */
-    private List<PylonBaseBlockEntity> collectLinkedBases() {
-        List<PylonBaseBlockEntity> out = new ArrayList<>();
+    /** All HV nodes reachable from this base: over the HV wire network, directly attached HV connectors, plus touching towers. */
+    private List<IHvEnergyNode> collectLinkedNodes() {
+        List<IHvEnergyNode> out = new ArrayList<>();
         if (level == null) return out;
-        for (BlockPos bp : networkBases) {
-            if (bp.equals(worldPosition) || !level.isLoaded(bp)) continue;
-            if (level.getBlockEntity(bp) instanceof PylonBaseBlockEntity b && b != this && !out.contains(b)) out.add(b);
+        for (BlockPos np : networkNodes) {
+            if (np.equals(worldPosition) || !level.isLoaded(np)) continue;
+            if (level.getBlockEntity(np) instanceof IHvEnergyNode node && node != this && !out.contains(node)) {
+                out.add(node);
+            }
         }
         for (Direction d : Direction.values()) {
             BlockPos np = worldPosition.relative(d);
-            if (!level.isLoaded(np) || !PylonNetwork.isPylon(level.getBlockState(np))) continue;
-            PylonBaseBlockEntity b = PylonNetwork.resolveBase(level, np);
-            if (b != null && b != this && !out.contains(b)) out.add(b);
+            if (!level.isLoaded(np)) continue;
+            BlockState ns = level.getBlockState(np);
+            if (PylonNetwork.isPylon(ns)) {
+                PylonBaseBlockEntity b = PylonNetwork.resolveBase(level, np);
+                if (b != null && b != this && !out.contains(b)) out.add(b);
+            } else if (level.getBlockEntity(np) instanceof HvConnectorBlockEntity conn && conn.getAttachedPos().equals(worldPosition)) {
+                if (!out.contains(conn)) out.add(conn);
+            }
         }
         return out;
     }
 
-    /**
-     * Moves FE from this base into linked bases that hold less, equalising the buffers. Only a base fuller than the
-     * group average sends, and it never sends more than its surplus over the average, so energy never ping-pongs
-     * and is strictly conserved. Limited to MAX_TRANSFER FE/t per sending base.
-     */
     private void balanceNetwork() {
         if (level == null || energy <= 0) return;
-        List<PylonBaseBlockEntity> peers = collectLinkedBases();
+        List<IHvEnergyNode> peers = collectLinkedNodes();
         if (peers.isEmpty()) return;
         long sum = energy;
-        for (PylonBaseBlockEntity p : peers) sum += p.energy;
+        for (IHvEnergyNode p : peers) sum += p.getBufferedEnergy();
         int avg = (int) (sum / (peers.size() + 1));
         int budget = Math.min(MAX_TRANSFER, energy - avg);
         if (budget <= 0) return;
@@ -245,8 +273,8 @@ public class PylonBaseBlockEntity extends BlockEntity implements IHaveGoggleInfo
         int n = peers.size();
         int start = Math.floorMod(tickCounter, n);
         for (int k = 0; k < n && sent < budget; k++) {
-            PylonBaseBlockEntity p = peers.get((start + k) % n);
-            int want = Math.min(budget - sent, avg - p.energy);
+            IHvEnergyNode p = peers.get((start + k) % n);
+            int want = Math.min(budget - sent, avg - p.getBufferedEnergy());
             if (want <= 0) continue;
             int accepted = p.acceptFromNetwork(want);
             if (accepted > 0) {
@@ -260,8 +288,9 @@ public class PylonBaseBlockEntity extends BlockEntity implements IHaveGoggleInfo
         }
     }
 
-    /** Receives FE delivered through the pylon network (sections, tops, HV wires or a touching pylon). */
-    int acceptFromNetwork(int amount) {
+    /** Receives FE delivered through the pylon network (sections, forks, tops, HV wires, HV connectors or touching pylons). */
+    @Override
+    public int acceptFromNetwork(int amount) {
         int accepted = Math.min(Math.max(0, amount), CAPACITY - energy);
         if (accepted <= 0) return 0;
         energy += accepted;
@@ -278,7 +307,7 @@ public class PylonBaseBlockEntity extends BlockEntity implements IHaveGoggleInfo
             if (sent >= max) break;
             if (now - lastInputTick[d.get3DDataValue()] < INPUT_MEMORY_TICKS) continue;
             BlockPos np = worldPosition.relative(d);
-            if (!level.isLoaded(np) || PylonNetwork.isPylon(level.getBlockState(np))) continue;
+            if (!level.isLoaded(np) || PylonNetwork.isHvBlock(level.getBlockState(np))) continue;
             IEnergyStorage cap = level.getCapability(Capabilities.EnergyStorage.BLOCK, np, d.getOpposite());
             if (cap == null || !cap.canReceive()) continue;
             int accepted = cap.receiveEnergy(max - sent, false);
@@ -307,17 +336,18 @@ public class PylonBaseBlockEntity extends BlockEntity implements IHaveGoggleInfo
             avgInput = s.getInt("In");
             avgOutput = s.getInt("Out");
             networkThroughput = s.getInt("Net");
-            towerHeight = s.getInt("Height");
+            towerHeight = Math.max(1, s.getInt("Height"));
             lineCount = s.getInt("Lines");
-            networkTowers = s.getInt("Towers");
-            topLinked = s.getBoolean("Top");
+            networkTowers = Math.max(1, s.getInt("Towers"));
+            topCount = s.getInt("Tops");
+            topLinked = s.getBoolean("Linked");
         }
     }
 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = new CompoundTag();
-        tag.putInt("Energy", energy);
+        saveAdditional(tag, registries);
         CompoundTag s = new CompoundTag();
         s.putInt("In", avgInput);
         s.putInt("Out", avgOutput);
@@ -325,7 +355,8 @@ public class PylonBaseBlockEntity extends BlockEntity implements IHaveGoggleInfo
         s.putInt("Height", towerHeight);
         s.putInt("Lines", lineCount);
         s.putInt("Towers", networkTowers);
-        s.putBoolean("Top", topLinked);
+        s.putInt("Tops", topCount);
+        s.putBoolean("Linked", topLinked);
         tag.put("Sync", s);
         return tag;
     }
@@ -350,16 +381,22 @@ public class PylonBaseBlockEntity extends BlockEntity implements IHaveGoggleInfo
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
         tooltip.add(Component.literal("    ").append(Component.translatable("createnewagepatch.goggles.pylon_base.header").withStyle(ChatFormatting.WHITE)));
         int height = towerHeight;
+        int tops = topCount;
         boolean linked = topLinked;
         if (level != null) {
-            BlockPos topPos = PylonNetwork.findTopAbove(level, worldPosition);
-            linked = topPos != null;
-            height = 1 + PylonNetwork.countSectionsAbove(level, worldPosition) + (linked ? 1 : 0);
+            PylonNetwork.TowerInfo info = PylonNetwork.inspectTower(level, worldPosition);
+            height = Math.max(1, info.height());
+            tops = info.tops().size();
+            linked = tops > 0;
         }
         tooltip.add(line("createnewagepatch.goggles.pylon.height", height));
-        tooltip.add(Component.literal("    ").append(Component.translatable(linked
-                ? "createnewagepatch.goggles.pylon.top_linked" : "createnewagepatch.goggles.pylon.top_missing")
-                .withStyle(linked ? ChatFormatting.GREEN : ChatFormatting.RED)));
+        if (linked && tops > 1) {
+            tooltip.add(Component.literal("    ").append(Component.translatable("createnewagepatch.goggles.pylon.tops_linked", tops).withStyle(ChatFormatting.GREEN)));
+        } else {
+            tooltip.add(Component.literal("    ").append(Component.translatable(linked
+                    ? "createnewagepatch.goggles.pylon.top_linked" : "createnewagepatch.goggles.pylon.top_missing")
+                    .withStyle(linked ? ChatFormatting.GREEN : ChatFormatting.RED)));
+        }
         tooltip.add(line("createnewagepatch.goggles.pylon.lines", lineCount, networkTowers));
         tooltip.add(line("createnewagepatch.goggles.pylon.stored", fmt(energy), fmt(CAPACITY)));
         tooltip.add(line("createnewagepatch.goggles.pylon.io", fmt(avgInput), fmt(avgOutput)));

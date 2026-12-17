@@ -21,8 +21,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 
-/** Stores the HV lines of a pylon top (bidirectional links, persisted + synced) and forwards FE to its base. */
-public class PylonTopBlockEntity extends BlockEntity implements IHaveGoggleInformation {
+/** Stores the HV lines of a pylon top (bidirectional links to other tops or HV connectors) and forwards FE to its base. */
+public class PylonTopBlockEntity extends BlockEntity implements IHvEndpoint, IHaveGoggleInformation {
     /** Horizontal distance of each insulator from the tower axis, in blocks. */
     public static final double ARM_OFFSET = 1.0;
     /** Height of the wire clamp under the insulators, relative to the block. */
@@ -30,6 +30,7 @@ public class PylonTopBlockEntity extends BlockEntity implements IHaveGoggleInfor
 
     private final List<BlockPos> connections = new ArrayList<>();
     private int tickCounter;
+    private boolean energized;
 
     private final IEnergyStorage energyHandler = new IEnergyStorage() {
         @Nullable
@@ -81,14 +82,22 @@ public class PylonTopBlockEntity extends BlockEntity implements IHaveGoggleInfor
         return energyHandler;
     }
 
+    @Override
+    public BlockPos getEndpointPos() {
+        return worldPosition;
+    }
+
+    @Override
     public List<BlockPos> getConnections() {
         return Collections.unmodifiableList(connections);
     }
 
+    @Override
     public boolean isConnectedTo(BlockPos pos) {
         return connections.contains(pos);
     }
 
+    @Override
     public boolean addConnection(BlockPos pos) {
         if (pos.equals(worldPosition) || connections.contains(pos)) return false;
         connections.add(pos.immutable());
@@ -96,18 +105,20 @@ public class PylonTopBlockEntity extends BlockEntity implements IHaveGoggleInfor
         return true;
     }
 
+    @Override
     public boolean removeConnection(BlockPos pos) {
         boolean removed = connections.remove(pos);
         if (removed) changed();
         return removed;
     }
 
-    /** Removes all lines and the reverse links on the remote tops. Returns the number of removed lines. */
+    /** Removes all lines and the reverse links on any remote HV endpoint (top or connector). Returns the number of removed lines. */
+    @Override
     public int disconnectAll() {
         int n = connections.size();
         if (n == 0) return 0;
         for (BlockPos remote : new ArrayList<>(connections)) {
-            if (level != null && level.isLoaded(remote) && level.getBlockEntity(remote) instanceof PylonTopBlockEntity other) {
+            if (level != null && level.isLoaded(remote) && level.getBlockEntity(remote) instanceof IHvEndpoint other) {
                 other.removeConnection(worldPosition);
             }
         }
@@ -116,24 +127,53 @@ public class PylonTopBlockEntity extends BlockEntity implements IHaveGoggleInfor
         return n;
     }
 
+    @Override
+    public boolean isEnergized() {
+        return energized && !connections.isEmpty();
+    }
+
+    @Override
+    public Vec3 getWireAnchor(Vec3 towards) {
+        Vec3[] pts = insulatorPoints(worldPosition, getFacing());
+        return pts[0].distanceToSqr(towards) <= pts[1].distanceToSqr(towards) ? pts[0] : pts[1];
+    }
+
     private void changed() {
         setChanged();
         PylonNetwork.bump();
         if (level != null && !level.isClientSide) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_ALL);
     }
 
-    /** Periodically drops links whose remote top no longer exists or no longer links back (already refunded). */
+    /** Periodically drops broken links and syncs energized state (for hum sound & wire sparks) to clients. */
     public void serverTick() {
-        if (level == null || ++tickCounter % 40 != 0 || connections.isEmpty()) return;
-        boolean any = false;
-        for (BlockPos remote : new ArrayList<>(connections)) {
-            if (!level.isLoaded(remote)) continue;
-            if (!(level.getBlockEntity(remote) instanceof PylonTopBlockEntity other) || !other.isConnectedTo(worldPosition)) {
-                connections.remove(remote);
-                any = true;
+        if (level == null) return;
+        tickCounter++;
+        if (tickCounter % 40 == 0 && !connections.isEmpty()) {
+            boolean any = false;
+            for (BlockPos remote : new ArrayList<>(connections)) {
+                if (!level.isLoaded(remote)) continue;
+                if (!(level.getBlockEntity(remote) instanceof IHvEndpoint other) || !other.isConnectedTo(worldPosition)) {
+                    connections.remove(remote);
+                    any = true;
+                }
+            }
+            if (any) changed();
+        }
+        if (tickCounter % 10 == 0) {
+            boolean now = false;
+            if (!connections.isEmpty()) {
+                PylonBaseBlockEntity base = PylonNetwork.baseOf(level, worldPosition);
+                if (base != null) {
+                    now = base.isActivelyTransferring();
+                } else {
+                    now = PylonNetwork.isEndpointNetworkActive(level, worldPosition);
+                }
+            }
+            if (now != energized) {
+                energized = now;
+                level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
             }
         }
-        if (any) changed();
     }
 
     /** World positions of the two insulator clamps (left, right) of a pylon top. */
@@ -171,12 +211,14 @@ public class PylonTopBlockEntity extends BlockEntity implements IHaveGoggleInfor
             BlockPos p = BlockPos.of(l);
             if (!p.equals(worldPosition) && !connections.contains(p)) connections.add(p);
         }
+        if (tag.contains("Energized")) energized = tag.getBoolean("Energized");
     }
 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = new CompoundTag();
         saveAdditional(tag, registries);
+        tag.putBoolean("Energized", energized);
         return tag;
     }
 
@@ -194,15 +236,17 @@ public class PylonTopBlockEntity extends BlockEntity implements IHaveGoggleInfor
         PylonBaseBlockEntity base = null;
         int height = 1;
         if (level != null) {
-            BlockPos b = PylonNetwork.findBaseBelow(level, worldPosition);
-            height = 1 + PylonNetwork.countSectionsBelow(level, worldPosition) + (b != null ? 1 : 0);
-            if (b != null && level.getBlockEntity(b) instanceof PylonBaseBlockEntity be) base = be;
+            PylonNetwork.TowerInfo info = PylonNetwork.inspectTower(level, worldPosition);
+            height = Math.max(1, info.height());
+            if (!info.bases().isEmpty() && level.getBlockEntity(info.bases().get(0)) instanceof PylonBaseBlockEntity be) {
+                base = be;
+            }
         }
         tooltip.add(PylonBaseBlockEntity.line("createnewagepatch.goggles.pylon.height", height));
         tooltip.add(Component.literal("    ").append(Component.translatable(base != null
                 ? "createnewagepatch.goggles.pylon.base_linked" : "createnewagepatch.goggles.pylon.base_missing")
                 .withStyle(base != null ? ChatFormatting.GREEN : ChatFormatting.RED)));
-        tooltip.add(PylonBaseBlockEntity.line("createnewagepatch.goggles.pylon.line_count", connections.size(), PylonNetwork.MAX_LINES_PER_TOP));
+        tooltip.add(PylonBaseBlockEntity.line("createnewagepatch.goggles.pylon.line_count", connections.size(), getMaxLines()));
         int shown = 0;
         for (BlockPos remote : connections) {
             if (shown++ >= 6) break;

@@ -9,9 +9,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** Stackable steel lattice truss: every section makes the tower one block taller and conducts energy vertically. */
+/** Stackable steel lattice truss: matches the 12x12 upper collar of the pylon base and conducts energy vertically. */
 public class PylonSectionBlock extends Block implements IWrenchable {
-    private static final VoxelShape SHAPE = Block.box(1, 0, 1, 15, 16, 15);
+    private static final VoxelShape SHAPE = Block.box(2, 0, 2, 14, 16, 14);
 
     public PylonSectionBlock(Properties properties) {
         super(properties);

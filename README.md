@@ -186,3 +186,12 @@ The jar is written to `build/libs/`. Pushing to `main` builds the mod in GitHub 
 - В Create: New Age тепло идёт только усреднением с соседями раз в секунду (≈1 блок/с), поэтому от верхних стержней до двигателя Стирлинга оно доходит с большой задержкой. Сплошная линия быстрых труб **каждый тик** забирает тепло у более горячих соседей (вентиляция реактора, стержни, нагреватели, обычные трубы), отдаёт более холодным (двигатель Стирлинга и т.д.) и выравнивает температуру по всей линии (до 128 труб). Тепло строго сохраняется — ничего не дублируется.
 - Двигатель Стирлинга принимает тепло только **снизу** — ставьте трубу прямо под ним.
 - Рецепт на механическом сборщике (4 шт.): `BSDSB / HPRPH / BSCSB` — латунный лист, перезаряженный золотой лист, перезаряженный алмаз, тепловая труба CNA, точный механизм, огненный стержень, медный блок.
+
+## v1.2.2 — HV Connector, Slim Pylon Sections & Pylon Fork Section
+
+- **High-Voltage Connector** (`createnewagepatch:hv_connector` / «Высоковольтный коннектор ЛЭП»): dedicated Create-style HV connector mountable on any of the 6 faces of a Carbon Energy Storage, pylon base, generator, or FE machine. Connects via `hv_wire` to pylon tops and other HV connectors (up to 35 blocks, up to 8 wires) with full bidirectional FE balancing (`100 000 FE` buffer, `50 000 FE/t`), catenary wire rendering, and goggles telemetry.
+  - Mechanical Crafting (4x): ` C  / QBQ / IAI` (copper sheet, white terracotta, brass sheet, iron sheet, andesite alloy).
+- **Slimmer Pylon Sections** (`createnewagepatch:pylon_section`): slimmed from `14×14` to `12×12` pixels (`[2..14]`) so stacked sections align flush with the `12×12` upper collar of `pylon_base` and lower collar of `pylon_top`.
+- **Pylon Fork Section** (`createnewagepatch:pylon_fork` / «Секция-развилка опоры ЛЭП»): triangular Y-fork truss section (horizontal `FACING`, rotatable with Create wrench) with a `12×12` bottom collar and three `12×12` top mounting pads (left, center, right) so a single tower can branch into 2 or 3 `pylon_top` heads (or extended section arms) sharing one base with zero energy breaks.
+  - Mechanical Crafting (2x): `G B G /  IGI  /   G  ` (metal girder, brass sheet, iron sheet).
+- **Subtle Electrical Hum & Traveling Wire Sparks:** energized HV lines (only while FE is actively flowing) emit a soft, non-intrusive 50/100/150Hz electrical-panel hum (`createnewagepatch:hv_hum`, smooth fade-in/out) and display delicate pale cyan/blue-white electrical pulses and brief micro-sparks gliding along the sagging wires; completely silent and static when idle.
