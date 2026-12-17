@@ -228,6 +228,16 @@ The jar is written to `build/libs/`. Pushing to `main` builds the mod in GitHub 
   - **Power Line Transformer** (`pylon_transformer`) receives FE from a connected **Power Line Wire** (top insulator bushing, single sagging wire with continuous per-tick glow and hum) or from an adjacent Connector / Pylon Base, and outputs standard FE on its horizontal and bottom faces.
 - Crafted in the Create **Mechanical Crafter** (` H / BWB / ICI ` — Power Line Connector, Brass Sheets, Copper Wire, Iron Sheets, Block of Copper).
 
+## v1.2.7 — Seamless Dynamic Junction: Power Pylon Base + Power Line Connector
+- **Power Pylon Base** (`createnewagepatch:pylon_base`) now has six hidden connection flags (`conn_north/south/east/west/up/down`, default `false`). When a **Power Line Connector** is mounted on a face, the base adds connecting geometry on that face: on the sides a stepped steel shroud with corner gussets and brass bolted lugs grows out of the base body to the block boundary; on top, brass corner brackets and a copper band clamp the top collar. With no connector attached the base looks exactly as before.
+- **Power Line Connector** (`createnewagepatch:hv_connector`) gets an `attached_to_base` flag. When mounted on a pylon base it uses a seamless variant whose 12×12 `[2..14]×[2..14]` steel collar starts exactly at the block boundary with the same cross-section, materials and textures as the base-side shroud, so both blocks read as one continuous structure with no gap or step. Mounted on accumulators, machines, transformers or walls it keeps its previous model.
+- Bases and connectors built in older versions are upgraded automatically.
+
+### По-русски (v1.2.7)
+- **Основание опоры ЛЭП** теперь определяет, установлен ли на его грани **Коннектор ЛЭП**. При подключении на этой грани появляются соединительные грани: сбоку ступенчатый стальной кожух с угловыми косынками и латунными накладками вырастает из корпуса основания до границы блока, сверху — латунные угловые скобы и медный поясок. Без коннектора основание выглядит точно как раньше.
+- **Коннектор ЛЭП**, установленный на основание опоры, использует бесшовную модель: его стальной воротник 12×12 `[2..14]×[2..14]` начинается ровно на границе блока с тем же сечением и текстурами, что и кожух основания, поэтому оба блока читаются как единая конструкция без зазора и ступеньки. На аккумуляторах, машинах, трансформаторах и стенах коннектор сохраняет прежнюю модель.
+- Уже построенные основания и коннекторы обновляются автоматически.
+
 ## v1.2.6 — Consumer-Directed Wire Flow Animation
 
 - Wire electricity flow animation now moves strictly **toward the energy consumer** on **both** parallel wires of pylon-to-pylon spans as well as single wires on Power Line Connectors and Power Line Transformers.

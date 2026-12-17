@@ -14,6 +14,7 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.Mirror;
@@ -24,6 +25,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -36,6 +38,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  */
 public class HvConnectorBlock extends Block implements EntityBlock, IWrenchable {
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
+    /** True when the connector is mounted on a face of a {@link PylonBaseBlock}; selects the seamless base model. */
+    public static final BooleanProperty ATTACHED_TO_BASE = BooleanProperty.create("attached_to_base");
 
     private static final VoxelShape SHAPE_UP = Shapes.or(
             Block.box(1, 0, 1, 15, 1.25, 15),
@@ -70,17 +74,44 @@ public class HvConnectorBlock extends Block implements EntityBlock, IWrenchable 
 
     public HvConnectorBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.UP));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.UP).setValue(ATTACHED_TO_BASE, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING);
+        builder.add(FACING, ATTACHED_TO_BASE);
     }
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return defaultBlockState().setValue(FACING, context.getClickedFace());
+        BlockState state = defaultBlockState().setValue(FACING, context.getClickedFace());
+        return state.setValue(ATTACHED_TO_BASE, isOnPylonBase(state, context.getLevel(), context.getClickedPos()));
+    }
+
+    /** True if the block the connector is mounted on (behind its FACING) is a Power Pylon Base. */
+    public static boolean isOnPylonBase(BlockState state, BlockGetter level, BlockPos pos) {
+        Direction facing = state.getValue(FACING);
+        return level.getBlockState(pos.relative(facing.getOpposite())).getBlock() instanceof PylonBaseBlock;
+    }
+
+    /** Re-syncs {@code attached_to_base} (also upgrades connectors saved before v1.2.7). Called from the server tick. */
+    public static void refreshAttachment(Level level, BlockPos pos) {
+        if (level.isClientSide) return;
+        BlockState state = level.getBlockState(pos);
+        if (!(state.getBlock() instanceof HvConnectorBlock)) return;
+        boolean attached = isOnPylonBase(state, level, pos);
+        if (state.getValue(ATTACHED_TO_BASE) != attached) {
+            level.setBlock(pos, state.setValue(ATTACHED_TO_BASE, attached), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    @Override
+    protected BlockState updateShape(BlockState state, Direction direction, BlockState neighbourState,
+                                     LevelAccessor level, BlockPos pos, BlockPos neighbourPos) {
+        if (direction == state.getValue(FACING).getOpposite()) {
+            return state.setValue(ATTACHED_TO_BASE, neighbourState.getBlock() instanceof PylonBaseBlock);
+        }
+        return state;
     }
 
     @Override

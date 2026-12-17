@@ -446,6 +446,103 @@ def model_base():
     }
 
 
+BASE_TEXTURES = {
+    "particle": MOD + ":block/pylon_base_side", "side": MOD + ":block/pylon_base_side",
+    "top": MOD + ":block/pylon_base_top", "bottom": MOD + ":block/pylon_base_bottom",
+    "steel": MOD + ":block/pylon_steel", "dark": MOD + ":block/pylon_steel_dark",
+    "copper": MOD + ":block/pylon_copper", "brass": MOD + ":block/pylon_brass",
+}
+
+# Cross-section shared by every junction piece exactly at the block boundary: 12x12 steel collar [2..14] x [2..14].
+JUNCTION = (2, 14)
+
+
+def model_base_connector_side():
+    """Connecting geometry added to the NORTH face of pylon_base when a Power Line Connector is mounted there
+    (rotated by y=90/180/270 for east/south/west). A stepped steel shroud grows out of the base's dark core
+    (z = 5) and lattice legs toward the block boundary z = 0, ending in a 12x12 [2..14]x[2..14] collar whose
+    north end-cap is omitted (it is hidden inside the seam). The connector's hv_connector_base variant starts
+    with the identical 12x12 collar, so both blocks read as one continuous housing."""
+    S, D, B, C = "#steel", "#dark", "#brass", "#copper"
+    els = [
+        # Inner dark-steel neck leaving the base core [5..11]
+        cube([4.5, 4.5, 3.5], [11.5, 11.5, 5.0], D),
+        # Middle stepped steel shroud
+        cube([3, 3, 2], [13, 13, 3.5], S),
+        # Outer 12x12 collar reaching the boundary z = 0 (end-cap omitted)
+        cube([2, 2, 0], [14, 14, 2], S, faces=["south", "east", "west", "up", "down"]),
+        # Copper band echoing the base's copper ring, wrapped around the middle shroud
+        cube([2.75, 6.75, 1.9], [13.25, 9.25, 3.6], C),
+        # Four steel corner gusset ribs on the collar
+        cube([2, 2, 0], [4, 4, 2.5], S, faces=["south", "east", "west", "up", "down"]),
+        cube([12, 2, 0], [14, 4, 2.5], S, faces=["south", "east", "west", "up", "down"]),
+        cube([2, 12, 0], [4, 14, 2.5], S, faces=["south", "east", "west", "up", "down"]),
+        cube([12, 12, 0], [14, 14, 2.5], S, faces=["south", "east", "west", "up", "down"]),
+        # Brass bolted trim lugs on the four collar sides (echoing the base's brass terminal lugs)
+        cube([6.5, 1.75, 0.25], [9.5, 3.25, 1.9], B),
+        cube([6.5, 12.75, 0.25], [9.5, 14.25, 1.9], B),
+        cube([1.75, 6.5, 0.25], [3.25, 9.5, 1.9], B),
+        cube([12.75, 6.5, 0.25], [14.25, 9.5, 1.9], B),
+    ]
+    return {"parent": "block/block", "render_type": "minecraft:cutout", "textures": dict(BASE_TEXTURES), "elements": els}
+
+
+def model_base_connector_up():
+    """Top adapter: the base's top collar [2..14]x[2..14] already reaches y = 16, so this only adds four brass
+    corner brackets and a copper band on the collar sides that visually clamp it to a connector mounted on top."""
+    B, C = "#brass", "#copper"
+    els = []
+    for x, z in [(1.75, 1.75), (12.25, 1.75), (1.75, 12.25), (12.25, 12.25)]:
+        els.append(cube([x, 13.75, z], [x + 2, 15.75, z + 2], B))
+    els.append(cube([4.5, 14.25, 1.75], [11.5, 15.25, 2.0], C))
+    els.append(cube([4.5, 14.25, 14.0], [11.5, 15.25, 14.25], C))
+    els.append(cube([1.75, 14.25, 4.5], [2.0, 15.25, 11.5], C))
+    els.append(cube([14.0, 14.25, 4.5], [14.25, 15.25, 11.5], C))
+    return {"parent": "block/block", "render_type": "minecraft:cutout", "textures": dict(BASE_TEXTURES), "elements": els}
+
+
+def model_base_connector_down():
+    """Bottom adapter: a 12x12 steel sleeve inside the solid [0..16] plinth (y 0..3). It is fully enclosed by the
+    plinth, so the base looks unchanged from outside, while its footprint matches the 12x12 seam cross-section."""
+    els = [cube([2, 0.01, 2], [14, 2.99, 14], "#steel", faces=["up"])]
+    return {"parent": "block/block", "render_type": "minecraft:cutout", "textures": dict(BASE_TEXTURES), "elements": els}
+
+
+def model_hv_connector_base():
+    """Seamless Power Line Connector variant used when attached_to_base=true (default orientation FACING=UP).
+    Starts at y = 0 with the same 12x12 [2..14]x[2..14] steel collar (down end-cap omitted) that the pylon base
+    junction pieces end with, with steel corner gussets and brass trim lugs continuing the base-side shroud,
+    then steps through the dark-steel neck into the unchanged copper collar, ribbed porcelain insulator and
+    copper wire clamp (tip centre y = 14.375, so the wire anchor is identical to the standalone connector)."""
+    S, D, B, I, C = "#steel", "#dark", "#brass", "#insulator", "#copper"
+    els = [
+        # 12x12 steel collar continuing the base junction (no bottom cap)
+        cube([2, 0, 2], [14, 2.5, 14], S, up="#base_top", faces=["north", "south", "east", "west", "up"]),
+        # Four steel corner gusset ribs aligned with the base-side gussets
+        cube([2, 2.5, 2], [4, 4.0, 4], S),
+        cube([12, 2.5, 2], [14, 4.0, 4], S),
+        cube([2, 2.5, 12], [4, 4.0, 14], S),
+        cube([12, 2.5, 12], [14, 4.0, 14], S),
+        # Brass bolted trim lugs aligned with the base-side lugs
+        cube([6.5, 0.25, 1.75], [9.5, 1.75, 3.25], B),
+        cube([6.5, 0.25, 12.75], [9.5, 1.75, 14.25], B),
+        cube([1.75, 0.25, 6.5], [3.25, 1.75, 9.5], B),
+        cube([12.75, 0.25, 6.5], [14.25, 1.75, 9.5], B),
+        # Stepped dark-steel neck
+        cube([3, 2.5, 3], [13, 3.75, 13], D),
+    ]
+    # Everything from the copper busbar collar upward is identical to the standalone connector.
+    standalone = model_hv_connector()["elements"]
+    els.extend(standalone[11:])
+    return {
+        "parent": "block/block",
+        "render_type": "minecraft:cutout",
+        "textures": dict(model_hv_connector()["textures"]),
+        "elements": els,
+        "display": model_hv_connector()["display"],
+    }
+
+
 def model_top():
     S, D, B, I = "#steel", "#dark", "#brass", "#insulator"
     els = [
@@ -557,11 +654,21 @@ def gen_models():
     wjson(os.path.join(m, "block", "pylon_top.json"), model_top())
     wjson(os.path.join(m, "block", "hv_connector.json"), model_hv_connector())
     wjson(os.path.join(m, "block", "pylon_transformer.json"), model_transformer())
+    wjson(os.path.join(m, "block", "pylon_base_connector_side.json"), model_base_connector_side())
+    wjson(os.path.join(m, "block", "pylon_base_connector_up.json"), model_base_connector_up())
+    wjson(os.path.join(m, "block", "pylon_base_connector_down.json"), model_base_connector_down())
+    wjson(os.path.join(m, "block", "hv_connector_base.json"), model_hv_connector_base())
     for b in ("pylon_base", "pylon_section", "pylon_fork", "pylon_top", "hv_connector", "pylon_transformer"):
         wjson(os.path.join(m, "item", b + ".json"), {"parent": MOD + ":block/" + b})
     wjson(os.path.join(m, "item", "hv_wire.json"), {"parent": "minecraft:item/generated", "textures": {"layer0": MOD + ":item/hv_wire"}})
     bs = os.path.join(ASSETS, "blockstates")
-    wjson(os.path.join(bs, "pylon_base.json"), {"variants": {"": {"model": MOD + ":block/pylon_base"}}})
+    base_parts = [{"apply": {"model": MOD + ":block/pylon_base"}}]
+    for d, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
+        base_parts.append({"when": {"conn_" + d: "true"},
+                           "apply": {"model": MOD + ":block/pylon_base_connector_side", **({"y": y} if y else {})}})
+    base_parts.append({"when": {"conn_up": "true"}, "apply": {"model": MOD + ":block/pylon_base_connector_up"}})
+    base_parts.append({"when": {"conn_down": "true"}, "apply": {"model": MOD + ":block/pylon_base_connector_down"}})
+    wjson(os.path.join(bs, "pylon_base.json"), {"multipart": base_parts})
     wjson(os.path.join(bs, "pylon_section.json"), {"variants": {"": {"model": MOD + ":block/pylon_section"}}})
     wjson(os.path.join(bs, "pylon_fork.json"), {"variants": {
         "facing=" + f: {"model": MOD + ":block/pylon_fork", **({"y": y} if y else {})}
@@ -575,14 +682,12 @@ def gen_models():
         "facing=" + f: {"model": MOD + ":block/pylon_transformer", **({"y": y} if y else {})}
         for f, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270))
     }})
-    wjson(os.path.join(bs, "hv_connector.json"), {"variants": {
-        "facing=up": {"model": MOD + ":block/hv_connector"},
-        "facing=down": {"model": MOD + ":block/hv_connector", "x": 180},
-        "facing=north": {"model": MOD + ":block/hv_connector", "x": 90},
-        "facing=south": {"model": MOD + ":block/hv_connector", "x": 90, "y": 180},
-        "facing=east": {"model": MOD + ":block/hv_connector", "x": 90, "y": 90},
-        "facing=west": {"model": MOD + ":block/hv_connector", "x": 90, "y": 270},
-    }})
+    hv_variants = {}
+    for attached, mdl in (("false", "hv_connector"), ("true", "hv_connector_base")):
+        for f, rot in (("up", {}), ("down", {"x": 180}), ("north", {"x": 90}),
+                       ("south", {"x": 90, "y": 180}), ("east", {"x": 90, "y": 90}), ("west", {"x": 90, "y": 270})):
+            hv_variants["attached_to_base=" + attached + ",facing=" + f] = {"model": MOD + ":block/" + mdl, **rot}
+    wjson(os.path.join(bs, "hv_connector.json"), {"variants": hv_variants})
 
 
 # ------------------------------------------------------------------ data

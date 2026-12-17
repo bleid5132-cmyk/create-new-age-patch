@@ -1,28 +1,54 @@
 {
   "variants": {
-    "facing=up": {
+    "attached_to_base=false,facing=up": {
       "model": "createnewagepatch:block/hv_connector"
     },
-    "facing=down": {
+    "attached_to_base=false,facing=down": {
       "model": "createnewagepatch:block/hv_connector",
       "x": 180
     },
-    "facing=north": {
+    "attached_to_base=false,facing=north": {
       "model": "createnewagepatch:block/hv_connector",
       "x": 90
     },
-    "facing=south": {
+    "attached_to_base=false,facing=south": {
       "model": "createnewagepatch:block/hv_connector",
       "x": 90,
       "y": 180
     },
-    "facing=east": {
+    "attached_to_base=false,facing=east": {
       "model": "createnewagepatch:block/hv_connector",
       "x": 90,
       "y": 90
     },
-    "facing=west": {
+    "attached_to_base=false,facing=west": {
       "model": "createnewagepatch:block/hv_connector",
+      "x": 90,
+      "y": 270
+    },
+    "attached_to_base=true,facing=up": {
+      "model": "createnewagepatch:block/hv_connector_base"
+    },
+    "attached_to_base=true,facing=down": {
+      "model": "createnewagepatch:block/hv_connector_base",
+      "x": 180
+    },
+    "attached_to_base=true,facing=north": {
+      "model": "createnewagepatch:block/hv_connector_base",
+      "x": 90
+    },
+    "attached_to_base=true,facing=south": {
+      "model": "createnewagepatch:block/hv_connector_base",
+      "x": 90,
+      "y": 180
+    },
+    "attached_to_base=true,facing=east": {
+      "model": "createnewagepatch:block/hv_connector_base",
+      "x": 90,
+      "y": 90
+    },
+    "attached_to_base=true,facing=west": {
+      "model": "createnewagepatch:block/hv_connector_base",
       "x": 90,
       "y": 270
     }

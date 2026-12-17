@@ -1,0 +1,39 @@
+{
+  "parent": "block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "createnewagepatch:block/pylon_base_side",
+    "side": "createnewagepatch:block/pylon_base_side",
+    "top": "createnewagepatch:block/pylon_base_top",
+    "bottom": "createnewagepatch:block/pylon_base_bottom",
+    "steel": "createnewagepatch:block/pylon_steel",
+    "dark": "createnewagepatch:block/pylon_steel_dark",
+    "copper": "createnewagepatch:block/pylon_copper",
+    "brass": "createnewagepatch:block/pylon_brass"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        0.01,
+        2
+      ],
+      "to": [
+        14,
+        2.99,
+        14
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            2,
+            2,
+            14,
+            14
+          ],
+          "texture": "#steel"
+        }
+      }
+    }
+  ]
+}

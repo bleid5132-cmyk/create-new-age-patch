@@ -260,6 +260,8 @@ public class HvConnectorBlockEntity extends BlockEntity implements IHvEndpoint, 
     public void serverTick() {
         if (level == null) return;
         tickCounter++;
+        // Keep the seamless pylon-base junction flag in sync (also upgrades connectors saved before v1.2.7).
+        if (tickCounter % 2 == 0) HvConnectorBlock.refreshAttachment(level, worldPosition);
         if (tickCounter % 40 == 0 && !connections.isEmpty()) pruneBrokenLinks();
         if (seenTopology != PylonNetwork.version()) refreshNetwork();
         distribute();

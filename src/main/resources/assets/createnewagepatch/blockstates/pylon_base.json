@@ -1,7 +1,60 @@
 {
-  "variants": {
-    "": {
-      "model": "createnewagepatch:block/pylon_base"
+  "multipart": [
+    {
+      "apply": {
+        "model": "createnewagepatch:block/pylon_base"
+      }
+    },
+    {
+      "when": {
+        "conn_north": "true"
+      },
+      "apply": {
+        "model": "createnewagepatch:block/pylon_base_connector_side"
+      }
+    },
+    {
+      "when": {
+        "conn_east": "true"
+      },
+      "apply": {
+        "model": "createnewagepatch:block/pylon_base_connector_side",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "conn_south": "true"
+      },
+      "apply": {
+        "model": "createnewagepatch:block/pylon_base_connector_side",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "conn_west": "true"
+      },
+      "apply": {
+        "model": "createnewagepatch:block/pylon_base_connector_side",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "conn_up": "true"
+      },
+      "apply": {
+        "model": "createnewagepatch:block/pylon_base_connector_up"
+      }
+    },
+    {
+      "when": {
+        "conn_down": "true"
+      },
+      "apply": {
+        "model": "createnewagepatch:block/pylon_base_connector_down"
+      }
     }
-  }
+  ]
 }

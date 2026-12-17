@@ -172,6 +172,8 @@ public class PylonBaseBlockEntity extends BlockEntity implements IHvEnergyNode, 
     public void serverTick() {
         if (level == null) return;
         tickCounter++;
+        // Keep the dynamic connector-junction flags in sync (also upgrades bases saved before v1.2.7).
+        if (tickCounter == 1 || tickCounter % 20 == 0) PylonBaseBlock.refreshConnections(level, worldPosition);
         if (seenTopology != PylonNetwork.version()) refreshNetwork();
         distribute();
         if (tickCounter % 20 == 0) {
