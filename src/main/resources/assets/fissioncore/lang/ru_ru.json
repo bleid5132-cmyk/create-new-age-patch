@@ -99,5 +99,10 @@
   "fissioncore.gui.state.stopped_rs": "ОСТАНОВЛЕН (СТОП)",
   "fissioncore.state.manual": "РУЧНОЙ",
   "fissioncore.state.auto": "АВТО (REDSTONE)",
-  "fissioncore.goggles.rod_count": "Стержней реактора: %s"
+  "fissioncore.goggles.rod_count": "Стержней реактора: %s",
+  "fissioncore.goggles.heat_pipe": "Тепловая труба",
+  "fissioncore.goggles.temperature": "Температура: %s °C",
+  "fissioncore.goggles.throughput": "Тепловой поток: %s HU/s",
+  "fissioncore.goggles.water_cooling": "Охлаждение водой: %s HU/s",
+  "fissioncore.goggles.windowed": "Стеклянное окно (переключается ключом)"
 }

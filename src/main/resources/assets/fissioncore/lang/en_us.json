@@ -99,5 +99,10 @@
   "fissioncore.gui.state.stopped_rs": "STOPPED (STOP)",
   "fissioncore.state.manual": "MANUAL",
   "fissioncore.state.auto": "AUTO (REDSTONE)",
-  "fissioncore.goggles.rod_count": "Reactor rods: %s"
+  "fissioncore.goggles.rod_count": "Reactor rods: %s",
+  "fissioncore.goggles.heat_pipe": "Heat Pipe",
+  "fissioncore.goggles.temperature": "Temperature: %s °C",
+  "fissioncore.goggles.throughput": "Heat throughput: %s HU/s",
+  "fissioncore.goggles.water_cooling": "Water cooling: %s HU/s",
+  "fissioncore.goggles.windowed": "Glass window (wrench to toggle)"
 }

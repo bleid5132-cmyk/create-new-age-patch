@@ -22,5 +22,6 @@ public final class FissionCoreClient {
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(ModBlockEntities.REACTOR.get(), ReactorControllerRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.HEAT_PIPE.get(), HeatPipeRenderer::new);
     }
 }

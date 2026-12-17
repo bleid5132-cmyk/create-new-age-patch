@@ -19,8 +19,21 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import java.util.List;
 
-public class HeatPipeBlockEntity extends BlockEntity implements IHeatNode, IStatusProvider {
+public class HeatPipeBlockEntity extends BlockEntity implements IHeatNode, IStatusProvider, IHaveGoggleInformation {
+    /** Client sync thresholds: only send when the visible values really changed (light network traffic). */
+    private static final double SYNC_TEMP_DELTA = 4.0;
+    private static final double SYNC_FLOW_DELTA = 4.0;
+    private double syncedTemperature = Double.NaN;
+    private double syncedThroughput = Double.NaN;
+    private double syncedCooling = Double.NaN;
+    private int syncCooldown;
+    private boolean connectionsChecked;
     private double temperature = ReactorPhysics.AMBIENT_TEMPERATURE;
     private double throughputAccumulator;
     private double lastThroughput;
@@ -33,7 +46,15 @@ public class HeatPipeBlockEntity extends BlockEntity implements IHeatNode, IStat
     }
 
     public void serverTick() {
-        if (level == null || !ThermalNetwork.isThermalTick(level)) return;
+        if (level == null) return;
+        if (!connectionsChecked) {
+            // Repairs pipes saved by <=0.2.0 (boolean sides) and picks up IHeatNode neighbours.
+            connectionsChecked = true;
+            BlockState fixed = HeatPipeBlock.withConnections(getBlockState(), level, worldPosition);
+            if (fixed != getBlockState()) level.setBlock(worldPosition, fixed, 3);
+        }
+        if (syncCooldown > 0) syncCooldown--;
+        if (!ThermalNetwork.isThermalTick(level)) return;
         lastThroughput = throughputAccumulator;
         throughputAccumulator = 0;
         ThermalNetwork.diffuse(level, worldPosition, this);
@@ -44,6 +65,7 @@ public class HeatPipeBlockEntity extends BlockEntity implements IHeatNode, IStat
             level.setBlock(worldPosition, state.setValue(HeatPipeBlock.HEAT_LEVEL, heatLevel), 3);
         }
         setChanged();
+        maybeSync();
     }
 
     /** Waterlogged pipe + every adjacent vanilla water block (FluidTags.WATER, all 6 sides) remove heat directly. */
@@ -67,6 +89,30 @@ public class HeatPipeBlockEntity extends BlockEntity implements IHeatNode, IStat
         }
     }
 
+    private void maybeSync() {
+        if (syncCooldown > 0 || level == null) return;
+        boolean changed = Double.isNaN(syncedTemperature)
+                || Math.abs(temperature - syncedTemperature) > SYNC_TEMP_DELTA
+                || Math.abs(lastThroughput - syncedThroughput) > SYNC_FLOW_DELTA
+                || Math.abs(lastWaterCooling - syncedCooling) > SYNC_FLOW_DELTA;
+        if (changed) syncNow();
+    }
+
+    /** Pushes temperature / throughput / cooling to watching clients (steam renderer + goggles). */
+    public void syncNow() {
+        if (level == null || level.isClientSide) return;
+        syncedTemperature = temperature;
+        syncedThroughput = lastThroughput;
+        syncedCooling = lastWaterCooling;
+        syncCooldown = 10;
+        BlockState state = getBlockState();
+        level.sendBlockUpdated(worldPosition, state, state, 2);
+    }
+
+    public double getLastThroughput() {
+        return lastThroughput;
+    }
+
     public double getLastWaterCooling() {
         return lastWaterCooling;
     }
@@ -88,7 +134,7 @@ public class HeatPipeBlockEntity extends BlockEntity implements IHeatNode, IStat
 
     @Override
     public boolean canConnectHeat(Direction side) {
-        return getBlockState().getValue(HeatPipeBlock.PROPERTY_BY_DIRECTION.get(side));
+        return HeatPipeBlock.isConnected(getBlockState(), side);
     }
 
     @Override
@@ -109,6 +155,38 @@ public class HeatPipeBlockEntity extends BlockEntity implements IHeatNode, IStat
     }
 
     @Override
+    public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
+        tooltip.add(Component.literal("    ").append(Component.translatable("fissioncore.goggles.heat_pipe")
+                .withStyle(ChatFormatting.WHITE)));
+        tooltip.add(Component.literal("     ").append(Component.translatable("fissioncore.goggles.temperature",
+                ReactorPhysics.fmt(temperature)).withStyle(temperature > ReactorPhysics.OVERHEAT ? ChatFormatting.GOLD
+                : ChatFormatting.YELLOW)));
+        tooltip.add(Component.literal("     ").append(Component.translatable("fissioncore.goggles.throughput",
+                ReactorPhysics.fmt(lastThroughput)).withStyle(ChatFormatting.GOLD)));
+        tooltip.add(Component.literal("     ").append(Component.translatable("fissioncore.goggles.water_cooling",
+                ReactorPhysics.fmt(lastWaterCooling)).withStyle(ChatFormatting.AQUA)));
+        if (getBlockState().getValue(HeatPipeBlock.WINDOWED)) {
+            tooltip.add(Component.literal("     ").append(Component.translatable("fissioncore.goggles.windowed")
+                    .withStyle(ChatFormatting.GRAY)));
+        }
+        return true;
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        CompoundTag tag = super.getUpdateTag(registries);
+        tag.putDouble("Temperature", temperature);
+        tag.putDouble("Throughput", lastThroughput);
+        tag.putDouble("WaterCooling", lastWaterCooling);
+        return tag;
+    }
+
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putDouble("Temperature", temperature);
@@ -118,5 +196,7 @@ public class HeatPipeBlockEntity extends BlockEntity implements IHeatNode, IStat
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         temperature = tag.contains("Temperature") ? tag.getDouble("Temperature") : ReactorPhysics.AMBIENT_TEMPERATURE;
+        if (tag.contains("Throughput")) lastThroughput = tag.getDouble("Throughput");
+        if (tag.contains("WaterCooling")) lastWaterCooling = tag.getDouble("WaterCooling");
     }
 }

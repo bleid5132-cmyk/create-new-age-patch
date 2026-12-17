@@ -294,47 +294,80 @@ def auto_uv(fr, to):
 
 
 
-def pipe_core(level):
-    return {
-        "parent": "minecraft:block/block",
-        "textures": {"particle": f"{MOD}:block/heat_pipe_{level}", "pipe": f"{MOD}:block/heat_pipe_{level}",
-                     "flange": f"{MOD}:block/heat_pipe_flange"},
-        "elements": [
-            el([5, 5, 5], [11, 11, 11], faces("#pipe", [5, 5, 11, 11]), "core"),
-            el([4.5, 6, 6], [11.5, 10, 10], faces("#flange", [4, 6, 12, 10], skip=("north", "south")), "collar_x"),
-        ],
-    }
+def _pipe_tex(level):
+    return {"particle": f"{MOD}:block/heat_pipe_{level}", "pipe": f"{MOD}:block/heat_pipe_{level}"}
+
+
+def pipe_core_face(level):
+    """One closed side of the 8x8 core [4..12] (Create fluid pipe core), drawn only where the side is NOT connected."""
+    return {"parent": BLOCK_PARENT, "textures": _pipe_tex(level),
+            "elements": [el([4, 4, 4], [12, 12, 12], {"north": {"texture": "#pipe", "uv": [4, 4, 12, 12]}}, "core_side")]}
 
 
 def pipe_arm(level):
-    side = lambda d: [0, 6, 5, 10] if d in ("east", "west") else ([6, 0, 10, 5] if d in ("up", "down") else [6, 6, 10, 10])
-    arm_faces = faces("#pipe", side, skip=("south",), per={"north": "#flange"})
+    """Connection arm [4,4,0]-[12,12,4] (Create fluid pipe proportions), open ends so pipe-to-pipe runs are seamless."""
+    f = faces("#pipe", [0, 4, 4, 12], skip=("north", "south"))
     for d in ("up", "down"):
-        arm_faces[d]["uv"] = [0, 6, 5, 10]
-        arm_faces[d]["rotation"] = 90
-    return {
-        "textures": {"particle": f"{MOD}:block/heat_pipe_{level}", "pipe": f"{MOD}:block/heat_pipe_{level}",
-                     "flange": f"{MOD}:block/heat_pipe_flange"},
-        "elements": [
-            el([6, 6, 0], [10, 10, 5], arm_faces, "arm"),
-            el([5, 5, 0], [11, 11, 1], faces("#flange", auto_uv([5, 5, 0], [11, 11, 1]), cull=("north",)), "flange"),
-        ],
-    }
+        f[d]["rotation"] = 90
+    return {"parent": BLOCK_PARENT, "textures": _pipe_tex(level), "elements": [el([4, 4, 0], [12, 12, 4], f, "arm")]}
+
+
+def pipe_rim():
+    """10x10 flanged rim, 2 px thick, where the pipe meets a heat device (reactor, port, generator, radiator...)."""
+    tex = {"particle": f"{MOD}:block/heat_pipe_flange", "flange": f"{MOD}:block/heat_pipe_flange"}
+    f = faces("#flange", auto_uv([3, 3, 0], [13, 13, 2]), cull=("north",))
+    return {"parent": BLOCK_PARENT, "textures": tex, "elements": [el([3, 3, 0], [13, 13, 2], f, "rim")]}
+
+
+GLASS_TEX = {"particle": f"{MOD}:block/heat_pipe_glass", "glass": f"{MOD}:block/heat_pipe_glass"}
+
+
+def pipe_core_face_glass():
+    return {"parent": BLOCK_PARENT, "render_type": "minecraft:translucent", "textures": GLASS_TEX, "elements": [
+        el([4, 4, 4], [12, 12, 12], {"north": {"texture": "#glass", "uv": [4, 4, 12, 12]}}, "glass_side"),
+        el([4, 4, 4.05], [12, 12, 4.05], {"south": {"texture": "#glass", "uv": [4, 4, 12, 12]}}, "glass_side_inner"),
+    ]}
+
+
+def pipe_arm_glass():
+    f = faces("#glass", [0, 4, 4, 12], skip=("north", "south"))
+    for d in ("up", "down"):
+        f[d]["rotation"] = 90
+    inner = lambda d: {d: dict({"texture": "#glass", "uv": [0, 4, 4, 12]}, **({"rotation": 90} if d in ("up", "down") else {}))}
+    return {"parent": BLOCK_PARENT, "render_type": "minecraft:translucent", "textures": GLASS_TEX, "elements": [
+        el([4, 4, 0], [12, 12, 4], f, "glass_arm"),
+        el([4.05, 4, 0], [4.05, 12, 4], inner("east"), "inner_w"),
+        el([11.95, 4, 0], [11.95, 12, 4], inner("west"), "inner_e"),
+        el([4, 4.05, 0], [12, 4.05, 4], inner("up"), "inner_d"),
+        el([4, 11.95, 0], [12, 11.95, 4], inner("down"), "inner_u"),
+    ]}
+
+
+def heat_pipe_glass():
+    """Clear sleeve of a windowed heat pipe: pale reactor-glass tint, brass edge bands, a glare streak."""
+    t = Tex(seed=40)
+    for y in range(16):
+        for x in range(16):
+            t.px(x, y, (170, 215, 200, 52))
+    for x in range(16):
+        for y in (4, 11):
+            t.px(x, y, BRASS_LIGHT if y == 4 else BRASS_DARK)
+    for y in range(4, 12):
+        t.px(4, y, BRASS_LIGHT)
+        t.px(11, y, BRASS_DARK)
+    for i in range(4):
+        t.px(1 + i, 6 + (i // 2), (235, 255, 245, 120))
+        t.px(7 + i, 7 + (i // 3), (235, 255, 245, 80))
+    return t
 
 
 def pipe_item():
-    arm_e = faces("#pipe", [0, 6, 16, 10], per={"east": "#flange", "west": "#flange"})
-    return {
-        "parent": "minecraft:block/block",
-        "textures": {"particle": f"{MOD}:block/heat_pipe_cold", "pipe": f"{MOD}:block/heat_pipe_cold",
-                     "flange": f"{MOD}:block/heat_pipe_flange"},
-        "elements": [
-            el([0, 6, 6], [16, 10, 10], arm_e, "pipe"),
-            el([0, 5, 5], [1, 11, 11], faces("#flange", [5, 5, 11, 11]), "flange_w"),
-            el([15, 5, 5], [16, 11, 11], faces("#flange", [5, 5, 11, 11]), "flange_e"),
-            el([5, 5, 5], [11, 11, 11], faces("#pipe", [5, 5, 11, 11]), "core"),
-        ],
-    }
+    tex = dict(_pipe_tex("cold"), flange=f"{MOD}:block/heat_pipe_flange")
+    return {"parent": BLOCK_PARENT, "textures": tex, "elements": [
+        el([0, 4, 4], [16, 12, 12], faces("#pipe", [0, 4, 16, 12], skip=("east", "west")), "pipe"),
+        el([0, 3, 3], [2, 13, 13], faces("#flange", auto_uv([0, 3, 3], [2, 13, 13])), "rim_w"),
+        el([14, 3, 3], [16, 13, 13], faces("#flange", auto_uv([14, 3, 3], [16, 13, 13])), "rim_e"),
+    ]}
 
 
 
@@ -1217,6 +1250,7 @@ def main():
     heat_pipe("warm").save(TEX_BLOCK, "heat_pipe_warm")
     animated(lambda f: heat_pipe("hot", f), 3, "heat_pipe_hot", TEX_BLOCK, frametime=6)
     heat_pipe_flange().save(TEX_BLOCK, "heat_pipe_flange")
+    heat_pipe_glass().save(TEX_BLOCK, "heat_pipe_glass")
     sg_base().save(TEX_BLOCK, "steam_generator_base")
     sg_drum().save(TEX_BLOCK, "steam_generator_drum")
     sg_top().save(TEX_BLOCK, "steam_generator_top")
@@ -1279,14 +1313,22 @@ def main():
 
     # heat pipe
     for lvl in ("cold", "warm", "hot"):
-        write_json(MODELS_BLOCK, f"heat_pipe_core_{lvl}", pipe_core(lvl))
+        write_json(MODELS_BLOCK, f"heat_pipe_core_{lvl}", pipe_core_face(lvl))
         write_json(MODELS_BLOCK, f"heat_pipe_arm_{lvl}", pipe_arm(lvl))
+    write_json(MODELS_BLOCK, "heat_pipe_rim", pipe_rim())
+    write_json(MODELS_BLOCK, "heat_pipe_core_glass", pipe_core_face_glass())
+    write_json(MODELS_BLOCK, "heat_pipe_arm_glass", pipe_arm_glass())
     write_json(MODELS_BLOCK, "heat_pipe_inventory", pipe_item())
     multipart = []
-    for lvl in ("cold", "warm", "hot"):
-        multipart.append({"when": {"heat_level": lvl}, "apply": {"model": T(f"heat_pipe_core_{lvl}")}})
-        for d, r in ROT6.items():
-            multipart.append({"when": {d: "true", "heat_level": lvl}, "apply": dict({"model": T(f"heat_pipe_arm_{lvl}")}, **r)})
+    for d, r in ROT6.items():
+        for lvl in ("cold", "warm", "hot"):
+            multipart.append({"when": {d: "none", "windowed": "false", "heat_level": lvl},
+                              "apply": dict({"model": T(f"heat_pipe_core_{lvl}")}, **r)})
+            multipart.append({"when": {d: "pipe|flange", "windowed": "false", "heat_level": lvl},
+                              "apply": dict({"model": T(f"heat_pipe_arm_{lvl}")}, **r)})
+        multipart.append({"when": {d: "none", "windowed": "true"}, "apply": dict({"model": T("heat_pipe_core_glass")}, **r)})
+        multipart.append({"when": {d: "pipe|flange", "windowed": "true"}, "apply": dict({"model": T("heat_pipe_arm_glass")}, **r)})
+        multipart.append({"when": {d: "flange"}, "apply": dict({"model": T("heat_pipe_rim")}, **r)})
     write_json(BLOCKSTATES, "heat_pipe", {"multipart": multipart})
     write_json(MODELS_ITEM, "heat_pipe", {"parent": T("heat_pipe_inventory")})
 
