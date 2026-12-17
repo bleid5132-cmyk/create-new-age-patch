@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "fissioncore:reactor_casing",
+    "fissioncore:reactor_glass",
+    "fissioncore:graphite_moderator_block",
+    "fissioncore:reactor_heat_port",
+    "fissioncore:reactor"
+  ]
+}

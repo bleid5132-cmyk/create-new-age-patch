@@ -15,7 +15,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import java.util.List;
 
-/** LEU-235 fuel rod. Durability = remaining burnup (seconds at full power). Spent rods come out as depleted rods. */
+/** Thorium fuel rod (crafted from Create: New Age radioactive thorium). Loaded into a controller slot it fuels one Create: New Age Reactor Rod; durability = seconds of operation, spent rods become depleted rods. */
 public class UraniumFuelRodItem extends Item {
     public UraniumFuelRodItem(Properties properties) {
         super(properties);
@@ -32,12 +32,19 @@ public class UraniumFuelRodItem extends Item {
         if (!ctx.getLevel().isClientSide) {
             Player player = ctx.getPlayer();
             ItemStack stack = ctx.getItemInHand();
-            if (reactor.insertFuelRod(remainingFuel(stack))) {
-                if (player == null || !player.getAbilities().instabuild) stack.shrink(1);
-                if (player != null) player.displayClientMessage(Component.translatable("fissioncore.message.rod_inserted",
-                        reactor.getFuelRodCount(), ReactorPhysics.MAX_FUEL_RODS).withStyle(ChatFormatting.GREEN), true);
-            } else if (player != null) {
-                player.displayClientMessage(Component.translatable("fissioncore.message.reactor_full").withStyle(ChatFormatting.RED), true);
+            switch (reactor.insertFuelRod(remainingFuel(stack))) {
+                case OK -> {
+                    if (player == null || !player.getAbilities().instabuild) stack.shrink(1);
+                    if (player != null) player.displayClientMessage(Component.translatable("fissioncore.message.rod_inserted",
+                            reactor.getFuelRodCount(), reactor.getFuelCapacity()).withStyle(ChatFormatting.GREEN), true);
+                }
+                case FULL -> {
+                    if (player != null) player.displayClientMessage(Component.translatable("fissioncore.message.reactor_full",
+                            reactor.getFuelCapacity()).withStyle(ChatFormatting.RED), true);
+                }
+                case NOT_FORMED -> {
+                    if (player != null) reactor.reportTo(player);
+                }
             }
         }
         return InteractionResult.sidedSuccess(ctx.getLevel().isClientSide);
@@ -56,7 +63,7 @@ public class UraniumFuelRodItem extends Item {
         int fuel = remainingFuel(stack);
         tooltip.add(Component.translatable("fissioncore.tooltip.fuel", fuel * 100 / Math.max(1, stack.getMaxDamage()))
                 .withStyle(ChatFormatting.GREEN));
-        tooltip.add(Component.translatable("fissioncore.tooltip.fuel_rod", ReactorPhysics.fmt(ReactorPhysics.HEAT_PER_ROD))
+        tooltip.add(Component.translatable("fissioncore.tooltip.fuel_rod", ReactorPhysics.fmt(ReactorPhysics.HEAT_PER_ROD_BLOCK))
                 .withStyle(ChatFormatting.GRAY));
     }
 }

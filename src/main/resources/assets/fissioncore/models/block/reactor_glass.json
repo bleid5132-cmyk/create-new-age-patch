@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "render_type": "minecraft:translucent",
+  "textures": {
+    "all": "fissioncore:block/reactor_glass",
+    "particle": "fissioncore:block/reactor_glass"
+  }
+}

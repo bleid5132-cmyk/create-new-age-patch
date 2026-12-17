@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "fissioncore:block/reactor_heat_port"
+    },
+    "facing=south": {
+      "model": "fissioncore:block/reactor_heat_port",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "fissioncore:block/reactor_heat_port",
+      "y": 90
+    },
+    "facing=west": {
+      "model": "fissioncore:block/reactor_heat_port",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "fissioncore:block/reactor_heat_port",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "fissioncore:block/reactor_heat_port",
+      "x": 90
+    }
+  }
+}

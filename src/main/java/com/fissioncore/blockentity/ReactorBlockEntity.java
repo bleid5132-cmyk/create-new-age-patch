@@ -3,6 +3,8 @@ package com.fissioncore.blockentity;
 import com.fissioncore.block.ReactorBlock;
 import com.fissioncore.multiblock.IHeatNode;
 import com.fissioncore.multiblock.IStatusProvider;
+import com.fissioncore.multiblock.ReactorMultiblockValidator;
+import com.fissioncore.multiblock.ReactorMultiblockValidator.ValidationResult;
 import com.fissioncore.multiblock.ReactorPhysics;
 import com.fissioncore.multiblock.ThermalNetwork;
 import com.fissioncore.registry.ModBlockEntities;
@@ -22,15 +24,30 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
+import org.antarcticgardens.cna.content.nuclear.reactor.rod.ReactorRodBlock;
+import org.antarcticgardens.cna.content.nuclear.reactor.rod.ReactorRodBlockEntity;
+
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Reactor core simulation. Every thermal tick (1 s): fission heat -> core temperature -> diffusion into heat pipes,
- * auto-SCRAM at 650 °C, accelerated burnup above 900 °C, corium after 30 s above 1200 °C (no explosion).
+ * Reactor controller of the multiblock that wraps Create: New Age Reactor Rods ({@code create_new_age:reactor_rod}).
+ * Every thermal tick (1 s) it re-validates the structure ({@link ReactorMultiblockValidator}), then:
+ * <ol>
+ *   <li>feeds fuel from its fuel rod slots (one slot per Reactor Rod) into the Create: New Age rods
+ *       ({@link ReactorRodBlockEntity#fuel}); spent slot rods become depleted fuel rods. Rods can also be fuelled
+ *       natively by a Create: New Age Reactor Fuel Acceptor built into the hull ({@code create_new_age:nuclear_fuel}).</li>
+ *   <li>drains the heat the Create: New Age rods generated ({@link ReactorRodBlockEntity#heat}) so they never reach
+ *       their own overheat explosion, applies graphite moderator bonuses, control rods / SCRAM and temperature feedback,
+ *       and adds the result to the core temperature;</li>
+ *   <li>diffuses core heat into heat pipes adjacent to the controller and to every linked Reactor Heat Port.</li>
+ * </ol>
+ * Auto-SCRAM at 650 °C; after 30 s above 1200 °C every Reactor Rod turns into corium (no explosion).
  */
 public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatusProvider {
-    private final List<Integer> fuelRods = new ArrayList<>(); // remaining fuel (seconds at full power) per rod
+    public enum InsertResult { OK, FULL, NOT_FORMED }
+
+    private final List<Integer> fuelRods = new ArrayList<>(); // fuel rod slots: remaining fuel (s at full power), 0 = depleted
     private boolean graphite;
     private int controlRodInsertion = 100; // %, starts fully inserted (safe)
     private boolean scram;
@@ -38,12 +55,18 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
     private double temperature = ReactorPhysics.AMBIENT_TEMPERATURE;
     private int meltdownTimer;
     private double burnAccumulator;
+    private long acceptorBurnTicks; // CNA fuel burnt that did not come from our slots (Fuel Acceptor path)
+    private int depletedOutput;     // depleted fuel rods produced by the Fuel Acceptor path, waiting to be ejected
+    private int lastWorkingRods;
     private int redstone;
     private double lastHeatGenerated;
     private double heatOutAccumulator;
     private double lastHeatOut;
     private int lastComparator;
-    private boolean melted;
+    private int rodBlocks; // fuel rod blocks of the last formed structure (persisted: thermal capacity)
+
+    private ValidationResult structure;
+    private List<BlockPos> lastKnownRods = List.of();
 
     public ReactorBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.REACTOR.get(), pos, state);
@@ -54,23 +77,116 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
         thermalTick();
     }
 
+    // ---------------------------------------------------------------- multiblock
+
+    /** Re-scans the multiblock now, links heat ports and switches fuel rod blocks off when the structure broke. */
+    public ValidationResult revalidate() {
+        if (level == null || level.isClientSide) return structure;
+        BlockState state = getBlockState();
+        if (!(state.getBlock() instanceof ReactorBlock)) return structure;
+        ValidationResult result = ReactorMultiblockValidator.validate(level, worldPosition, state.getValue(ReactorBlock.FACING));
+        structure = result;
+        if (result.valid) {
+            if (rodBlocks != result.fuelRods.size()) {
+                rodBlocks = result.fuelRods.size();
+                setChanged();
+            }
+            lastKnownRods = result.fuelRods;
+            for (BlockPos port : result.heatPorts) {
+                if (level.getBlockEntity(port) instanceof ReactorHeatPortBlockEntity hp) hp.link(worldPosition);
+            }
+        }
+        return result;
+    }
+
+    private ReactorRodBlockEntity rodAt(BlockPos pos) {
+        if (level == null || !level.isLoaded(pos)) return null;
+        return level.getBlockEntity(pos) instanceof ReactorRodBlockEntity rod ? rod : null;
+    }
+
+    /** Controller removed: forget the structure (the Create: New Age rods keep their own state). */
+    public void shutdownStructure() {
+        structure = null;
+        lastKnownRods = List.of();
+    }
+
+    public boolean isFormed() {
+        return structure != null && structure.valid;
+    }
+
+    public ValidationResult getStructure() {
+        return structure;
+    }
+
+    public boolean hasHeatPort(BlockPos pos) {
+        return isFormed() && structure.heatPortSet.contains(pos);
+    }
+
+    /** Re-validates and reports structure (chat) + live status (action bar). */
+    public void reportTo(Player player) {
+        ValidationResult r = revalidate();
+        if (r == null) return;
+        if (r.valid) {
+            player.displayClientMessage(r.message().copy().withStyle(ChatFormatting.GREEN), false);
+        } else {
+            player.displayClientMessage(Component.translatable("fissioncore.message.not_formed").withStyle(ChatFormatting.RED, ChatFormatting.BOLD)
+                    .append(" ").append(r.message().copy().withStyle(ChatFormatting.RED)), false);
+        }
+        player.displayClientMessage(getStatusLine(), true);
+    }
+
+    // ---------------------------------------------------------------- simulation
+
     private void thermalTick() {
         redstone = level.getBestNeighborSignal(worldPosition);
+        ValidationResult s = revalidate();
+        boolean formed = s != null && s.valid;
         double insertion = getEffectiveInsertion();
-        int active = getActiveRods();
-        double heat = ReactorPhysics.heatOutput(active, insertion, graphite, temperature);
+
+        // 1) fuel slots -> Create: New Age rods (stopped while control rods are fully inserted / SCRAM)
+        int supplied = 0;
+        if (formed && insertion < 1.0) {
+            int pointsPerSecond = temperature >= ReactorPhysics.CRITICAL ? (int) ReactorPhysics.CRITICAL_BURNUP_MULTIPLIER : 1;
+            List<BlockPos> rods = s.fuelRods;
+            for (int i = 0; i < rods.size() && i < fuelRods.size(); i++) {
+                int left = fuelRods.get(i);
+                if (left <= 0) continue;
+                ReactorRodBlockEntity rod = rodAt(rods.get(i));
+                if (rod == null || rod.fuel >= ReactorPhysics.CNA_FUEL_PER_ROD_POINT) continue;
+                int points = Math.min(left, pointsPerSecond);
+                fuelRods.set(i, left - points);
+                rod.fuel += ReactorPhysics.CNA_FUEL_PER_ROD_POINT;
+                rod.setChanged();
+                supplied += ReactorPhysics.CNA_FUEL_PER_ROD_POINT;
+            }
+        }
+
+        // 2) drain the heat the Create: New Age rods produced (also while unformed, so they never explode on their own)
+        double captured = 0.0;
+        int working = 0;
+        for (BlockPos p : formed ? s.fuelRods : lastKnownRods) {
+            ReactorRodBlockEntity rod = rodAt(p);
+            if (rod == null) continue;
+            BlockState rs = rod.getBlockState();
+            if (rod.fuel > 0 || (rs.hasProperty(ReactorRodBlock.ACTIVE) && rs.getValue(ReactorRodBlock.ACTIVE))) working++;
+            float h = rod.getHeat();
+            if (h <= 0) continue;
+            rod.setHeat(0.0F);
+            rod.setChanged();
+            if (formed) captured += h * ReactorPhysics.CNA_HEAT_TO_HU * s.factor(p);
+        }
+        lastWorkingRods = formed ? working : 0;
+        // control rods absorb the inserted fraction of the captured heat; graphite insert and temperature feedback apply
+        double heat = formed ? captured * ReactorPhysics.powerFraction(insertion, graphite, temperature) : 0.0;
         lastHeatGenerated = heat;
         addHeat(heat);
 
-        // burnup
-        if (active > 0 && heat > 0) {
-            double fraction = ReactorPhysics.powerFraction(insertion, graphite, temperature);
-            if (temperature >= ReactorPhysics.CRITICAL) fraction *= ReactorPhysics.CRITICAL_BURNUP_MULTIPLIER;
-            burnAccumulator += fraction;
-            int burn = (int) burnAccumulator;
-            if (burn > 0) {
-                burnAccumulator -= burn;
-                for (int i = 0; i < fuelRods.size(); i++) fuelRods.set(i, Math.max(0, fuelRods.get(i) - burn));
+        // 3) depleted rods for fuel burnt via the Create: New Age Fuel Acceptor
+        if (formed) {
+            acceptorBurnTicks += Math.max(0, (long) working * ReactorPhysics.THERMAL_TICK_INTERVAL - supplied);
+            while (acceptorBurnTicks >= ReactorPhysics.CNA_FUEL_PER_ITEM) {
+                acceptorBurnTicks -= ReactorPhysics.CNA_FUEL_PER_ITEM;
+                depletedOutput++;
             }
         }
 
@@ -94,10 +210,10 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
             meltdownTimer--;
         }
 
+        boolean running = formed && heat > 1.0;
         BlockState state = getBlockState();
-        boolean shouldBeActive = heat > 1.0;
-        if (state.getValue(ReactorBlock.ACTIVE) != shouldBeActive) {
-            level.setBlock(worldPosition, state.setValue(ReactorBlock.ACTIVE, shouldBeActive), 3);
+        if (state.getValue(ReactorBlock.ACTIVE) != running) {
+            level.setBlock(worldPosition, state.setValue(ReactorBlock.ACTIVE, running), 3);
         }
         int comparator = getComparatorLevel();
         if (comparator != lastComparator) {
@@ -107,22 +223,44 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
         setChanged();
     }
 
+    /** Safe meltdown: every Create: New Age Reactor Rod becomes corium, the loaded fuel is lost, the base survives. */
     private void meltdown() {
-        melted = true;
         level.playSound(null, worldPosition, SoundEvents.GENERIC_EXTINGUISH_FIRE, SoundSource.BLOCKS, 2.0F, 0.6F);
-        level.setBlock(worldPosition, ModBlocks.CORIUM.get().defaultBlockState(), 3);
+        BlockState corium = ModBlocks.CORIUM.get().defaultBlockState();
+        boolean any = false;
+        for (BlockPos p : lastKnownRods) {
+            if (level.isLoaded(p) && level.getBlockState(p).getBlock() instanceof ReactorRodBlock) {
+                level.setBlock(p, corium, 3);
+                any = true;
+            }
+        }
+        fuelRods.clear();
+        burnAccumulator = 0;
+        meltdownTimer = 0;
+        scram = true;
+        lastKnownRods = List.of();
+        setChanged();
+        if (!any) { // no known rods (e.g. structure never formed after a reload): the controller itself melts
+            level.setBlock(worldPosition, corium, 3);
+            return;
+        }
+        BlockState state = getBlockState();
+        if (state.getValue(ReactorBlock.ACTIVE)) level.setBlock(worldPosition, state.setValue(ReactorBlock.ACTIVE, false), 3);
+        revalidate();
     }
 
     // ---------------------------------------------------------------- interaction
 
-    public boolean insertFuelRod(int remainingFuel) {
-        if (fuelRods.size() >= ReactorPhysics.MAX_FUEL_RODS) return false;
+    public InsertResult insertFuelRod(int remainingFuel) {
+        ValidationResult r = revalidate();
+        if (r == null || !r.valid) return InsertResult.NOT_FORMED;
+        if (fuelRods.size() >= getFuelCapacity()) return InsertResult.FULL;
         fuelRods.add(Math.max(0, remainingFuel));
         setChanged();
-        return true;
+        return InsertResult.OK;
     }
 
-    /** Ejects the most burnt rod (spent rods first); falls back to the graphite moderator. */
+    /** Ejects the most burnt rod (spent rods first); falls back to the graphite moderator insert. */
     public ItemStack ejectOne() {
         if (!fuelRods.isEmpty()) {
             int idx = 0;
@@ -130,6 +268,11 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
             int fuel = fuelRods.remove(idx);
             setChanged();
             return fuelStack(fuel);
+        }
+        if (depletedOutput > 0) {
+            depletedOutput--;
+            setChanged();
+            return new ItemStack(ModItems.DEPLETED_FUEL_ROD.get());
         }
         if (graphite) {
             graphite = false;
@@ -150,6 +293,8 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
         List<ItemStack> drops = new ArrayList<>();
         for (int fuel : fuelRods) drops.add(fuelStack(fuel));
         if (graphite) drops.add(new ItemStack(ModItems.GRAPHITE_MODERATOR.get()));
+        if (depletedOutput > 0) drops.add(new ItemStack(ModItems.DEPLETED_FUEL_ROD.get(), Math.min(64, depletedOutput)));
+        depletedOutput = 0;
         fuelRods.clear();
         graphite = false;
         return drops;
@@ -190,14 +335,29 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
 
     // ---------------------------------------------------------------- getters
 
-    public int getActiveRods() {
+    /** Loaded rods that still contain fuel. */
+    public int getFuelledRods() {
         int n = 0;
         for (int f : fuelRods) if (f > 0) n++;
         return n;
     }
 
+    /** Create: New Age Reactor Rods of the formed structure that were burning fuel during the last thermal tick. */
+    public int getActiveRods() {
+        return lastWorkingRods;
+    }
+
+    public int getDepletedOutput() {
+        return depletedOutput;
+    }
+
     public int getFuelRodCount() {
         return fuelRods.size();
+    }
+
+    /** One fuel rod slot per Create: New Age Reactor Rod of the formed structure. */
+    public int getFuelCapacity() {
+        return isFormed() ? Math.min(ReactorPhysics.MAX_FUEL_RODS, structure.fuelRods.size()) : 0;
     }
 
     public double getEffectiveInsertion() {
@@ -210,10 +370,6 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
 
     public boolean isScram() {
         return scram;
-    }
-
-    public boolean isMelted() {
-        return melted;
     }
 
     public int getComparatorLevel() {
@@ -231,10 +387,13 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
             case MELTDOWN -> ChatFormatting.DARK_RED;
         };
         MutableComponent line = Component.translatable("fissioncore.status.reactor",
-                ReactorPhysics.fmt(temperature), getActiveRods(), fuelRods.size(),
+                ReactorPhysics.fmt(temperature), getActiveRods(), isFormed() ? structure.fuelRods.size() : 0,
                 ReactorPhysics.fmt(getEffectiveInsertion() * 100), ReactorPhysics.fmt(lastHeatGenerated),
                 ReactorPhysics.fmt(lastHeatOut)).withStyle(color);
         line.append(" ").append(Component.translatable(zone.key()).withStyle(color, ChatFormatting.BOLD));
+        if (!isFormed()) line.append(" ").append(Component.translatable("fissioncore.status.not_formed").withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
+        line.append(" ").append(Component.translatable("fissioncore.status.slots", getFuelledRods(), fuelRods.size(),
+                getFuelCapacity(), depletedOutput).withStyle(ChatFormatting.GRAY));
         if (graphite) line.append(" ").append(Component.translatable("fissioncore.status.graphite").withStyle(ChatFormatting.DARK_GRAY));
         if (scram) line.append(" ").append(Component.translatable("fissioncore.status.scram").withStyle(ChatFormatting.RED));
         if (!autoScram) line.append(" ").append(Component.translatable("fissioncore.status.auto_scram_off").withStyle(ChatFormatting.DARK_RED));
@@ -257,7 +416,7 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
 
     @Override
     public double getThermalCapacity() {
-        return ReactorPhysics.REACTOR_CAPACITY;
+        return ReactorPhysics.reactorCapacity(rodBlocks);
     }
 
     @Override
@@ -283,6 +442,9 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
         tag.putDouble("Temperature", temperature);
         tag.putInt("MeltdownTimer", meltdownTimer);
         tag.putDouble("Burn", burnAccumulator);
+        tag.putInt("RodBlocks", rodBlocks);
+        tag.putLong("AcceptorBurn", acceptorBurnTicks);
+        tag.putInt("DepletedOutput", depletedOutput);
     }
 
     @Override
@@ -297,5 +459,8 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
         temperature = tag.contains("Temperature") ? tag.getDouble("Temperature") : ReactorPhysics.AMBIENT_TEMPERATURE;
         meltdownTimer = tag.getInt("MeltdownTimer");
         burnAccumulator = tag.getDouble("Burn");
+        rodBlocks = tag.getInt("RodBlocks");
+        acceptorBurnTicks = tag.getLong("AcceptorBurn");
+        depletedOutput = tag.getInt("DepletedOutput");
     }
 }

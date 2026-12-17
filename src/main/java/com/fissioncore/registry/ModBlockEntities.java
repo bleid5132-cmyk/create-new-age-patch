@@ -1,5 +1,6 @@
 package com.fissioncore.registry;
 
+import com.fissioncore.blockentity.ReactorHeatPortBlockEntity;
 import com.fissioncore.FissionCore;
 import com.fissioncore.blockentity.*;
 import net.minecraft.core.registries.Registries;
@@ -31,6 +32,10 @@ public final class ModBlockEntities {
             BLOCK_ENTITY_TYPES.register("kinetic_steam_turbine", () -> BlockEntityType.Builder
                     .of((pos, state) -> new KineticSteamTurbineBlockEntity(ModBlockEntities.KINETIC_STEAM_TURBINE.get(), pos, state),
                             ModBlocks.KINETIC_STEAM_TURBINE.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ReactorHeatPortBlockEntity>> REACTOR_HEAT_PORT =
+            BLOCK_ENTITY_TYPES.register("reactor_heat_port", () -> BlockEntityType.Builder
+                    .of(ReactorHeatPortBlockEntity::new, ModBlocks.REACTOR_HEAT_PORT.get()).build(null));
 
     private ModBlockEntities() {}
 }

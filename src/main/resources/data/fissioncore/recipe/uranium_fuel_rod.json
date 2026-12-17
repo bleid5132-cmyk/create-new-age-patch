@@ -2,16 +2,16 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "I",
-    "U",
-    "I"
+    "S",
+    "T",
+    "S"
   ],
   "key": {
-    "I": {
+    "S": {
       "item": "create:iron_sheet"
     },
-    "U": {
-      "item": "minecraft:emerald"
+    "T": {
+      "item": "create_new_age:radioactive_thorium"
     }
   },
   "result": {

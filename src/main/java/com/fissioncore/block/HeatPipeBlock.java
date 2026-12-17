@@ -84,7 +84,7 @@ public class HeatPipeBlock extends Block implements EntityBlock {
 
     public static boolean connectsTo(BlockState neighbor) {
         Block b = neighbor.getBlock();
-        return b instanceof HeatPipeBlock || b instanceof ReactorBlock || b instanceof SteamGeneratorBlock
+        return b instanceof HeatPipeBlock || b instanceof ReactorBlock || b instanceof ReactorHeatPortBlock || b instanceof SteamGeneratorBlock
                 || b instanceof WaterRadiatorBlock;
     }
 

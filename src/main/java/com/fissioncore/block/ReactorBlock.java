@@ -29,8 +29,10 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
 
 /**
- * Nuclear reactor core. Empty hand: status. Sneak + empty hand: manual SCRAM trip / reset.
- * Fuel rods, graphite and control rods are applied by right-clicking with the item.
+ * Reactor Controller of the multiblock reactor. Place it in a non-edge face of a side wall, front facing outward;
+ * the cavity is scanned behind it. Empty hand: structure check (chat) + live status (action bar).
+ * Sneak + empty hand: manual SCRAM trip / reset. Fuel rods, graphite and control rods are applied by right-clicking
+ * the controller (or a linked heat port) with the item.
  */
 public class ReactorBlock extends Block implements EntityBlock {
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
@@ -73,7 +75,7 @@ public class ReactorBlock extends Block implements EntityBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof ReactorBlockEntity reactor) {
             if (player.isShiftKeyDown()) reactor.toggleScram(player);
-            else player.displayClientMessage(reactor.getStatusLine(), true);
+            else reactor.reportTo(player);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
@@ -90,7 +92,8 @@ public class ReactorBlock extends Block implements EntityBlock {
 
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof ReactorBlockEntity reactor && !reactor.isMelted()) {
+        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof ReactorBlockEntity reactor) {
+            reactor.shutdownStructure();
             for (ItemStack stack : reactor.dropContents()) {
                 Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), stack);
             }

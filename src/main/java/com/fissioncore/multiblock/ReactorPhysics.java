@@ -20,8 +20,26 @@ public final class ReactorPhysics {
     public static final int MELTDOWN_SECONDS = 30;
 
     // --- fuel ---
-    public static final double HEAT_PER_ROD = 600.0;
-    public static final int MAX_FUEL_RODS = 9;
+    /**
+     * Base heat of one working Create: New Age Reactor Rod inside the formed multiblock, HU/s
+     * (CNA default: 30 heat/tick = 600 CNA heat/s, converted with {@link #CNA_HEAT_TO_HU}).
+     * A full 3-tier column = 600 HU/s, like the old single-block reactor.
+     */
+    public static final double HEAT_PER_ROD_BLOCK = 200.0;
+    /** Default Create: New Age "ReactorRodHeat" server config value (heat per tick per rod). */
+    public static final double CNA_DEFAULT_ROD_HEAT_PER_TICK = 30.0;
+    /** Conversion of Create: New Age rod heat into FissionCore heat units: 600 CNA heat/s -> 200 HU/s. */
+    public static final double CNA_HEAT_TO_HU = HEAT_PER_ROD_BLOCK / (CNA_DEFAULT_ROD_HEAT_PER_TICK * 20.0);
+    /** Create: New Age fuel units (= rod ticks) per create_new_age:nuclear_fuel item (tag create_new_age:nuclear/energy_28800). */
+    public static final int CNA_FUEL_PER_ITEM = 28800;
+    /** One durability point of a FissionCore fuel rod item = 1 s of rod operation = 20 Create: New Age fuel ticks. */
+    public static final int CNA_FUEL_PER_ROD_POINT = 20;
+    /** Heat of a full 3-block vertical fuel column (documentation / tooltips). */
+    public static final double HEAT_PER_ROD = HEAT_PER_ROD_BLOCK * 3;
+    /** +10 % heat per Graphite Moderator block horizontally adjacent to a Fuel Rod block (max 4 sides = +40 %). */
+    public static final double MODERATOR_BONUS_PER_SIDE = 0.10;
+    /** Largest possible interior of a 5x7x5 reactor = 3x5x3 = 45 reactor rods (= controller fuel slots). */
+    public static final int MAX_FUEL_RODS = 45;
     /** Fuel rod durability = seconds of full-power operation. */
     public static final int FUEL_ROD_LIFETIME = 3600;
     public static final double GRAPHITE_BONUS = 1.25;
@@ -34,6 +52,8 @@ public final class ReactorPhysics {
 
     // --- thermal capacities (HU per °C) and conduction ---
     public static final double REACTOR_CAPACITY = 1000.0;
+    /** Extra thermal mass of the formed multiblock per Fuel Rod block. */
+    public static final double REACTOR_CAPACITY_PER_ROD_BLOCK = 100.0;
     public static final double PIPE_CAPACITY = 100.0;
     public static final double STEAM_GENERATOR_CAPACITY = 200.0;
     public static final double CONDUCTANCE = 40.0;
@@ -95,8 +115,21 @@ public final class ReactorPhysics {
         return (1.0 - insertion) * (graphite ? GRAPHITE_BONUS : 1.0) * reactivityFeedback(t);
     }
 
-    public static double heatOutput(int activeRods, double insertion, boolean graphite, double t) {
-        return activeRods * HEAT_PER_ROD * powerFraction(insertion, graphite, t);
+    /** Heat multiplier of one fuel rod block with {@code adjacentModerators} (0..4) horizontal graphite neighbours. */
+    public static double rodFactor(int adjacentModerators) {
+        return 1.0 + MODERATOR_BONUS_PER_SIDE * Math.max(0, Math.min(4, adjacentModerators));
+    }
+
+    /**
+     * Multiblock heat output, HU/s: 200 * sum(rod factors of the fuelled rods) * (1 - insertion)
+     * * (graphite insert in the controller ? 1.25 : 1) * temperature feedback.
+     */
+    public static double heatOutput(double moderatedRodSum, double insertion, boolean graphite, double t) {
+        return moderatedRodSum * HEAT_PER_ROD_BLOCK * powerFraction(insertion, graphite, t);
+    }
+
+    public static double reactorCapacity(int fuelRodBlocks) {
+        return REACTOR_CAPACITY + REACTOR_CAPACITY_PER_ROD_BLOCK * Math.max(0, fuelRodBlocks);
     }
 
     /** Q_water = 500 * (T_pipe / 1000) HU per thermal tick. */

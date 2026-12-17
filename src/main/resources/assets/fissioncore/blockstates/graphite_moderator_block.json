@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "fissioncore:block/graphite_moderator_block"
+    }
+  }
+}

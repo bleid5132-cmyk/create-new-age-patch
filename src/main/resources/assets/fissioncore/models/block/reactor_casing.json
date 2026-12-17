@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "fissioncore:block/reactor_casing_side",
+    "top": "fissioncore:block/reactor_casing_top",
+    "bottom": "fissioncore:block/reactor_casing_top",
+    "particle": "fissioncore:block/reactor_casing_side"
+  }
+}

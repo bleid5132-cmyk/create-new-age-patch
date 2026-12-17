@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CPC",
+    "PHP",
+    "CPC"
+  ],
+  "key": {
+    "C": {
+      "item": "fissioncore:reactor_casing"
+    },
+    "P": {
+      "item": "create:copper_sheet"
+    },
+    "H": {
+      "item": "fissioncore:heat_pipe"
+    }
+  },
+  "result": {
+    "id": "fissioncore:reactor_heat_port",
+    "count": 1
+  }
+}

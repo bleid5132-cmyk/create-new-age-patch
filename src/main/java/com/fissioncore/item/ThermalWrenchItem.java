@@ -1,5 +1,6 @@
 package com.fissioncore.item;
 
+import com.fissioncore.blockentity.ReactorHeatPortBlockEntity;
 import com.fissioncore.blockentity.ReactorBlockEntity;
 import com.fissioncore.multiblock.ReactorPhysics;
 import net.minecraft.ChatFormatting;
@@ -71,7 +72,7 @@ public class ThermalWrenchItem extends Item {
         if (!level.isClientSide && player != null) {
             if (be instanceof ReactorBlockEntity reactor) {
                 switch (getMode(ctx.getItemInHand())) {
-                    case STATUS -> player.displayClientMessage(status.getStatusLine(), true);
+                    case STATUS -> reactor.reportTo(player);
                     case EJECT_ROD -> {
                         ItemStack out = reactor.ejectOne();
                         if (out.isEmpty()) player.displayClientMessage(Component.translatable("fissioncore.message.reactor_empty")
@@ -80,6 +81,9 @@ public class ThermalWrenchItem extends Item {
                     }
                     case AUTO_SCRAM -> reactor.toggleAutoScram(player);
                 }
+            } else if (be instanceof ReactorHeatPortBlockEntity port && port.getController() != null) {
+                port.getController().reportTo(player);
+                player.displayClientMessage(status.getStatusLine(), true);
             } else {
                 player.displayClientMessage(status.getStatusLine(), true);
             }

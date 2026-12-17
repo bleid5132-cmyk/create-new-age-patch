@@ -47,5 +47,28 @@ public final class ModBlocks {
                     .sound(SoundType.BASALT).lightLevel(s -> 15).pushReaction(PushReaction.BLOCK)
                     .hasPostProcess((s, l, p) -> true).emissiveRendering((s, l, p) -> true)));
 
+    // ---- multiblock reactor hull & core
+    public static final DeferredBlock<ReactorCasingBlock> REACTOR_CASING = BLOCKS.register("reactor_casing",
+            () -> new ReactorCasingBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_GRAY).strength(6.0F, 12.0F).requiresCorrectToolForDrops()
+                    .sound(SoundType.NETHERITE_BLOCK)));
+
+    public static final DeferredBlock<ReactorGlassBlock> REACTOR_GLASS = BLOCKS.register("reactor_glass",
+            () -> new ReactorGlassBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.NONE).strength(5.0F, 12.0F).requiresCorrectToolForDrops()
+                    .sound(SoundType.GLASS).noOcclusion()
+                    .isValidSpawn((s, l, p, e) -> false).isRedstoneConductor((s, l, p) -> false)
+                    .isSuffocating((s, l, p) -> false).isViewBlocking((s, l, p) -> false)));
+
+    public static final DeferredBlock<GraphiteModeratorBlock> GRAPHITE_MODERATOR_BLOCK = BLOCKS.register("graphite_moderator_block",
+            () -> new GraphiteModeratorBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BLACK).strength(3.5F, 6.0F).requiresCorrectToolForDrops()
+                    .sound(SoundType.DEEPSLATE)));
+
+    public static final DeferredBlock<ReactorHeatPortBlock> REACTOR_HEAT_PORT = BLOCKS.register("reactor_heat_port",
+            () -> new ReactorHeatPortBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_GRAY).strength(6.0F, 12.0F).requiresCorrectToolForDrops()
+                    .sound(SoundType.NETHERITE_BLOCK).noOcclusion()));
+
     private ModBlocks() {}
 }

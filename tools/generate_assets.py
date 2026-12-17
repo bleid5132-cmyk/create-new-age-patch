@@ -745,6 +745,262 @@ def turbine_model():
         ],
     }
 
+# ----------------------------------------------------------------------------- multiblock reactor (v0.1.0 multiblock)
+def casing_side():
+    """Heavy forged hull plate: thick bevel, corner rivets, hazard trim bands at the top/bottom block seams."""
+    t = Tex(seed=200)
+    t.brushed(0, 0, 15, 15, STEEL_DARK, var=8, streak=4)
+    t.hazard(0, 0, 15, 1, phase=0, width=2)
+    t.hazard(0, 14, 15, 15, phase=1, width=2)
+    t.bevel(0, 2, 15, 13, STEEL_MID, GRIME, 1)
+    t.bevel(1, 3, 14, 12, STEEL_LIGHT, STEEL_DARK, 1)
+    for x in range(3, 13):  # horizontal weld seam
+        t.px(x, 8, GRIME)
+        t.px(x, 7, STEEL_MID)
+    for (x, y) in ((2, 4), (12, 4), (2, 10), (12, 10)):
+        t.rivet(x, y, heavy=True)
+    t.grime(26)
+    return t
+
+
+def casing_top():
+    t = armored_plate(201, base=STEEL_DARK)
+    for i in range(3, 13):
+        t.px(i, 7, GRIME); t.px(i, 8, STEEL_MID)
+        t.px(7, i, GRIME); t.px(8, i, STEEL_MID)
+    for (x, y) in ((5, 5), (10, 5), (5, 10), (10, 10)):
+        t.px(x, y, BRASS_LIGHT); t.px(x + 1, y + 1, BRASS_DARK)
+    t.grime(22)
+    return t
+
+
+def reactor_glass_tex():
+    """Thick dark-steel armored border, bolts, reinforcement wires and cyan-tinted translucent glass."""
+    t = Tex(seed=210)
+    glass = hexc("#7FD6E0", 70)
+    for y in range(16):
+        for x in range(16):
+            t.px(x, y, shade(glass, t.rng.randint(-6, 6)))
+    for (x, y) in ((2 + i, 12 - i) for i in range(7)):  # diagonal reflections
+        t.px(x, y, hexc("#E8FFFF", 130)); t.px(x + 1, y, hexc("#C8F4FA", 100))
+    for (x, y) in ((8 + i, 13 - i) for i in range(4)):
+        t.px(x, y, hexc("#E8FFFF", 110))
+    for i in range(2, 14):  # reinforcement wire mesh
+        if i % 4 == 0:
+            for j in range(2, 14):
+                t.px(i, j, hexc("#20303A", 190)); t.px(j, i, hexc("#20303A", 190))
+    t.brushed(0, 0, 15, 1, STEEL_DARK); t.brushed(0, 14, 15, 15, STEEL_DARK)
+    t.brushed(0, 0, 1, 15, STEEL_DARK); t.brushed(14, 0, 15, 15, STEEL_DARK)
+    t.bevel(0, 0, 15, 15, STEEL_LIGHT, GRIME, 1)
+    t.bevel(1, 1, 14, 14, GRIME, STEEL_MID, 1)
+    for (x, y) in ((0, 0), (7, 0), (14, 0), (0, 7), (14, 7), (0, 14), (7, 14), (14, 14)):
+        t.px(x, y, HAZARD_Y if (x + y) % 14 == 0 else STEEL_HI)
+        t.px(x + 1, y + 1, GRIME)
+    return t
+
+
+def graphite_side():
+    """Machined graphite with hexagonal grooves; the clamp bands are separate 3D elements."""
+    t = Tex(seed=220)
+    base = hexc("#2A2D30")
+    for y in range(16):
+        for x in range(16):
+            t.px(x, y, shade(base, t.rng.randint(-5, 5)))
+    for y in range(16):  # staggered hex groove lattice
+        for x in range(16):
+            row = y // 4
+            off = 2 if row % 2 else 0
+            if y % 4 == 0 or ((x + off) % 4 == 0 and y % 4 != 0):
+                t.px(x, y, hexc("#16181A"))
+            elif y % 4 == 1:
+                t.px(x, y, hexc("#3C4044"))
+    t.bevel(0, 0, 15, 15, hexc("#4A4F54"), hexc("#0E0F10"), 1)
+    return t
+
+
+def graphite_top():
+    t = Tex(seed=221)
+    for y in range(16):
+        for x in range(16):
+            t.px(x, y, shade(hexc("#26292C"), t.rng.randint(-5, 5)))
+    for (cx, cy) in ((4, 4), (11, 4), (4, 11), (11, 11), (8, 8)):  # moderator channels
+        for y in range(16):
+            for x in range(16):
+                d = math.hypot(x + 0.5 - cx, y + 0.5 - cy)
+                if d <= 1.6:
+                    t.px(x, y, hexc("#0B0C0D"))
+                elif d <= 2.3:
+                    t.px(x, y, hexc("#454A4F"))
+    t.bevel(0, 0, 15, 15, hexc("#4A4F54"), hexc("#0E0F10"), 1)
+    return t
+
+
+def clamp_band():
+    t = Tex(seed=222)
+    t.brushed(0, 0, 15, 15, BRASS, var=8)
+    for y in range(16):
+        t.px(0, y, BRASS_LIGHT); t.px(15, y, BRASS_DARK)
+    for x in range(16):
+        t.px(x, 0, BRASS_LIGHT); t.px(x, 15, BRASS_DARK)
+    for (x, y) in ((3, 7), (12, 7)):
+        t.px(x, y, STEEL_HI); t.px(x + 1, y + 1, GRIME)
+    return t
+
+
+def heat_port_face():
+    """Casing plate with a recessed copper/steel thermal socket (aligned with the 5..11 heat pipe arm)."""
+    t = casing_side()
+    for y in range(16):
+        for x in range(16):
+            d = math.hypot(x + 0.5 - 8, y + 0.5 - 8)
+            if d <= 3.0:
+                t.px(x, y, mix(GRIME, HOT_DARK, 0.25 * (1 - d / 3.0)))
+            elif d <= 5.6:
+                t.px(x, y, mix(COPPER_LIGHT, COPPER_DARK, (x + y) / 30.0))
+            elif d <= 6.4:
+                t.px(x, y, BRASS_DARK)
+    for (x, y) in ((8, 2), (2, 8), (13, 8), (8, 13)):
+        t.px(x, y, BRASS_LIGHT)
+    return t
+
+
+def port_flange():
+    t = Tex(seed=231)
+    t.brushed(0, 0, 15, 15, COPPER, var=10)
+    t.bevel(0, 0, 15, 15, COPPER_LIGHT, COPPER_DARK, 1)
+    t.bevel(5, 5, 10, 10, COPPER_DARK, COPPER_LIGHT, 1)
+    t.rect(6, 6, 9, 9, GRIME)
+    for (x, y) in ((2, 2), (12, 2), (2, 12), (12, 12)):
+        t.rivet(x, y)
+    return t
+
+
+def controller_front():
+    t = casing_side()
+    t.trefoil(5, 5, 2.6)
+    return t
+
+
+def controller_screen(active, frame=0):
+    t = Tex(seed=240 + frame)
+    for y in range(16):
+        for x in range(16):
+            if active:
+                c = mix(U_DEEP, U_DARK, 0.3 + 0.2 * math.sin((y + frame) * 1.3))
+            else:
+                c = hexc("#0F1712")
+            t.px(x, y, shade(c, t.rng.randint(-4, 4)))
+    if active:  # scrolling green telemetry bars + waveform
+        for i, h in enumerate((5, 9, 7, 12, 10, 6, 11)):
+            x = 2 + i * 2
+            hh = max(2, (h + frame * 3 + i) % 12)
+            for y in range(14 - hh, 14):
+                t.px(x, y, U_GLOW if y > 14 - hh + 1 else hexc("#D8FFC8"))
+        for x in range(16):
+            y = 3 + int(1.5 + 1.5 * math.sin((x + frame * 2) / 2.0))
+            t.px(x, y, U_MID)
+    else:
+        for x in range(2, 14, 3):
+            t.px(x, 12, hexc("#22382A"))
+    t.bevel(0, 0, 15, 15, GRIME, STEEL_MID, 1)
+    return t
+
+
+def scram_button():
+    t = Tex(seed=250)
+    for y in range(16):
+        for x in range(16):
+            d = math.hypot(x + 0.5 - 8, y + 0.5 - 8) / 8.0
+            t.px(x, y, mix(hexc("#FF5A4A"), hexc("#7A1010"), d))
+    t.bevel(0, 0, 15, 15, hexc("#FF8A7A"), hexc("#4A0808"), 1)
+    return t
+
+
+def casing_model():
+    return {"parent": "minecraft:block/cube_bottom_top",
+            "textures": {"side": f"{MOD}:block/reactor_casing_side", "top": f"{MOD}:block/reactor_casing_top",
+                         "bottom": f"{MOD}:block/reactor_casing_top", "particle": f"{MOD}:block/reactor_casing_side"}}
+
+
+def glass_model():
+    return {"parent": "minecraft:block/cube_all", "render_type": "minecraft:translucent",
+            "textures": {"all": f"{MOD}:block/reactor_glass", "particle": f"{MOD}:block/reactor_glass"}}
+
+
+def graphite_model():
+    S, T, B = "#side", "#top", "#band"
+    e = [box([0, 0, 0], [16, 16, 16], S, per={"up": T, "down": T}, cull=("north", "south", "east", "west", "up", "down"), name="graphite_body")]
+    for (y0, y1) in ((2, 4), (12, 14)):
+        e.append(box([-0.25, y0, -0.25], [16.25, y1, 16.25], B, skip=("up", "down"), name="clamp_band"))
+    for (x, z) in ((-0.5, 7), (16, 7), (7, -0.5), (7, 16)):  # clamp bolts
+        e.append(box([x, 12.25, z], [x + 0.5 if x != 7 else x + 2, 13.75, z + 2 if x != 7 else z + 0.5], B, name="clamp_bolt"))
+    return {"parent": "minecraft:block/block", "ambientocclusion": True,
+            "textures": {"particle": f"{MOD}:block/graphite_moderator_side", "side": f"{MOD}:block/graphite_moderator_side",
+                         "top": f"{MOD}:block/graphite_moderator_top", "band": f"{MOD}:block/graphite_clamp_band"},
+            "elements": e}
+
+
+def heat_port_model():
+    C, F, P, T = "#casing", "#face", "#flange", "#top"
+    e = [
+        box([0, 0, 0], [16, 16, 16], C, per={"north": F, "up": T, "down": T}, cull=("north", "south", "east", "west", "up", "down"), name="hull"),
+        box([3, 3, -1], [13, 13, 0], P, skip=("south",), name="copper_flange"),
+        box([5.5, 5.5, -1.75], [10.5, 10.5, -1], "#socket", skip=("south",), name="thermal_socket"),
+    ]
+    return {"parent": "minecraft:block/block", "ambientocclusion": True,
+            "textures": {"particle": f"{MOD}:block/reactor_casing_side", "casing": f"{MOD}:block/reactor_casing_side",
+                         "top": f"{MOD}:block/reactor_casing_top", "face": f"{MOD}:block/reactor_heat_port_face",
+                         "flange": f"{MOD}:block/reactor_heat_port_flange", "socket": f"{MOD}:block/heat_pipe_flange"},
+            "elements": e}
+
+
+def controller_model():
+    C, F, T, SC, BT, TR = "#casing", "#front", "#top", "#screen", "#button", "#trim"
+    e = [
+        box([0, 0, 0], [16, 16, 16], C, per={"north": F, "up": T, "down": T}, cull=("north", "south", "east", "west", "up", "down"), name="hull"),
+        box([7.5, 7.5, -0.75], [14.5, 14.5, 0], TR, skip=("south",), name="screen_bezel"),
+        box([8, 8, -1], [14, 14, -0.75], SC, skip=("south",), name="screen"),
+        box([10, 2, -1.25], [13.5, 5.5, 0], BT, skip=("south",), name="scram_button"),
+        box([2, 2, -0.5], [8, 3, 0], TR, skip=("south",), name="hazard_rail"),
+    ]
+    return {"parent": "minecraft:block/block", "ambientocclusion": True,
+            "textures": {"particle": f"{MOD}:block/reactor_casing_side", "casing": f"{MOD}:block/reactor_casing_side",
+                         "top": f"{MOD}:block/reactor_casing_top", "front": f"{MOD}:block/reactor_controller_front",
+                         "screen": f"{MOD}:block/reactor_controller_screen", "button": f"{MOD}:block/reactor_scram_button",
+                         "trim": f"{MOD}:block/reactor_trim"},
+            "elements": e}
+
+
+def multiblock_assets():
+    casing_side().save(TEX_BLOCK, "reactor_casing_side")
+    casing_top().save(TEX_BLOCK, "reactor_casing_top")
+    reactor_glass_tex().save(TEX_BLOCK, "reactor_glass")
+    graphite_side().save(TEX_BLOCK, "graphite_moderator_side")
+    graphite_top().save(TEX_BLOCK, "graphite_moderator_top")
+    clamp_band().save(TEX_BLOCK, "graphite_clamp_band")
+    heat_port_face().save(TEX_BLOCK, "reactor_heat_port_face")
+    port_flange().save(TEX_BLOCK, "reactor_heat_port_flange")
+    controller_front().save(TEX_BLOCK, "reactor_controller_front")
+    controller_screen(False).save(TEX_BLOCK, "reactor_controller_screen")
+    animated(lambda f: controller_screen(True, f), 4, "reactor_controller_screen_active", TEX_BLOCK, frametime=6)
+    scram_button().save(TEX_BLOCK, "reactor_scram_button")
+
+    write_json(MODELS_BLOCK, "reactor_casing", casing_model())
+    write_json(MODELS_BLOCK, "reactor_glass", glass_model())
+    write_json(MODELS_BLOCK, "graphite_moderator_block", graphite_model())
+    write_json(MODELS_BLOCK, "reactor_heat_port", heat_port_model())
+    write_json(MODELS_BLOCK, "reactor", controller_model())
+    write_json(MODELS_BLOCK, "reactor_on", {"parent": f"{MOD}:block/reactor",
+                                             "textures": {"screen": f"{MOD}:block/reactor_controller_screen_active"}})
+    for b in ("reactor_casing", "reactor_glass", "graphite_moderator_block"):
+        write_json(BLOCKSTATES, b, {"variants": {"": {"model": f"{MOD}:block/{b}"}}})
+    rot6 = {"north": {}, "south": {"y": 180}, "east": {"y": 90}, "west": {"y": 270}, "up": {"x": 270}, "down": {"x": 90}}
+    write_json(BLOCKSTATES, "reactor_heat_port", {"variants": {
+        f"facing={f}": dict({"model": f"{MOD}:block/reactor_heat_port"}, **r) for f, r in rot6.items()}})
+    for b in ("reactor_casing", "reactor_glass", "graphite_moderator_block", "reactor_heat_port"):
+        write_json(MODELS_ITEM, b, {"parent": f"{MOD}:block/{b}"})
+
+
 # ----------------------------------------------------------------------------- main
 def main():
     os.makedirs(TEX_BLOCK, exist_ok=True)
@@ -824,6 +1080,7 @@ def main():
         write_json(MODELS_ITEM, i, {"parent": "minecraft:item/generated", "textures": {"layer0": f"{MOD}:item/{i}"}})
     write_json(MODELS_ITEM, "thermal_wrench", {"parent": "minecraft:item/handheld",
                                                "textures": {"layer0": f"{MOD}:item/thermal_wrench"}})
+    multiblock_assets()  # overrides the old single-block reactor model with the controller model
     print("FissionCore assets generated in", ASSETS)
 
 

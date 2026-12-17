@@ -2,22 +2,22 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "PCP",
+    "CPC",
     "GUG",
-    "PCP"
+    "CPC"
   ],
   "key": {
-    "P": {
-      "item": "minecraft:iron_block"
-    },
     "C": {
+      "item": "fissioncore:reactor_casing"
+    },
+    "P": {
       "item": "create:copper_sheet"
     },
     "G": {
       "item": "minecraft:tinted_glass"
     },
     "U": {
-      "item": "minecraft:emerald_block"
+      "item": "create_new_age:radioactive_thorium"
     }
   },
   "result": {

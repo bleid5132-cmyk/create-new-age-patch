@@ -6,10 +6,7 @@
       "item": "fissioncore:depleted_fuel_rod"
     },
     {
-      "item": "minecraft:emerald"
-    },
-    {
-      "item": "minecraft:glowstone_dust"
+      "item": "create_new_age:radioactive_thorium"
     }
   ],
   "result": {

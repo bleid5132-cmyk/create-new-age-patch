@@ -31,3 +31,10 @@ type = "required"
 versionRange = "${create_version_range}"
 ordering = "AFTER"
 side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "create_new_age"
+type = "required"
+versionRange = "${cna_version_range}"
+ordering = "AFTER"
+side = "BOTH"
