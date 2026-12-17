@@ -1,0 +1,38 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "create:brass_sheet"
+    },
+    "S": {
+      "item": "create_new_age:overcharged_golden_sheet"
+    },
+    "D": {
+      "item": "create_new_age:overcharged_diamond"
+    },
+    "H": {
+      "item": "create_new_age:heat_pipe"
+    },
+    "P": {
+      "item": "create:precision_mechanism"
+    },
+    "R": {
+      "item": "minecraft:blaze_rod"
+    },
+    "C": {
+      "item": "minecraft:copper_block"
+    }
+  },
+  "pattern": [
+    "BSDSB",
+    "HPRPH",
+    "BSCSB"
+  ],
+  "result": {
+    "count": 4,
+    "id": "createnewagepatch:fast_heat_pipe"
+  },
+  "show_notification": false
+}

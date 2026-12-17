@@ -3,6 +3,7 @@
   "values": [
     "createnewagepatch:pylon_base",
     "createnewagepatch:pylon_section",
-    "createnewagepatch:pylon_top"
+    "createnewagepatch:pylon_top",
+    "createnewagepatch:fast_heat_pipe"
   ]
 }

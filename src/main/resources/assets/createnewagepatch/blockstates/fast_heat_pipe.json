@@ -1,0 +1,57 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "createnewagepatch:block/fast_heat_pipe/core"
+      }
+    },
+    {
+      "when": {
+        "up": "true"
+      },
+      "apply": {
+        "model": "createnewagepatch:block/fast_heat_pipe/arm_up"
+      }
+    },
+    {
+      "when": {
+        "down": "true"
+      },
+      "apply": {
+        "model": "createnewagepatch:block/fast_heat_pipe/arm_down"
+      }
+    },
+    {
+      "when": {
+        "north": "true"
+      },
+      "apply": {
+        "model": "createnewagepatch:block/fast_heat_pipe/arm_north"
+      }
+    },
+    {
+      "when": {
+        "south": "true"
+      },
+      "apply": {
+        "model": "createnewagepatch:block/fast_heat_pipe/arm_south"
+      }
+    },
+    {
+      "when": {
+        "east": "true"
+      },
+      "apply": {
+        "model": "createnewagepatch:block/fast_heat_pipe/arm_east"
+      }
+    },
+    {
+      "when": {
+        "west": "true"
+      },
+      "apply": {
+        "model": "createnewagepatch:block/fast_heat_pipe/arm_west"
+      }
+    }
+  ]
+}

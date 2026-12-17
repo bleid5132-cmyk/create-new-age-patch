@@ -1,6 +1,8 @@
 package com.createnewagepatch.pylon;
 
 import com.createnewagepatch.CreateNewAgePatch;
+import com.createnewagepatch.heat.FastHeatPipeBlock;
+import com.createnewagepatch.heat.FastHeatPipeBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
@@ -45,9 +47,19 @@ public final class PylonRegistry {
     public static final DeferredBlock<PylonSectionBlock> PYLON_SECTION = BLOCKS.register("pylon_section", () -> new PylonSectionBlock(metal().strength(2.5F, 6.0F)));
     public static final DeferredBlock<PylonTopBlock> PYLON_TOP = BLOCKS.register("pylon_top", () -> new PylonTopBlock(metal()));
 
+    public static final DeferredBlock<FastHeatPipeBlock> FAST_HEAT_PIPE = BLOCKS.register("fast_heat_pipe", () -> new FastHeatPipeBlock(
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_ORANGE)
+                    .strength(3.0F, 8.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.NETHERITE_BLOCK)
+                    .lightLevel(state -> 6)
+                    .noOcclusion()));
+
     public static final DeferredItem<BlockItem> PYLON_BASE_ITEM = ITEMS.registerSimpleBlockItem(PYLON_BASE);
     public static final DeferredItem<BlockItem> PYLON_SECTION_ITEM = ITEMS.registerSimpleBlockItem(PYLON_SECTION);
     public static final DeferredItem<BlockItem> PYLON_TOP_ITEM = ITEMS.registerSimpleBlockItem(PYLON_TOP);
+    public static final DeferredItem<BlockItem> FAST_HEAT_PIPE_ITEM = ITEMS.registerSimpleBlockItem(FAST_HEAT_PIPE);
     public static final DeferredItem<HvWireItem> HV_WIRE = ITEMS.register("hv_wire", () -> new HvWireItem(new Item.Properties().stacksTo(64)));
 
     @SuppressWarnings("DataFlowIssue")
@@ -57,6 +69,10 @@ public final class PylonRegistry {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PylonTopBlockEntity>> PYLON_TOP_BE =
             BLOCK_ENTITIES.register("pylon_top", () -> BlockEntityType.Builder.of(PylonTopBlockEntity::new, PYLON_TOP.get()).build(null));
 
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FastHeatPipeBlockEntity>> FAST_HEAT_PIPE_BE =
+            BLOCK_ENTITIES.register("fast_heat_pipe", () -> BlockEntityType.Builder.of(FastHeatPipeBlockEntity::new, FAST_HEAT_PIPE.get()).build(null));
+
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.createnewagepatch"))
             .icon(() -> new ItemStack(PYLON_TOP_ITEM.get()))
@@ -65,6 +81,7 @@ public final class PylonRegistry {
                 output.accept(PYLON_SECTION_ITEM.get());
                 output.accept(PYLON_TOP_ITEM.get());
                 output.accept(HV_WIRE.get());
+                output.accept(FAST_HEAT_PIPE_ITEM.get());
             })
             .build());
 

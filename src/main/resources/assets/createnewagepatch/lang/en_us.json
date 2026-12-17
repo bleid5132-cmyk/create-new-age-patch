@@ -38,5 +38,10 @@
   "createnewagepatch.goggles.pylon.line_entry": "-> %s, %s, %s (%s blocks)",
   "createnewagepatch.goggles.pylon.stored": "Buffer: %s / %s FE",
   "createnewagepatch.goggles.pylon.io": "In: %s FE/t, out: %s FE/t",
-  "createnewagepatch.goggles.pylon.network": "Network throughput: %s FE/t"
+  "createnewagepatch.goggles.pylon.network": "Network throughput: %s FE/t",
+  "block.createnewagepatch.fast_heat_pipe": "High-Speed Heat Pipe",
+  "createnewagepatch.goggles.fast_heat_pipe.header": "High-Speed Heat Pipe:",
+  "createnewagepatch.goggles.fast_heat_pipe.network": "Network: %s / %s pipes, %s heat blocks attached",
+  "createnewagepatch.goggles.fast_heat_pipe.flow": "Heat in: %s T/s, out: %s T/s",
+  "createnewagepatch.goggles.fast_heat_pipe.status": "High-speed thermal bus: whole run equalized every tick"
 }

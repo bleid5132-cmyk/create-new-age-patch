@@ -82,6 +82,10 @@ jobs:
             - Energy entering any base flows across the whole network (up to 64 hops) and out of every base into adjacent FE receivers (Create: New Age connectors, FE cables, machines). Goggles show height, lines, buffer and throughput.
             - All parts are crafted in the Create **Mechanical Crafter**.
 
+            **High-Speed Heat Pipes (v1.2.0+):**
+            - New **High-Speed Heat Pipe** (`createnewagepatch:fast_heat_pipe`): a connected run equalizes heat across up to 128 pipes **every tick**, pulling from hotter CNA heat blocks (reactor vents, rods, heaters, CNA pipes) and pushing into cooler ones (Stirling engine), strictly heat-conserving. Fixes the slow 1-block-per-second CNA heat diffusion that starved high-T Stirling engines.
+            - Mechanical Crafter recipe (x4): `BSDSB / HPRPH / BSCSB` - brass sheet, overcharged golden sheet, overcharged diamond, CNA heat pipe, precision mechanism, blaze rod, copper block. Place the pipe directly under the Stirling engine.
+
             ---
 
             - ПКМ **пустой рукой** по **двигателю Стирлинга** Create: New Age открывает интерфейс с ползунком.
@@ -90,6 +94,8 @@ jobs:
             - Скорость вращения тоже растёт: от 32 RPM при 100 T до 256 RPM при 6000 T (полный режим), 16 ... 128 RPM (половинный).
 
             **ЛЭП (v1.1.0+):** опоры из основания, секций (чем больше, тем выше) и верхушки с траверсами и изоляторами; отдельный провод ЛЭП (до 35 блоков между опорами), передача энергии (FE) по всей сети; крафт на механическом сборщике.
+
+            **Высокоскоростные тепловые трубы (v1.2.0+):** вся линия труб выравнивает тепло каждый тик, быстро доставляя тепло от стержней реактора к двигателю Стирлинга; дорогой крафт на механическом сборщике.
 
             Download `createnewagepatch-${{ steps.version.outputs.version }}.jar` below.
           files: build/libs/createnewagepatch-${{ steps.version.outputs.version }}.jar

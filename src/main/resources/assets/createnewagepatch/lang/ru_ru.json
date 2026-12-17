@@ -38,5 +38,10 @@
   "createnewagepatch.goggles.pylon.line_entry": "-> %s, %s, %s (%s бл.)",
   "createnewagepatch.goggles.pylon.stored": "Буфер: %s / %s FE",
   "createnewagepatch.goggles.pylon.io": "Вход: %s FE/t, выход: %s FE/t",
-  "createnewagepatch.goggles.pylon.network": "Пропускная способность сети: %s FE/t"
+  "createnewagepatch.goggles.pylon.network": "Пропускная способность сети: %s FE/t",
+  "block.createnewagepatch.fast_heat_pipe": "Высокоскоростная тепловая труба",
+  "createnewagepatch.goggles.fast_heat_pipe.header": "Высокоскоростная тепловая труба:",
+  "createnewagepatch.goggles.fast_heat_pipe.network": "Сеть: %s / %s труб, подключено тепловых блоков: %s",
+  "createnewagepatch.goggles.fast_heat_pipe.flow": "Приток тепла: %s T/с, отдача: %s T/с",
+  "createnewagepatch.goggles.fast_heat_pipe.status": "Скоростная тепловая шина: вся линия выравнивается каждый тик"
 }
