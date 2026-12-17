@@ -227,3 +227,9 @@ The jar is written to `build/libs/`. Pushing to `main` builds the mod in GitHub 
   - **Power Pylon Base** (`pylon_base`) relays and balances FE strictly within the power-line grid.
   - **Power Line Transformer** (`pylon_transformer`) receives FE from a connected **Power Line Wire** (top insulator bushing, single sagging wire with continuous per-tick glow and hum) or from an adjacent Connector / Pylon Base, and outputs standard FE on its horizontal and bottom faces.
 - Crafted in the Create **Mechanical Crafter** (` H / BWB / ICI ` — Power Line Connector, Brass Sheets, Copper Wire, Iron Sheets, Block of Copper).
+
+## v1.2.6 — Consumer-Directed Wire Flow Animation
+
+- Wire electricity flow animation now moves strictly **toward the energy consumer** on **both** parallel wires of pylon-to-pylon spans as well as single wires on Power Line Connectors and Power Line Transformers.
+- When multiple consumers are active on different branches, the animation automatically **branches/splits** along each wire toward every consumer (computed live on the server via 0-1 multi-source BFS from active sources/consumers).
+- Continuous per-tick live glow and hum remain completely unchanged.

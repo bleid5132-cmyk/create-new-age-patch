@@ -2,6 +2,7 @@ package com.createnewagepatch.pylon;
 
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
@@ -52,6 +53,7 @@ public class HvConnectorBlockEntity extends BlockEntity implements IHvEndpoint, 
     private int networkThroughput;
     private int networkNodeCount = 1;
     private boolean energized;
+    private byte[] connectionDirs = new byte[0];
 
     private final IEnergyStorage energyHandler = new IEnergyStorage() {
         @Override
@@ -112,6 +114,18 @@ public class HvConnectorBlockEntity extends BlockEntity implements IHvEndpoint, 
     @Override
     public boolean flowedThisTick(long currentGameTime) {
         return currentGameTime - lastMovedGameTime <= 1L;
+    }
+
+    @Override
+    public boolean isSupplyingThisTick(long currentGameTime) {
+        return currentGameTime - lastInputTick <= 1L;
+    }
+
+    @Override
+    public int getFlowDirection(BlockPos remote) {
+        int idx = connections.indexOf(remote);
+        if (idx >= 0 && idx < connectionDirs.length && connectionDirs[idx] != 0) return connectionDirs[idx];
+        return 1;
     }
 
     int receive(int max, boolean simulate) {
@@ -251,9 +265,12 @@ public class HvConnectorBlockEntity extends BlockEntity implements IHvEndpoint, 
         distribute();
 
         // Live per-tick FE flow check across the entire connected network (no timeout or hysteresis).
-        boolean now = !connections.isEmpty() && PylonNetwork.isNetworkFlowing(level, networkNodes, level.getGameTime());
-        if (now != energized) {
+        long nowTick = level.getGameTime();
+        boolean now = !connections.isEmpty() && PylonNetwork.isNetworkFlowing(level, networkNodes, nowTick);
+        byte[] dirs = now ? PylonNetwork.computeFlowDirections(level, worldPosition, connections, nowTick) : new byte[0];
+        if (now != energized || !Arrays.equals(dirs, connectionDirs)) {
             energized = now;
+            connectionDirs = dirs;
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
         }
 
@@ -386,6 +403,7 @@ public class HvConnectorBlockEntity extends BlockEntity implements IHvEndpoint, 
             networkThroughput = s.getInt("Net");
             networkNodeCount = Math.max(1, s.getInt("Nodes"));
             energized = s.getBoolean("Energized");
+            connectionDirs = s.getByteArray("FlowDirs");
         }
     }
 
@@ -399,6 +417,7 @@ public class HvConnectorBlockEntity extends BlockEntity implements IHvEndpoint, 
         s.putInt("Net", networkThroughput);
         s.putInt("Nodes", networkNodeCount);
         s.putBoolean("Energized", energized);
+        s.putByteArray("FlowDirs", connectionDirs);
         tag.put("Sync", s);
         return tag;
     }

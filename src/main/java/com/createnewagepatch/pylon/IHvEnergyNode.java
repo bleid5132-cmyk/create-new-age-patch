@@ -20,4 +20,14 @@ public interface IHvEnergyNode {
      * (allowing a 1-tick tolerance strictly for arbitrary block-entity tick ordering within the same tick).
      */
     boolean flowedThisTick(long currentGameTime);
+
+    /** True iff this node received FE from an external non-power-line source on the current tick. */
+    default boolean isSupplyingThisTick(long currentGameTime) {
+        return false;
+    }
+
+    /** True iff this node delivered FE to an external non-power-line consumer on the current tick. */
+    default boolean isConsumingThisTick(long currentGameTime) {
+        return false;
+    }
 }

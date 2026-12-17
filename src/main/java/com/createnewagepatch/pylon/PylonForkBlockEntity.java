@@ -2,6 +2,7 @@ package com.createnewagepatch.pylon;
 
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
@@ -36,6 +37,7 @@ public class PylonForkBlockEntity extends BlockEntity implements IHvEndpoint, IH
     private long seenTopology = -1;
     private int tickCounter;
     private boolean energized;
+    private byte[] connectionDirs = new byte[0];
 
     private final IEnergyStorage energyHandler = new IEnergyStorage() {
         @Nullable
@@ -137,6 +139,13 @@ public class PylonForkBlockEntity extends BlockEntity implements IHvEndpoint, IH
     }
 
     @Override
+    public int getFlowDirection(BlockPos remote) {
+        int idx = connections.indexOf(remote);
+        if (idx >= 0 && idx < connectionDirs.length && connectionDirs[idx] != 0) return connectionDirs[idx];
+        return 1;
+    }
+
+    @Override
     public Vec3 getWireAnchor(Vec3 towards) {
         Vec3[] pts = insulatorPoints(worldPosition, getFacing());
         return pts[0].distanceToSqr(towards) <= pts[1].distanceToSqr(towards) ? pts[0] : pts[1];
@@ -170,9 +179,12 @@ public class PylonForkBlockEntity extends BlockEntity implements IHvEndpoint, IH
                 networkNodes.addAll(PylonNetwork.collectNetwork(level, List.of(worldPosition), null).nodePositions());
             }
         }
-        boolean now = !connections.isEmpty() && PylonNetwork.isNetworkFlowing(level, networkNodes, level.getGameTime());
-        if (now != energized) {
+        long nowTick = level.getGameTime();
+        boolean now = !connections.isEmpty() && PylonNetwork.isNetworkFlowing(level, networkNodes, nowTick);
+        byte[] dirs = now ? PylonNetwork.computeFlowDirections(level, worldPosition, connections, nowTick) : new byte[0];
+        if (now != energized || !Arrays.equals(dirs, connectionDirs)) {
             energized = now;
+            connectionDirs = dirs;
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
         }
     }
@@ -213,6 +225,7 @@ public class PylonForkBlockEntity extends BlockEntity implements IHvEndpoint, IH
             if (!p.equals(worldPosition) && !connections.contains(p)) connections.add(p);
         }
         if (tag.contains("Energized")) energized = tag.getBoolean("Energized");
+        if (tag.contains("FlowDirs")) connectionDirs = tag.getByteArray("FlowDirs");
     }
 
     @Override
@@ -220,6 +233,7 @@ public class PylonForkBlockEntity extends BlockEntity implements IHvEndpoint, IH
         CompoundTag tag = new CompoundTag();
         saveAdditional(tag, registries);
         tag.putBoolean("Energized", energized);
+        tag.putByteArray("FlowDirs", connectionDirs);
         return tag;
     }
 

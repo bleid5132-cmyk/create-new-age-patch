@@ -2,8 +2,10 @@ package com.createnewagepatch.pylon;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -330,6 +332,202 @@ public final class PylonNetwork {
             }
         }
         return false;
+    }
+
+
+    private static final byte[] EMPTY_DIRS = new byte[0];
+
+    /**
+     * Computes the live flow direction ({@code +1} = {@code epPos -> remote}, {@code -1} = {@code remote -> epPos})
+     * for every wire attached to {@code epPos} using 0-1 multi-source BFS over the connected endpoint graph:
+     * <ul>
+     *   <li>When external sources are actively feeding the grid, flow radiates outward from all active sources
+     *       and naturally branches at forks/pylons toward every active consumer.</li>
+     *   <li>When sources are idle and buffers are draining into consumers, flow points directly toward the
+     *       nearest active consumer(s).</li>
+     *   <li>Ties break by proximity to active consumers, then buffered energy gradient.</li>
+     * </ul>
+     */
+    public static byte[] computeFlowDirections(Level level, BlockPos epPos, List<BlockPos> connections, long currentGameTime) {
+        int count = connections.size();
+        if (count == 0) return EMPTY_DIRS;
+
+        // 1) Collect all reachable endpoints with wire edges (weight 1) and local/tower edges (weight 0).
+        Map<BlockPos, List<BlockPos>> wireAdj = new HashMap<>();
+        Map<BlockPos, List<BlockPos>> localAdj = new HashMap<>();
+        Set<BlockPos> activeSources = new HashSet<>();
+        Set<BlockPos> activeConsumers = new HashSet<>();
+        Set<BlockPos> visited = new HashSet<>();
+        ArrayDeque<BlockPos> q = new ArrayDeque<>();
+        visited.add(epPos);
+        q.add(epPos);
+
+        while (!q.isEmpty() && visited.size() < MAX_TOWERS) {
+            BlockPos cur = q.poll();
+            if (!level.isLoaded(cur)) continue;
+            if (!(level.getBlockEntity(cur) instanceof IHvEndpoint ep)) continue;
+
+            List<BlockPos> wList = wireAdj.computeIfAbsent(cur, k -> new ArrayList<>());
+            List<BlockPos> lList = localAdj.computeIfAbsent(cur, k -> new ArrayList<>());
+
+            if (ep instanceof HvConnectorBlockEntity conn) {
+                if (conn.isSupplyingThisTick(currentGameTime)) activeSources.add(cur);
+                BlockPos attached = conn.getAttachedPos();
+                if (level.isLoaded(attached)) {
+                    BlockState as = level.getBlockState(attached);
+                    if (isPylon(as)) {
+                        linkTowerEndpoints(level, cur, attached, lList, visited, q);
+                    } else if (as.getBlock() instanceof PylonTransformerBlock) {
+                        addLocalLink(cur, attached, lList, localAdj, visited, q);
+                    }
+                }
+            } else if (ep instanceof PylonTransformerBlockEntity tr) {
+                if (tr.isConsumingThisTick(currentGameTime)) activeConsumers.add(cur);
+                for (Direction d : Direction.values()) {
+                    BlockPos np = cur.relative(d);
+                    if (!level.isLoaded(np)) continue;
+                    BlockState ns = level.getBlockState(np);
+                    if (isPylon(ns)) {
+                        linkTowerEndpoints(level, cur, np, lList, visited, q);
+                    } else if (level.getBlockEntity(np) instanceof HvConnectorBlockEntity conn && conn.getAttachedPos().equals(cur)) {
+                        addLocalLink(cur, np, lList, localAdj, visited, q);
+                    } else if (ns.getBlock() instanceof PylonTransformerBlock) {
+                        addLocalLink(cur, np, lList, localAdj, visited, q);
+                    }
+                }
+            } else if (ep instanceof PylonTopBlockEntity || ep instanceof PylonForkBlockEntity) {
+                TowerInfo tower = inspectTower(level, cur);
+                for (BlockPos sibling : tower.tops()) {
+                    if (!sibling.equals(cur)) addLocalLink(cur, sibling, lList, localAdj, visited, q);
+                }
+                for (BlockPos sibling : tower.forks()) {
+                    if (!sibling.equals(cur)) addLocalLink(cur, sibling, lList, localAdj, visited, q);
+                }
+                for (BlockPos bp : tower.bases()) {
+                    if (!level.isLoaded(bp)) continue;
+                    for (Direction d : Direction.values()) {
+                        BlockPos np = bp.relative(d);
+                        if (!level.isLoaded(np)) continue;
+                        if (level.getBlockEntity(np) instanceof HvConnectorBlockEntity conn && conn.getAttachedPos().equals(bp)) {
+                            addLocalLink(cur, np, lList, localAdj, visited, q);
+                        } else if (level.getBlockState(np).getBlock() instanceof PylonTransformerBlock) {
+                            addLocalLink(cur, np, lList, localAdj, visited, q);
+                        }
+                    }
+                }
+            }
+
+            for (BlockPos remote : ep.getConnections()) {
+                if (!level.isLoaded(remote)) continue;
+                if (level.getBlockEntity(remote) instanceof IHvEndpoint rep && rep.isConnectedTo(cur)) {
+                    wList.add(remote);
+                    if (visited.add(remote)) q.add(remote);
+                }
+            }
+        }
+
+        // 2) 0-1 multi-source BFS from active sources and from active consumers
+        Map<BlockPos, Integer> dSource = activeSources.isEmpty() ? Map.of() : zeroOneBfs(activeSources, wireAdj, localAdj);
+        Map<BlockPos, Integer> dConsumer = activeConsumers.isEmpty() ? Map.of() : zeroOneBfs(activeConsumers, wireAdj, localAdj);
+
+        int myDs = dSource.getOrDefault(epPos, Integer.MAX_VALUE);
+        int myDc = dConsumer.getOrDefault(epPos, Integer.MAX_VALUE);
+        int myEnergy = endpointEnergy(level, epPos);
+
+        byte[] dirs = new byte[count];
+        for (int i = 0; i < count; i++) {
+            BlockPos remote = connections.get(i);
+            int rDs = dSource.getOrDefault(remote, Integer.MAX_VALUE);
+            int rDc = dConsumer.getOrDefault(remote, Integer.MAX_VALUE);
+
+            if (myDs != rDs && (myDs != Integer.MAX_VALUE || rDs != Integer.MAX_VALUE)) {
+                dirs[i] = (byte) (myDs < rDs ? 1 : -1);
+            } else if (myDc != rDc && (myDc != Integer.MAX_VALUE || rDc != Integer.MAX_VALUE)) {
+                dirs[i] = (byte) (rDc < myDc ? 1 : -1);
+            } else {
+                int rEnergy = endpointEnergy(level, remote);
+                if (myEnergy != rEnergy) {
+                    dirs[i] = (byte) (myEnergy > rEnergy ? 1 : -1);
+                } else {
+                    dirs[i] = (byte) (epPos.asLong() < remote.asLong() ? 1 : -1);
+                }
+            }
+        }
+        return dirs;
+    }
+
+    private static void addLocalLink(
+            BlockPos from, BlockPos to, List<BlockPos> fromList,
+            Map<BlockPos, List<BlockPos>> localAdj, Set<BlockPos> visited, ArrayDeque<BlockPos> q) {
+        if (!fromList.contains(to)) fromList.add(to);
+        List<BlockPos> back = localAdj.computeIfAbsent(to, k -> new ArrayList<>());
+        if (!back.contains(from)) back.add(from);
+        if (visited.add(to)) q.add(to);
+    }
+
+    private static void linkTowerEndpoints(
+            Level level, BlockPos from, BlockPos pylonBlock,
+            List<BlockPos> fromList, Set<BlockPos> visited, ArrayDeque<BlockPos> q) {
+        TowerInfo tower = inspectTower(level, pylonBlock);
+        for (BlockPos tp : tower.tops()) {
+            if (!tp.equals(from)) {
+                if (!fromList.contains(tp)) fromList.add(tp);
+                if (visited.add(tp)) q.add(tp);
+            }
+        }
+        for (BlockPos fp : tower.forks()) {
+            if (!fp.equals(from)) {
+                if (!fromList.contains(fp)) fromList.add(fp);
+                if (visited.add(fp)) q.add(fp);
+            }
+        }
+    }
+
+    private static Map<BlockPos, Integer> zeroOneBfs(
+            Set<BlockPos> seeds,
+            Map<BlockPos, List<BlockPos>> wireAdj,
+            Map<BlockPos, List<BlockPos>> localAdj) {
+        Map<BlockPos, Integer> dist = new HashMap<>();
+        ArrayDeque<BlockPos> dq = new ArrayDeque<>();
+        for (BlockPos s : seeds) {
+            dist.put(s, 0);
+            dq.addFirst(s);
+        }
+        while (!dq.isEmpty()) {
+            BlockPos cur = dq.pollFirst();
+            int cd = dist.get(cur);
+            List<BlockPos> locals = localAdj.get(cur);
+            if (locals != null) {
+                for (BlockPos nxt : locals) {
+                    if (cd < dist.getOrDefault(nxt, Integer.MAX_VALUE)) {
+                        dist.put(nxt, cd);
+                        dq.addFirst(nxt);
+                    }
+                }
+            }
+            List<BlockPos> wires = wireAdj.get(cur);
+            if (wires != null) {
+                int nd = cd + 1;
+                for (BlockPos nxt : wires) {
+                    if (nd < dist.getOrDefault(nxt, Integer.MAX_VALUE)) {
+                        dist.put(nxt, nd);
+                        dq.addLast(nxt);
+                    }
+                }
+            }
+        }
+        return dist;
+    }
+
+    private static int endpointEnergy(Level level, BlockPos pos) {
+        if (!level.isLoaded(pos)) return 0;
+        var be = level.getBlockEntity(pos);
+        if (be instanceof IHvEnergyNode node) return node.getBufferedEnergy();
+        if (be instanceof PylonTopBlockEntity || be instanceof PylonForkBlockEntity) {
+            PylonBaseBlockEntity base = baseOf(level, pos);
+            return base != null ? base.getBufferedEnergy() : 0;
+        }
+        return 0;
     }
 
     private static void enqueueBaseTower(

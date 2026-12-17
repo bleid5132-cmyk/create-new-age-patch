@@ -90,9 +90,9 @@ public final class HvWireRenderer {
                 renderWire(poseStack, vc, level, pos, s1, e1);
                 if (energized) {
                     if (sparkVc == null) sparkVc = buffers.getBuffer(RenderType.entityTranslucentEmissive(CABLE));
-                    boolean usIsA = pos.asLong() <= remote.asLong();
-                    renderWireFlow(poseStack, sparkVc, level, pos, s0, e0, wireSeed, partialTick, !usIsA);
-                    renderWireFlow(poseStack, sparkVc, level, pos, s1, e1, wireSeed ^ 0x9E3779B97F4A7C15L, partialTick, usIsA);
+                    boolean reverse = endpoint.getFlowDirection(remote) < 0;
+                    renderWireFlow(poseStack, sparkVc, level, pos, s0, e0, wireSeed, partialTick, reverse);
+                    renderWireFlow(poseStack, sparkVc, level, pos, s1, e1, wireSeed ^ 0x9E3779B97F4A7C15L, partialTick, reverse);
                 }
             } else {
                 // Any link involving an HV connector: ONE single sagging wire between the two attachment points
@@ -102,8 +102,8 @@ public final class HvWireRenderer {
                 renderWire(poseStack, vc, level, pos, from, to);
                 if (energized) {
                     if (sparkVc == null) sparkVc = buffers.getBuffer(RenderType.entityTranslucentEmissive(CABLE));
-                    boolean usIsA = pos.asLong() <= remote.asLong();
-                    renderWireFlow(poseStack, sparkVc, level, pos, from, to, wireSeed, partialTick, !usIsA);
+                    boolean reverse = endpoint.getFlowDirection(remote) < 0;
+                    renderWireFlow(poseStack, sparkVc, level, pos, from, to, wireSeed, partialTick, reverse);
                 }
             }
         }

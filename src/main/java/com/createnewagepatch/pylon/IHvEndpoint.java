@@ -25,6 +25,15 @@ public interface IHvEndpoint {
     /** World-space anchor point where a single HV cable attaches when heading toward {@code towards}. */
     Vec3 getWireAnchor(Vec3 towards);
 
-    /** True while energy is actively flowing across the connected HV network (synced to client for hum & wire sparks). */
+    /** True while energy is actively flowing across the connected power-line network (synced to client for hum & wire glow). */
     boolean isEnergized();
+
+    /**
+     * Flow direction for the wire connecting this endpoint to {@code remote}:
+     * {@code +1} means energy flows from this endpoint toward {@code remote};
+     * {@code -1} means energy flows from {@code remote} toward this endpoint.
+     */
+    default int getFlowDirection(BlockPos remote) {
+        return 1;
+    }
 }

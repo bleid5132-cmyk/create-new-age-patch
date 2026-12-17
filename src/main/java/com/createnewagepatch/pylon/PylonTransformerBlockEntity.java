@@ -2,6 +2,7 @@ package com.createnewagepatch.pylon;
 
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
@@ -43,6 +44,7 @@ public class PylonTransformerBlockEntity extends BlockEntity implements IHvEndpo
     private final List<BlockPos> networkNodes = new ArrayList<>();
     private final IEnergyStorage outputHandler = new OutputHandler();
     private long lastMovedGameTime = Long.MIN_VALUE / 4;
+    private long lastExternalOutTick = Long.MIN_VALUE / 4;
 
     private long seenTopology = -1;
     private int tickCounter;
@@ -56,6 +58,7 @@ public class PylonTransformerBlockEntity extends BlockEntity implements IHvEndpo
     private int networkThroughput;
     private int networkNodeCount = 1;
     private boolean energized;
+    private byte[] connectionDirs = new byte[0];
 
     public PylonTransformerBlockEntity(BlockPos pos, BlockState state) {
         super(PylonRegistry.PYLON_TRANSFORMER_BE.get(), pos, state);
@@ -75,6 +78,18 @@ public class PylonTransformerBlockEntity extends BlockEntity implements IHvEndpo
     @Override
     public boolean flowedThisTick(long currentGameTime) {
         return currentGameTime - lastMovedGameTime <= 1L;
+    }
+
+    @Override
+    public boolean isConsumingThisTick(long currentGameTime) {
+        return currentGameTime - lastExternalOutTick <= 1L;
+    }
+
+    @Override
+    public int getFlowDirection(BlockPos remote) {
+        int idx = connections.indexOf(remote);
+        if (idx >= 0 && idx < connectionDirs.length && connectionDirs[idx] != 0) return connectionDirs[idx];
+        return 1;
     }
 
     // ---------------------------------------------------------------- IHvEndpoint
@@ -186,6 +201,7 @@ public class PylonTransformerBlockEntity extends BlockEntity implements IHvEndpo
             energy -= extracted;
             outputAccum += extracted;
             markMoved();
+            if (level != null) lastExternalOutTick = level.getGameTime();
             setChanged();
         }
         return extracted;
@@ -233,9 +249,12 @@ public class PylonTransformerBlockEntity extends BlockEntity implements IHvEndpo
         distribute();
 
         // Live per-tick energized check (zero timers or timeouts)
-        boolean nowEnergized = !connections.isEmpty() && PylonNetwork.isNetworkFlowing(level, networkNodes, level.getGameTime());
-        if (nowEnergized != energized) {
+        long nowTick = level.getGameTime();
+        boolean nowEnergized = !connections.isEmpty() && PylonNetwork.isNetworkFlowing(level, networkNodes, nowTick);
+        byte[] dirs = nowEnergized ? PylonNetwork.computeFlowDirections(level, worldPosition, connections, nowTick) : new byte[0];
+        if (nowEnergized != energized || !Arrays.equals(dirs, connectionDirs)) {
             energized = nowEnergized;
+            connectionDirs = dirs;
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
         }
 
@@ -299,6 +318,7 @@ public class PylonTransformerBlockEntity extends BlockEntity implements IHvEndpo
                 energy -= Math.min(sent, energy);
                 outputAccum += sent;
                 markMoved();
+                lastExternalOutTick = level.getGameTime();
                 setChanged();
             }
         }
@@ -400,6 +420,7 @@ public class PylonTransformerBlockEntity extends BlockEntity implements IHvEndpo
             networkThroughput = s.getInt("Net");
             networkNodeCount = Math.max(1, s.getInt("Nodes"));
             energized = s.getBoolean("Energized");
+            connectionDirs = s.getByteArray("FlowDirs");
         }
     }
 
@@ -413,6 +434,7 @@ public class PylonTransformerBlockEntity extends BlockEntity implements IHvEndpo
         s.putInt("Net", networkThroughput);
         s.putInt("Nodes", networkNodeCount);
         s.putBoolean("Energized", energized);
+        s.putByteArray("FlowDirs", connectionDirs);
         tag.put("Sync", s);
         return tag;
     }
