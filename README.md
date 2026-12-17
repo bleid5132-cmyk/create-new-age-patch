@@ -26,7 +26,7 @@ With target heat **T** (100..6000):
 
 | Stored heat | Consumed per second | Speed | Stress capacity |
 |---|---|---|---|
-| > T | T | full-tier RPM | 1024 SU at 100 T ... 150 000 SU at 6000 T |
+| > T | T | full-tier RPM | 25 × T SU |
 | > T/2 | T/2 | half-tier RPM | about half of the full-tier SU |
 | otherwise | 0 | 0 | 0 |
 
@@ -40,15 +40,15 @@ With target heat **T** (100..6000):
 - Total stress capacity at the full tier: `1024 × T/100` SU. Create computes capacity as base × speed, so the base returned by the engine is `(1024 × T/100) / fullRpm`.
 - Changing the slider updates the running engine's speed immediately.
 
-| Target heat | Full-tier speed | Half-tier speed | Full-tier SU | Half-tier SU |
+| Target heat | Full-tier speed | Half-tier speed | Full-tier SU (25 × T) | Half-tier SU |
 |---|---|---|---|---|
-| 100 T | 32 RPM | 16 RPM | 1 024 SU | 512 SU |
-| 500 T | 47 RPM | 23 RPM | 11 124 SU | 5 443.7 SU |
-| 1000 T | 66 RPM | 33 RPM | 23 749 SU | 11 874.5 SU |
-| 2000 T | 104 RPM | 52 RPM | 48 999 SU | 24 499.5 SU |
-| 3000 T | 142 RPM | 71 RPM | 74 249 SU | 37 124.5 SU |
-| 4000 T | 180 RPM | 90 RPM | 99 500 SU | 49 750 SU |
-| 5000 T | 218 RPM | 109 RPM | 124 750 SU | 62 375 SU |
+| 100 T | 32 RPM | 16 RPM | 2 500 SU | 1 250 SU |
+| 600 T | 51 RPM | 25 RPM | 15 000 SU | 7 352.9 SU |
+| 1000 T | 66 RPM | 33 RPM | 25 000 SU | 12 500 SU |
+| 2000 T | 104 RPM | 52 RPM | 50 000 SU | 25 000 SU |
+| 3000 T | 142 RPM | 71 RPM | 75 000 SU | 37 500 SU |
+| 4000 T | 180 RPM | 90 RPM | 100 000 SU | 50 000 SU |
+| 5000 T | 218 RPM | 109 RPM | 125 000 SU | 62 500 SU |
 | 6000 T | 256 RPM | 128 RPM | 150 000 SU | 75 000 SU |
 
 ## v1.0.2 — slider up to 6000 T, 150 000 SU at 6000 T
@@ -59,6 +59,13 @@ With target heat **T** (100..6000):
 - Full-tier total SU: `1024` at 100 T, `round(1024 + (T - 100) / 5900 × (150000 - 1024))` in between, and exactly **150 000 SU** at 6000 T.
 - The base capacity is `fullTierSU / fullRpm` (at 6000 T: `150000 / 256 = 585.9375`, and `585.9375 × 256 = 150000` exactly).
 - The half-tier SU is the base capacity × half-tier RPM; when the full-tier RPM is odd it is slightly below half.
+
+## v1.0.3 — strictly proportional SU = 25 × T
+
+- Full-tier total SU = `25 × T`: 2 500 SU at 100 T, 15 000 SU at 600 T (1 rod), 25 000 SU at 1000 T, 50 000 SU at 2000 T, 75 000 SU at 3000 T (5 rods), **150 000 SU** at 6000 T (10 rods).
+- The base capacity is `25 × T / fullRpm` (at 6000 T: `150000 / 256 = 585.9375`, and `585.9375 × 256 = 150000` exactly).
+- The slider range (100..6000 T) and the RPM scaling (32..256 RPM full tier, 16..128 RPM half tier) are unchanged from v1.0.2.
+- Note: at 100 T the engine now provides 2 500 SU instead of the vanilla 1 024 SU.
 
 ## Requirements
 
@@ -82,7 +89,7 @@ The jar is written to `build/libs/`. Pushing to `main` builds the mod in GitHub 
 
 - **ПКМ пустой рукой** по двигателю Стирлинга Create: New Age открывает интерфейс с ползунком.
 - Ползунком задаётся потребляемое тепло от **100 T** до **6000 T** (шаг 50 T).
-- Мощность (SU) растёт пропорционально: 1024 SU при 100 T ... ровно 150 000 SU при 6000 T.
+- Мощность (SU) растёт пропорционально: строго линейно: SU = 25 × T (2 500 SU при 100 T, 75 000 SU при 3000 T, ровно 150 000 SU при 6000 T).
 - Скорость вращения тоже растёт вместе с потреблением тепла: от 32 RPM при 100 T до 256 RPM при 6000 T (половинный режим — от 16 до 128 RPM).
 - В окне ползунка и в инженерных очках показываются и RPM, и SU.
 - Настройка хранится отдельно для каждого двигателя и отображается в инженерных очках.

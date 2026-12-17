@@ -22,19 +22,15 @@ public final class StirlingHeat {
     }
 
     public static final double VANILLA_SU = 1024.0;
-    public static final double MAX_SU = 150000.0;
+    /** Strictly proportional output: SU = 25 x T (2500 SU at 100 T, 150000 SU at 6000 T). */
+    public static final double SU_PER_T = 25.0;
 
-    /**
-     * Full-tier total stress capacity (SU): 1024 SU at 100 T, linear up to exactly 150000 SU at 6000 T.
-     */
+    /** Full-tier total stress capacity (SU) = 25 x T. */
     public static double fullStressExact(int targetHeat) {
-        int t = clamp(targetHeat);
-        if (t <= MIN) return VANILLA_SU;
-        if (t >= MAX) return MAX_SU;
-        return Math.round(VANILLA_SU + ((t - 100) / 5900.0) * (MAX_SU - VANILLA_SU));
+        return clamp(targetHeat) * SU_PER_T;
     }
 
-    /** Output multiplier relative to the vanilla CNA engine (100 T): x1 at 100 T, about x146.5 at 6000 T. */
+    /** Output multiplier relative to the vanilla CNA engine (1024 SU). */
     public static float multiplier(int targetHeat) {
         return (float) (fullStressExact(targetHeat) / VANILLA_SU);
     }
@@ -65,7 +61,7 @@ public final class StirlingHeat {
 
     /**
      * Create multiplies the base capacity by the generated speed, so the base is chosen such that
-     * base * fullRpm == fullStress (1024 SU at 100 T ... 150000 SU at 6000 T).
+     * base * fullRpm == fullStress (25 x T: 2500 SU at 100 T ... 150000 SU at 6000 T).
      */
     public static float stressPerRpm(int targetHeat) {
         return fullStress(targetHeat) / fullRpm(targetHeat);

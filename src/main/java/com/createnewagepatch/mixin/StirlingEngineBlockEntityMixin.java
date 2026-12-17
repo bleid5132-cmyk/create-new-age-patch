@@ -30,7 +30,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  *   otherwise  -> speed 0
  * Here the "100" becomes the target heat T and the "50" becomes T/2, so T = 100 is exactly vanilla behaviour.
  * v1.0.1: the generated speed (the "32" / "16" written to gSpeed) scales from 32/16 RPM at 100 T up to
- * 256/128 RPM at 6000 T, and the total stress capacity scales from 1024 SU at 100 T to exactly 150000 SU at 6000 T.
+ * 256/128 RPM at 6000 T, and the total stress capacity is 25 x T (2500 SU at 100 T ... exactly 150000 SU at 6000 T).
  */
 @Mixin(value = StirlingEngineBlockEntity.class, remap = false)
 public abstract class StirlingEngineBlockEntityMixin extends GeneratingKineticBlockEntity implements IStirlingHeatControl {
