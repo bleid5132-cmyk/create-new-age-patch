@@ -1,0 +1,74 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "0": "fissioncore:block/heat_pipe_connected_glass",
+    "particle": "fissioncore:block/heat_pipe_connected_glass"
+  },
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#0",
+          "uv": [
+            4.0,
+            8.0,
+            0.0,
+            12.0
+          ]
+        },
+        "up": {
+          "texture": "#0",
+          "uv": [
+            4.0,
+            12.0,
+            0.0,
+            8.0
+          ]
+        }
+      },
+      "from": [
+        4,
+        4,
+        4
+      ],
+      "to": [
+        12,
+        12,
+        12
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#0",
+          "uv": [
+            4.0,
+            8.0,
+            0.0,
+            12.0
+          ]
+        },
+        "up": {
+          "texture": "#0",
+          "uv": [
+            4.0,
+            12.0,
+            0.0,
+            8.0
+          ]
+        }
+      },
+      "from": [
+        4,
+        11.9,
+        4
+      ],
+      "to": [
+        12,
+        4.1,
+        12
+      ]
+    }
+  ],
+  "render_type": "minecraft:translucent"
+}

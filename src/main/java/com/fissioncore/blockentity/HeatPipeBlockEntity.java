@@ -89,6 +89,40 @@ public class HeatPipeBlockEntity extends BlockEntity implements IHeatNode, IStat
         }
     }
 
+    /**
+     * Client: a hot pipe (above the boiling point, ˚T) with an open end blows dense steam and smoke out of it —
+     * campfire-style billowing smoke, steam clouds and occasional large smoke, streaming outward.
+     */
+    public void clientTick() {
+        if (level == null || temperature <= ReactorPhysics.BOILING_POINT) return;
+        java.util.Set<Direction> open = HeatPipeBlock.openEnds(getBlockState());
+        if (open.isEmpty()) return;
+        net.minecraft.util.RandomSource rnd = level.random;
+        double k = Math.min(1.0, (temperature - ReactorPhysics.BOILING_POINT) / 600.0);
+        for (Direction d : open) {
+            if (d == Direction.DOWN && open.size() > 1) continue; // lone vertical pipe: smoke rises from the top
+            double ox = worldPosition.getX() + 0.5 + d.getStepX() * 0.56;
+            double oy = worldPosition.getY() + 0.5 + d.getStepY() * 0.56;
+            double oz = worldPosition.getZ() + 0.5 + d.getStepZ() * 0.56;
+            double speed = 0.05 + 0.10 * k;
+            if (rnd.nextDouble() < 0.55 + 0.45 * k) {
+                level.addParticle(ParticleTypes.CLOUD, ox + jitter(rnd, d.getAxis() != Direction.Axis.X), oy + jitter(rnd, d.getAxis() != Direction.Axis.Y),
+                        oz + jitter(rnd, d.getAxis() != Direction.Axis.Z), d.getStepX() * speed, d.getStepY() * speed + 0.015, d.getStepZ() * speed);
+            }
+            if (rnd.nextDouble() < 0.10 + 0.25 * k) {
+                level.addAlwaysVisibleParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, true, ox, oy, oz,
+                        d.getStepX() * speed * 0.6, d.getStepY() * speed * 0.6 + 0.04, d.getStepZ() * speed * 0.6);
+            }
+            if (rnd.nextDouble() < 0.03 + 0.12 * k) {
+                level.addParticle(ParticleTypes.LARGE_SMOKE, ox, oy, oz, d.getStepX() * speed, d.getStepY() * speed + 0.02, d.getStepZ() * speed);
+            }
+        }
+    }
+
+    private static double jitter(net.minecraft.util.RandomSource rnd, boolean spread) {
+        return spread ? (rnd.nextDouble() - 0.5) * 0.3 : 0.0;
+    }
+
     private void maybeSync() {
         if (syncCooldown > 0 || level == null) return;
         boolean changed = Double.isNaN(syncedTemperature)

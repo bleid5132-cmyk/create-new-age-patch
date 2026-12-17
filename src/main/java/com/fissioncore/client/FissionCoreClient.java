@@ -17,6 +17,7 @@ public final class FissionCoreClient {
     @SubscribeEvent
     public static void registerScreens(RegisterMenuScreensEvent event) {
         event.register(ModMenus.REACTOR.get(), ReactorScreen::new);
+        event.register(ModMenus.HEAT_PORT.get(), HeatPortScreen::new);
     }
 
     @SubscribeEvent

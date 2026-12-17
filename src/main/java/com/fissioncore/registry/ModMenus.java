@@ -1,6 +1,7 @@
 package com.fissioncore.registry;
 
 import com.fissioncore.FissionCore;
+import com.fissioncore.menu.HeatPortMenu;
 import com.fissioncore.menu.ReactorMenu;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.inventory.MenuType;
@@ -13,6 +14,9 @@ public final class ModMenus {
 
     public static final DeferredHolder<MenuType<?>, MenuType<ReactorMenu>> REACTOR =
             MENUS.register("reactor", () -> IMenuTypeExtension.create(ReactorMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<HeatPortMenu>> HEAT_PORT =
+            MENUS.register("heat_port", () -> IMenuTypeExtension.create(HeatPortMenu::new));
 
     private ModMenus() {}
 }

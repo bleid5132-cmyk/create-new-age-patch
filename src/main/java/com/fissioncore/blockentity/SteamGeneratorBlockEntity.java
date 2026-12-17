@@ -17,7 +17,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 
-/** Heat node + water tank: boils water with heat above 100 °C, buffers steam for adjacent turbines. */
+/** Heat node + water tank: boils water with heat above 100 ˚T, buffers steam for adjacent turbines. */
 public class SteamGeneratorBlockEntity extends BlockEntity implements IHeatNode, IStatusProvider {
     private double temperature = ReactorPhysics.AMBIENT_TEMPERATURE;
     private double steam;

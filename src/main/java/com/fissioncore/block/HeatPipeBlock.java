@@ -39,8 +39,9 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /**
- * Heat pipe with Create Fluid Pipe proportions: 8x8 tube ([4..12]), 10x10 flanged rims ([3..13], 2 px) where the pipe
- * meets a heat device, seamless tube between pipes, elbow / T / cross junctions.
+ * Heat pipe with the exact Create 6 Fluid Pipe geometry (models generated 1:1 from Create's fluid_pipe models: core
+ * planes, connections, rims, rim connectors, drains): 8x8 tube ([4..12]), 10x10 rims ([3..13], 2 px) where the pipe
+ * meets a heat device, Create drains at open ends, seamless tube between pipes, elbow / T / cross junctions.
  * <ul>
  *   <li>Connects automatically on all 6 sides to heat pipes (PIPE) and to any heat device (FLANGE): reactor
  *       controller, floor heat port, steam generator, water radiator or any block entity implementing {@link IHeatNode}.
@@ -97,12 +98,23 @@ public class HeatPipeBlock extends Block implements EntityBlock, SimpleWaterlogg
     static {
         for (int code = 0; code < 729; code++) {
             VoxelShape shape = CORE;
-            int c = code;
+            int c = code, connected = 0;
+            Direction only = null;
+            int[] v = new int[6];
             for (Direction d : Direction.values()) {
-                int v = c % 3;
+                v[d.ordinal()] = c % 3;
                 c /= 3;
-                if (v >= 1) shape = Shapes.or(shape, ARMS.get(d));
-                if (v == 2) shape = Shapes.or(shape, RIMS.get(d));
+                if (v[d.ordinal()] >= 1) {
+                    connected++;
+                    only = d;
+                }
+            }
+            java.util.Set<Direction> open = connected == 1 ? java.util.Set.of(only.getOpposite())
+                    : connected == 0 ? java.util.Set.of(Direction.UP, Direction.DOWN) : java.util.Set.of();
+            for (Direction d : Direction.values()) {
+                int val = v[d.ordinal()];
+                if (val >= 1 || open.contains(d)) shape = Shapes.or(shape, ARMS.get(d));
+                if (val == 2 || open.contains(d)) shape = Shapes.or(shape, RIMS.get(d)); // flange rim / drain rim
             }
             SHAPES[code] = shape.optimize();
         }
@@ -123,6 +135,31 @@ public class HeatPipeBlock extends Block implements EntityBlock, SimpleWaterlogg
 
     public static boolean isConnected(BlockState state, Direction side) {
         return state.hasProperty(NORTH) && state.getValue(PROPERTY_BY_DIRECTION.get(side)).connected();
+    }
+
+    /**
+     * Open pipe ends, exactly like Create's fluid pipe: a pipe with a single connection continues straight through and
+     * is open on the opposite side; a lone pipe is vertical and open at the top and the bottom. Open ends get the
+     * Create drain model, the steam fill reaches them and a hot pipe blows dense steam/smoke out of them.
+     */
+    public static java.util.Set<Direction> openEnds(BlockState state) {
+        if (!state.hasProperty(NORTH)) return java.util.Set.of();
+        Direction only = null;
+        int count = 0;
+        for (Direction d : Direction.values()) {
+            if (isConnected(state, d)) {
+                count++;
+                only = d;
+            }
+        }
+        if (count == 1) return java.util.Set.of(only.getOpposite());
+        if (count == 0) return java.util.Set.of(Direction.UP, Direction.DOWN);
+        return java.util.Set.of();
+    }
+
+    /** Connected (pipe / device) or open end: the tube is drawn on that side. */
+    public static boolean hasTube(BlockState state, Direction side) {
+        return isConnected(state, side) || openEnds(state).contains(side);
     }
 
     /** How this pipe joins the neighbour on {@code side}. */
@@ -220,7 +257,8 @@ public class HeatPipeBlock extends Block implements EntityBlock, SimpleWaterlogg
 
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        if (level.isClientSide || type != ModBlockEntities.HEAT_PIPE.get()) return null;
+        if (type != ModBlockEntities.HEAT_PIPE.get()) return null;
+        if (level.isClientSide) return (l, p, s, be) -> ((HeatPipeBlockEntity) be).clientTick();
         return (l, p, s, be) -> ((HeatPipeBlockEntity) be).serverTick();
     }
 }

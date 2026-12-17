@@ -26,7 +26,8 @@ import java.util.Set;
  *   <li>Walls (ring of 8 blocks on every inner level): Reactor Casing or Reactor Glass, plus exactly one Reactor
  *       Controller facing outward.</li>
  *   <li>Roof (3x3): Reactor Casing or Create: New Age Reactor Fuel Acceptor, at least 1 Fuel Acceptor.</li>
- *   <li>Central column (1 x (H-2) x 1): Create: New Age Reactor Rods or air, at least 1 Reactor Rod.</li>
+ *   <li>Central column (1 x (H-2) x 1): Create: New Age Reactor Rods, air or corium (a burnt rod: FissionCore or
+ *       Create: New Age corium / solid corium — tracked, never counted as a rod), at least 1 rod or corium tier.</li>
  * </ul>
  * The central column starts directly behind the controller; the scan walks up and down it to find roof and floor.
  */
@@ -47,11 +48,13 @@ public final class ReactorMultiblockValidator {
         public final List<BlockPos> heatPorts;
         public final List<BlockPos> fuelAcceptors;
         public final Set<BlockPos> heatPortSet;
+        /** Corium blocks (burnt rods) in the central column (bottom to top). */
+        public final List<BlockPos> corium;
         private final String errorKey;
         private final Object[] errorArgs;
 
         private ValidationResult(boolean valid, BlockPos min, BlockPos max, List<BlockPos> fuelRods, List<BlockPos> heatPorts,
-                                 List<BlockPos> fuelAcceptors, String errorKey, Object[] errorArgs) {
+                                 List<BlockPos> fuelAcceptors, List<BlockPos> corium, String errorKey, Object[] errorArgs) {
             this.valid = valid;
             this.min = min;
             this.max = max;
@@ -59,12 +62,13 @@ public final class ReactorMultiblockValidator {
             this.heatPorts = Collections.unmodifiableList(heatPorts);
             this.fuelAcceptors = Collections.unmodifiableList(fuelAcceptors);
             this.heatPortSet = new HashSet<>(heatPorts);
+            this.corium = Collections.unmodifiableList(corium);
             this.errorKey = errorKey;
             this.errorArgs = errorArgs;
         }
 
         static ValidationResult fail(String key, Object... args) {
-            return new ValidationResult(false, null, null, List.of(), List.of(), List.of(), ERR + key, args);
+            return new ValidationResult(false, null, null, List.of(), List.of(), List.of(), List.of(), ERR + key, args);
         }
 
         public int height() {
@@ -83,6 +87,14 @@ public final class ReactorMultiblockValidator {
         Block b = s.getBlock();
         return b instanceof ReactorCasingBlock || b instanceof ReactorHeatPortBlock || b instanceof ReactorFuelAcceptorBlock
                 || b instanceof ReactorGlassBlock || b instanceof ReactorBlock;
+    }
+
+    /** FissionCore corium, Create: New Age {@code create_new_age:corium} and {@code create_new_age:solid_corium}. */
+    public static boolean isCorium(BlockState s) {
+        Block b = s.getBlock();
+        return b instanceof com.fissioncore.block.CoriumBlock
+                || b instanceof org.antarcticgardens.cna.content.nuclear.CoriumBlock
+                || b instanceof org.antarcticgardens.cna.content.nuclear.SolidCoriumBlock;
     }
 
     private static Object[] at(BlockPos p, Component found) {
@@ -114,7 +126,7 @@ public final class ReactorMultiblockValidator {
         if (height > MAX_HEIGHT) return ValidationResult.fail("size", height, MAX_HEIGHT);
         int cx = center.getX(), cz = center.getZ();
 
-        List<BlockPos> rods = new ArrayList<>(), ports = new ArrayList<>(), acceptors = new ArrayList<>();
+        List<BlockPos> rods = new ArrayList<>(), ports = new ArrayList<>(), acceptors = new ArrayList<>(), corium = new ArrayList<>();
         BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
         for (int y = minY; y <= maxY; y++) {
             for (int dx = -1; dx <= 1; dx++) {
@@ -132,6 +144,7 @@ public final class ReactorMultiblockValidator {
                         else if (!(b instanceof ReactorCasingBlock)) return ValidationResult.fail("roof", at(p, b.getName()));
                     } else if (dx == 0 && dz == 0) {
                         if (b instanceof ReactorRodBlock) rods.add(p);
+                        else if (isCorium(s)) corium.add(p);
                         else if (!s.isAir()) return ValidationResult.fail("interior", at(p, b.getName()));
                     } else if (b instanceof ReactorBlock) {
                         if (!p.equals(controller)) return ValidationResult.fail("second_controller", p.getX(), p.getY(), p.getZ());
@@ -143,8 +156,8 @@ public final class ReactorMultiblockValidator {
         }
         if (ports.isEmpty()) return ValidationResult.fail("no_port", cx, minY, cz);
         if (acceptors.isEmpty()) return ValidationResult.fail("no_acceptor", cx, maxY, cz);
-        if (rods.isEmpty()) return ValidationResult.fail("no_fuel");
+        if (rods.isEmpty() && corium.isEmpty()) return ValidationResult.fail("no_fuel");
         return new ValidationResult(true, new BlockPos(cx - 1, minY, cz - 1), new BlockPos(cx + 1, maxY, cz + 1),
-                rods, ports, acceptors, null, new Object[0]);
+                rods, ports, acceptors, corium, null, new Object[0]);
     }
 }

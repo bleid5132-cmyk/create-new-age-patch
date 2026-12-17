@@ -2,13 +2,13 @@ package com.fissioncore.multiblock;
 
 import net.minecraft.core.Direction;
 
-/** A block entity that stores heat and exchanges it with adjacent heat nodes. Temperatures in °C, heat in HU. */
+/** A block entity that stores heat and exchanges it with adjacent heat nodes. Temperatures in ˚T, heat in HU. */
 public interface IHeatNode {
     double getTemperature();
 
     void setTemperature(double temperature);
 
-    /** Heat units needed to raise this node by 1 °C. */
+    /** Heat units needed to raise this node by 1 ˚T. */
     double getThermalCapacity();
 
     boolean canConnectHeat(Direction side);

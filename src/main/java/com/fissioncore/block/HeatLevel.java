@@ -17,7 +17,7 @@ public enum HeatLevel implements StringRepresentable {
         return name;
     }
 
-    /** &lt;250 °C cold, 250-650 °C warm, &gt;650 °C hot. */
+    /** &lt;250 ˚T cold, 250-650 ˚T warm, &gt;650 ˚T hot. */
     public static HeatLevel fromTemperature(double t) {
         if (t > ReactorPhysics.OVERHEAT) return HOT;
         if (t >= 250.0) return WARM;

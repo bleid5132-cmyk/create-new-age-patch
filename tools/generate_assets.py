@@ -181,47 +181,6 @@ def animated(fn, frames, name, folder, frametime=4, interpolate=True):
     strip.save(folder, name, frames=frames, frametime=frametime, interpolate=interpolate)
 
 
-def heat_pipe(level, frame=0):
-    t = Tex(seed=20 + frame)
-    if level == "cold":
-        body, light, dark = STEEL_MID, STEEL_HI, STEEL_DARK
-    elif level == "warm":
-        body, light, dark = hexc("#5A3A2E"), hexc("#9A6A4E"), hexc("#2A1A14")
-    else:
-        g = 0.5 + 0.5 * math.sin(frame / 3.0 * 2 * math.pi)
-        body, light, dark = mix(HOT, HOT_DARK, 0.35 - 0.25 * g), mix(HOT_LIGHT, hexc("#FFF1C2"), g * 0.5), HOT_DARK
-    # cylindrical shading across rows, pipe runs along X
-    prof = [0.0, 0.1, 0.25, 0.45, 0.7, 0.9, 1.0, 0.95, 0.8, 0.65, 0.5, 0.35, 0.22, 0.12, 0.05, 0.0]
-    for y in range(16):
-        for x in range(16):
-            c = mix(dark, light, prof[y] * 0.85)
-            c = mix(c, body, 0.45)
-            t.px(x, y, shade(c, t.rng.randint(-5, 5)))
-    # copper/brass rings every 8 px
-    for x0 in (0, 8):
-        for y in range(16):
-            ring = BRASS if level != "hot" else mix(BRASS, HOT_LIGHT, 0.5)
-            t.px(x0, y, mix(mix(BRASS_DARK, BRASS_LIGHT, prof[y]), ring, 0.4))
-            t.px(x0 + 1, y, mix(BRASS_DARK, ring, prof[y] * 0.7))
-    if level != "cold":
-        t.grime(6, rust=False)
-    else:
-        t.grime(8)
-    return t
-
-
-def heat_pipe_flange():
-    t = Tex(seed=30)
-    t.brushed(0, 0, 15, 15, BRASS, var=10)
-    t.bevel(0, 0, 15, 15, BRASS_LIGHT, BRASS_DARK, 1)
-    t.bevel(4, 4, 11, 11, BRASS_DARK, BRASS_LIGHT, 1)
-    t.rect(5, 5, 10, 10, STEEL_DARK)
-    for (x, y) in ((1, 1), (13, 1), (1, 13), (13, 13)):
-        t.rivet(x, y)
-    return t
-
-
-
 def diag_rod(seed, core, core_hi, core_dark, cap=STEEL_LIGHT, tag=True):
     t = Tex(seed=seed)
     for i in range(12):  # from bottom-left (2,13) to top-right (13,2)
@@ -291,84 +250,6 @@ def auto_uv(fr, to):
             return [z0, 16 - y1, z1, 16 - y0]
         return [x0, z0, x1, z1]
     return uv
-
-
-
-def _pipe_tex(level):
-    return {"particle": f"{MOD}:block/heat_pipe_{level}", "pipe": f"{MOD}:block/heat_pipe_{level}"}
-
-
-def pipe_core_face(level):
-    """One closed side of the 8x8 core [4..12] (Create fluid pipe core), drawn only where the side is NOT connected."""
-    return {"parent": BLOCK_PARENT, "textures": _pipe_tex(level),
-            "elements": [el([4, 4, 4], [12, 12, 12], {"north": {"texture": "#pipe", "uv": [4, 4, 12, 12]}}, "core_side")]}
-
-
-def pipe_arm(level):
-    """Connection arm [4,4,0]-[12,12,4] (Create fluid pipe proportions), open ends so pipe-to-pipe runs are seamless."""
-    f = faces("#pipe", [0, 4, 4, 12], skip=("north", "south"))
-    for d in ("up", "down"):
-        f[d]["rotation"] = 90
-    return {"parent": BLOCK_PARENT, "textures": _pipe_tex(level), "elements": [el([4, 4, 0], [12, 12, 4], f, "arm")]}
-
-
-def pipe_rim():
-    """10x10 flanged rim, 2 px thick, where the pipe meets a heat device (reactor, port, generator, radiator...)."""
-    tex = {"particle": f"{MOD}:block/heat_pipe_flange", "flange": f"{MOD}:block/heat_pipe_flange"}
-    f = faces("#flange", auto_uv([3, 3, 0], [13, 13, 2]), cull=("north",))
-    return {"parent": BLOCK_PARENT, "textures": tex, "elements": [el([3, 3, 0], [13, 13, 2], f, "rim")]}
-
-
-GLASS_TEX = {"particle": f"{MOD}:block/heat_pipe_glass", "glass": f"{MOD}:block/heat_pipe_glass"}
-
-
-def pipe_core_face_glass():
-    return {"parent": BLOCK_PARENT, "render_type": "minecraft:translucent", "textures": GLASS_TEX, "elements": [
-        el([4, 4, 4], [12, 12, 12], {"north": {"texture": "#glass", "uv": [4, 4, 12, 12]}}, "glass_side"),
-        el([4, 4, 4.05], [12, 12, 4.05], {"south": {"texture": "#glass", "uv": [4, 4, 12, 12]}}, "glass_side_inner"),
-    ]}
-
-
-def pipe_arm_glass():
-    f = faces("#glass", [0, 4, 4, 12], skip=("north", "south"))
-    for d in ("up", "down"):
-        f[d]["rotation"] = 90
-    inner = lambda d: {d: dict({"texture": "#glass", "uv": [0, 4, 4, 12]}, **({"rotation": 90} if d in ("up", "down") else {}))}
-    return {"parent": BLOCK_PARENT, "render_type": "minecraft:translucent", "textures": GLASS_TEX, "elements": [
-        el([4, 4, 0], [12, 12, 4], f, "glass_arm"),
-        el([4.05, 4, 0], [4.05, 12, 4], inner("east"), "inner_w"),
-        el([11.95, 4, 0], [11.95, 12, 4], inner("west"), "inner_e"),
-        el([4, 4.05, 0], [12, 4.05, 4], inner("up"), "inner_d"),
-        el([4, 11.95, 0], [12, 11.95, 4], inner("down"), "inner_u"),
-    ]}
-
-
-def heat_pipe_glass():
-    """Clear sleeve of a windowed heat pipe: pale reactor-glass tint, brass edge bands, a glare streak."""
-    t = Tex(seed=40)
-    for y in range(16):
-        for x in range(16):
-            t.px(x, y, (170, 215, 200, 52))
-    for x in range(16):
-        for y in (4, 11):
-            t.px(x, y, BRASS_LIGHT if y == 4 else BRASS_DARK)
-    for y in range(4, 12):
-        t.px(4, y, BRASS_LIGHT)
-        t.px(11, y, BRASS_DARK)
-    for i in range(4):
-        t.px(1 + i, 6 + (i // 2), (235, 255, 245, 120))
-        t.px(7 + i, 7 + (i // 3), (235, 255, 245, 80))
-    return t
-
-
-def pipe_item():
-    tex = dict(_pipe_tex("cold"), flange=f"{MOD}:block/heat_pipe_flange")
-    return {"parent": BLOCK_PARENT, "textures": tex, "elements": [
-        el([0, 4, 4], [16, 12, 12], faces("#pipe", [0, 4, 16, 12], skip=("east", "west")), "pipe"),
-        el([0, 3, 3], [2, 13, 13], faces("#flange", auto_uv([0, 3, 3], [2, 13, 13])), "rim_w"),
-        el([14, 3, 3], [16, 13, 13], faces("#flange", auto_uv([14, 3, 3], [16, 13, 13])), "rim_e"),
-    ]}
-
 
 
 
@@ -1207,6 +1088,271 @@ def turbine_model():
             "elements": e}
 
 
+# ============================================================================= heat pipe (Create Fluid Pipe 1:1)
+
+def _create_jar():
+    import glob as _g
+    hits = _g.glob(os.path.expanduser("~/.gradle/caches/modules-2/files-2.1/com.simibubi.create/create-1.21.1/*/*/create-1.21.1-*.jar"))
+    hits = [h for h in hits if not h.endswith("-sources.jar")]
+    if not hits:
+        raise SystemExit("Create 1.21.1 jar not found in ~/.gradle (run ./gradlew build once)")
+    return sorted(hits)[-1]
+
+
+_CREATE_CACHE = {}
+
+
+def create_asset(path):
+    """Reads an asset of Create 6.0.11 (geometry reference for the 1:1 heat pipe model)."""
+    import zipfile, io
+    if path not in _CREATE_CACHE:
+        with zipfile.ZipFile(_create_jar()) as z:
+            _CREATE_CACHE[path] = z.read("assets/create/" + path)
+    return _CREATE_CACHE[path]
+
+
+def create_json(path):
+    return json.loads(create_asset(path).decode("utf-8"))
+
+
+def create_png(name):
+    import io
+    return Image.open(io.BytesIO(create_asset("textures/block/" + name + ".png"))).convert("RGBA")
+
+
+# heat-level palettes (dark, mid, light) - the FissionCore heat pipe colours
+PIPE_RAMPS = {
+    "cold": (hexc("#5E6873"), STEEL, STEEL_HI),
+    "warm": (hexc("#2A1A14"), hexc("#6A4434"), hexc("#B07A58")),
+    "hot": (HOT_DARK, HOT, hexc("#FFE2A6")),
+}
+BRASS_RAMP = (hexc("#7A5A22"), BRASS, hexc("#F6DA92"))
+
+
+def _ramp(r3, t):
+    t = max(0.0, min(1.0, t))
+    if t < 0.5:
+        return mix(r3[0], r3[1], t * 2)
+    return mix(r3[1], r3[2], (t - 0.5) * 2)
+
+
+def _lum(c):
+    return (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255.0
+
+
+def _brass_px(name, x, y):
+    """Brass parts of Create's pipes.png layout: rims, drain, collar rings (rim connector)."""
+    if name != "pipes":
+        return False
+    if x >= 18 and y >= 22:              # rim faces + rim side strips
+        return True
+    if x >= 24 and 16 <= y < 22:         # drain spout
+        return True
+    if 8 <= x < 16 and (y < 4 or 12 <= y < 16):  # collar rings / rim connector band
+        return True
+    return False
+
+
+def pipe_texture(name, level, frame=0, frames=1):
+    """FissionCore heat pipe texture in Create's {pipes, pipes_connected} layout (UVs match the 1:1 geometry)."""
+    src = create_png(name)
+    w, h = src.size
+    lums = [_lum(src.getpixel((x, y))) for y in range(h) for x in range(w) if src.getpixel((x, y))[3] > 0]
+    lo, hi = min(lums), max(lums)
+    pulse = 0.5 + 0.5 * math.sin(frame / max(1, frames) * 2 * math.pi)
+    out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    for y in range(h):
+        for x in range(w):
+            c = src.getpixel((x, y))
+            if c[3] == 0:
+                continue
+            t = (_lum(c) - lo) / max(1e-6, hi - lo)
+            if t < 0.12 and name == "pipes" and x >= 22 and y >= 22:   # bore of the rim / drain
+                col = hexc("#1B1F24")
+            elif _brass_px(name, x, y):
+                col = _ramp(BRASS_RAMP, t)
+            else:
+                ramp = PIPE_RAMPS[level]
+                if level == "hot":
+                    ramp = (ramp[0], mix(ramp[1], HOT_LIGHT, 0.35 * pulse), ramp[2])
+                col = _ramp(ramp, t * 0.92 + 0.04)
+            out.putpixel((x, y), (col[0], col[1], col[2], c[3]))
+    return out
+
+
+def pipe_glass_texture(name):
+    """Glass version: the dark seams/edges of the pipe stay metal, the bright wall becomes clear reactor glass."""
+    src = create_png(name)
+    metal = pipe_texture(name, "cold")
+    w, h = src.size
+    lums = [_lum(src.getpixel((x, y))) for y in range(h) for x in range(w) if src.getpixel((x, y))[3] > 0]
+    lo, hi = min(lums), max(lums)
+    out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    for y in range(h):
+        for x in range(w):
+            c = src.getpixel((x, y))
+            if c[3] == 0:
+                continue
+            t = (_lum(c) - lo) / max(1e-6, hi - lo)
+            if t > 0.55 and not _brass_px(name, x, y):
+                g = int(70 + 60 * (t - 0.55))
+                hl = (t > 0.9)
+                out.putpixel((x, y), (205, 240, 230, 120) if hl else (165, 212, 200, g))
+            else:
+                out.putpixel((x, y), metal.getpixel((x, y)))
+    return out
+
+
+def save_png(img, name, frames_imgs=None, frametime=6):
+    os.makedirs(TEX_BLOCK, exist_ok=True)
+    path = os.path.join(TEX_BLOCK, name + ".png")
+    if frames_imgs:
+        w, h = frames_imgs[0].size
+        strip = Image.new("RGBA", (w, h * len(frames_imgs)))
+        for i, f in enumerate(frames_imgs):
+            strip.paste(f, (0, h * i))
+        strip.save(path)
+        with open(path + ".mcmeta", "w", encoding="utf-8") as fh:
+            json.dump({"animation": {"frametime": frametime, "interpolate": True}}, fh, indent=2)
+            fh.write("\n")
+    else:
+        img.save(path)
+
+
+def steam_texture():
+    """Animated steam for the glass pipe: soft tiling cloud noise that scrolls 1 px per frame (16 frames)."""
+    rng = random.Random(77)
+    grid = [[rng.random() for _ in range(4)] for _ in range(4)]
+
+    def noise(x, y):
+        gx, gy = x / 4.0, y / 4.0
+        x0, y0 = int(math.floor(gx)) % 4, int(math.floor(gy)) % 4
+        x1, y1 = (x0 + 1) % 4, (y0 + 1) % 4
+        fx, fy = gx - math.floor(gx), gy - math.floor(gy)
+        fx, fy = fx * fx * (3 - 2 * fx), fy * fy * (3 - 2 * fy)
+        a = grid[y0][x0] * (1 - fx) + grid[y0][x1] * fx
+        b = grid[y1][x0] * (1 - fx) + grid[y1][x1] * fx
+        return a * (1 - fy) + b * fy
+
+    frames = []
+    for f in range(16):
+        im = Image.new("RGBA", (16, 16))
+        for y in range(16):
+            for x in range(16):
+                n = 0.65 * noise(x, (y + f) % 16) + 0.35 * noise((x * 2) % 16, ((y + 2 * f) * 2) % 16)
+                a = int(120 + 120 * n)
+                v = int(225 + 30 * n)
+                im.putpixel((x, y), (v, v, min(255, v + 6), a))
+        frames.append(im)
+    return frames
+
+
+PIPE_VARIANTS = ("cold", "warm", "hot", "glass")
+CORE_PLANES = [f"{c}_{a}" for a in ("x", "y", "z") for c in ("lu", "ru", "ld", "rd", "ud", "u", "d", "lr", "l", "r")]
+
+
+def _pipe_model(src_path, tex0, translucent=False, inner=False):
+    src = create_json(src_path)
+    elements = []
+    for e in src["elements"]:
+        e2 = json.loads(json.dumps(e))
+        elements.append(e2)
+        if inner:  # inward-facing copy (Create window trick: swapped from/to) so the far wall shows through the glass
+            faces_ = e2["faces"].keys()
+            axes = set()
+            for d in faces_:
+                axes.add(AXIS[d])
+            inv = json.loads(json.dumps(e2))
+            for ax in axes:
+                lo_, hi_ = e2["from"][ax], e2["to"][ax]
+                inv["from"][ax], inv["to"][ax] = hi_ - 0.1, lo_ + 0.1
+            inv.pop("name", None)
+            elements.append(inv)
+    m = {"parent": BLOCK_PARENT, "textures": {"0": tex0, "particle": tex0}, "elements": elements}
+    m["render_type"] = "minecraft:translucent" if translucent else "minecraft:cutout"
+    return m
+
+
+def write_heat_pipe():
+    """Heat pipe = Create 6.0.11 Fluid Pipe geometry 1:1 (core planes, connections, rims, rim connectors, drains),
+    FissionCore textures in Create's UV layout, the same multipart logic (open ends included)."""
+    import shutil
+    sub = os.path.join(MODELS_BLOCK, "heat_pipe")
+    if os.path.isdir(sub):
+        shutil.rmtree(sub)
+    # textures
+    for lvl in ("cold", "warm"):
+        save_png(pipe_texture("pipes", lvl), f"heat_pipe_{lvl}")
+        save_png(pipe_texture("pipes_connected", lvl), f"heat_pipe_connected_{lvl}")
+    save_png(None, "heat_pipe_hot", [pipe_texture("pipes", "hot", f, 3) for f in range(3)])
+    save_png(None, "heat_pipe_connected_hot", [pipe_texture("pipes_connected", "hot", f, 3) for f in range(3)])
+    save_png(pipe_glass_texture("pipes"), "heat_pipe_glass")
+    save_png(pipe_glass_texture("pipes_connected"), "heat_pipe_connected_glass")
+    save_png(None, "heat_pipe_steam", steam_texture(), frametime=2)
+
+    def tex(kind, v):
+        return f"{MOD}:block/heat_pipe_{kind + '_' if kind else ''}{v}"
+
+    for v in PIPE_VARIANTS:
+        glass = v == "glass"
+        folder = os.path.join(sub, v)
+        for name in CORE_PLANES:
+            write_json(folder, name, _pipe_model(f"models/block/fluid_pipe/{name}.json", tex("connected", v), glass, glass))
+        for d in DIRS:
+            write_json(folder, f"connection_{d}", _pipe_model(f"models/block/fluid_pipe/connection/{d}.json", tex("", v), glass, glass))
+            if not glass:
+                write_json(folder, f"rim_connector_{d}", _pipe_model(f"models/block/fluid_pipe/rim_connector/{d}.json", tex("", v)))
+                write_json(folder, f"rim_{d}", _pipe_model(f"models/block/fluid_pipe/rim/{d}.json", tex("", v)))
+                write_json(folder, f"drain_{d}", _pipe_model(f"models/block/fluid_pipe/drain/{d}.json", tex("", v)))
+    item = create_json("models/block/fluid_pipe/item.json")
+    item["parent"] = BLOCK_PARENT
+    item["textures"] = {"1": tex("", "cold"), "particle": tex("", "cold")}
+    write_json(MODELS_BLOCK, "heat_pipe_inventory", item)
+
+    # multipart: Create's per-plane core logic on the EFFECTIVE connections (pipe | flange | open end)
+    def open_ends(mask):
+        conn = [d for d in DIRS if d in mask]
+        if len(conn) == 1:
+            return {OPP[conn[0]]}
+        if not conn:
+            return {"up", "down"}
+        return set()
+
+    masks = []
+    for bits in range(64):
+        mask = {d for i, d in enumerate(DIRS) if bits >> i & 1}
+        masks.append((mask, mask | open_ends(mask), open_ends(mask)))
+
+    def base(mask):
+        return {d: ("pipe|flange" if d in mask else "none") for d in DIRS}
+
+    create_state = create_json("blockstates/fluid_pipe.json")["multipart"]
+    multipart = []
+
+    def add(model, conds):
+        if conds:
+            multipart.append({"when": {"OR": conds} if len(conds) > 1 else conds[0], "apply": {"model": model}})
+
+    for part in create_state:
+        name = part["apply"]["model"].split("/")[-1]
+        want = part["when"]
+        hits = [mask for mask, eff, _ in masks if all((d in eff) == (val == "true") for d, val in want.items())]
+        for lvl in ("cold", "warm", "hot"):
+            add(T(f"heat_pipe/{lvl}/{name}"), [dict(base(m), windowed="false", heat_level=lvl) for m in hits])
+        add(T(f"heat_pipe/glass/{name}"), [dict(base(m), windowed="true") for m in hits])
+    for d in DIRS:
+        for lvl in ("cold", "warm", "hot"):
+            add(T(f"heat_pipe/{lvl}/connection_{d}"), [{d: "pipe", "windowed": "false", "heat_level": lvl}])
+            add(T(f"heat_pipe/{lvl}/rim_connector_{d}"), [{d: "flange", "heat_level": lvl}])
+            add(T(f"heat_pipe/{lvl}/rim_{d}"), [{d: "flange", "heat_level": lvl}])
+            opens = [dict(base(m), heat_level=lvl) for m, _, op in masks if d in op]
+            add(T(f"heat_pipe/{lvl}/rim_connector_{d}"), opens)
+            add(T(f"heat_pipe/{lvl}/drain_{d}"), opens)
+        add(T(f"heat_pipe/glass/connection_{d}"), [{d: "pipe", "windowed": "true"}])
+    write_json(BLOCKSTATES, "heat_pipe", {"multipart": multipart})
+    write_json(MODELS_ITEM, "heat_pipe", {"parent": T("heat_pipe_inventory")})
+
+
 # ============================================================================= main
 def clean_dir(folder, exts):
     if not os.path.isdir(folder):
@@ -1246,11 +1392,6 @@ def main():
     radiator_frame().save(TEX_BLOCK, "water_radiator_frame")
     radiator_corner().save(TEX_BLOCK, "water_radiator_corner")
     heat_port_face().save(TEX_BLOCK, "reactor_heat_port")
-    heat_pipe("cold").save(TEX_BLOCK, "heat_pipe_cold")
-    heat_pipe("warm").save(TEX_BLOCK, "heat_pipe_warm")
-    animated(lambda f: heat_pipe("hot", f), 3, "heat_pipe_hot", TEX_BLOCK, frametime=6)
-    heat_pipe_flange().save(TEX_BLOCK, "heat_pipe_flange")
-    heat_pipe_glass().save(TEX_BLOCK, "heat_pipe_glass")
     sg_base().save(TEX_BLOCK, "steam_generator_base")
     sg_drum().save(TEX_BLOCK, "steam_generator_drum")
     sg_top().save(TEX_BLOCK, "steam_generator_top")
@@ -1311,26 +1452,8 @@ def main():
         f"facing={f}": dict({"model": T("reactor_heat_port")}, **r) for f, r in ROT6.items()}})
     write_json(MODELS_ITEM, "reactor_heat_port", {"parent": T("reactor_heat_port")})
 
-    # heat pipe
-    for lvl in ("cold", "warm", "hot"):
-        write_json(MODELS_BLOCK, f"heat_pipe_core_{lvl}", pipe_core_face(lvl))
-        write_json(MODELS_BLOCK, f"heat_pipe_arm_{lvl}", pipe_arm(lvl))
-    write_json(MODELS_BLOCK, "heat_pipe_rim", pipe_rim())
-    write_json(MODELS_BLOCK, "heat_pipe_core_glass", pipe_core_face_glass())
-    write_json(MODELS_BLOCK, "heat_pipe_arm_glass", pipe_arm_glass())
-    write_json(MODELS_BLOCK, "heat_pipe_inventory", pipe_item())
-    multipart = []
-    for d, r in ROT6.items():
-        for lvl in ("cold", "warm", "hot"):
-            multipart.append({"when": {d: "none", "windowed": "false", "heat_level": lvl},
-                              "apply": dict({"model": T(f"heat_pipe_core_{lvl}")}, **r)})
-            multipart.append({"when": {d: "pipe|flange", "windowed": "false", "heat_level": lvl},
-                              "apply": dict({"model": T(f"heat_pipe_arm_{lvl}")}, **r)})
-        multipart.append({"when": {d: "none", "windowed": "true"}, "apply": dict({"model": T("heat_pipe_core_glass")}, **r)})
-        multipart.append({"when": {d: "pipe|flange", "windowed": "true"}, "apply": dict({"model": T("heat_pipe_arm_glass")}, **r)})
-        multipart.append({"when": {d: "flange"}, "apply": dict({"model": T("heat_pipe_rim")}, **r)})
-    write_json(BLOCKSTATES, "heat_pipe", {"multipart": multipart})
-    write_json(MODELS_ITEM, "heat_pipe", {"parent": T("heat_pipe_inventory")})
+    # heat pipe (Create Fluid Pipe geometry 1:1)
+    write_heat_pipe()
 
     # steam generator & turbine
     write_json(MODELS_BLOCK, "steam_generator", steam_generator_model())

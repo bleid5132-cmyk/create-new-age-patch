@@ -21,7 +21,7 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 /**
  * Reactor floor plate with a flanged thermal socket (at least one in the 3x3 floor of the reactor).
  * Once the multiblock is formed it is linked to the controller and exchanges the core's heat with adjacent
- * {@link HeatPipeBlock}s. FACING = the side the copper socket points to (towards the player when placed).
+ * {@link HeatPipeBlock}s. Right-click opens the port's own GUI (never the controller's). FACING = the side the copper socket points to (towards the player when placed).
  */
 public class ReactorHeatPortBlock extends Block implements EntityBlock {
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
@@ -56,8 +56,15 @@ public class ReactorHeatPortBlock extends Block implements EntityBlock {
                                                                    net.minecraft.world.entity.player.Player player,
                                                                    net.minecraft.world.phys.BlockHitResult hit) {
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof ReactorHeatPortBlockEntity hp) {
-            if (hp.getController() != null && player instanceof net.minecraft.server.level.ServerPlayer sp) ReactorBlock.openGui(sp, hp.getController());
-            else player.displayClientMessage(hp.getStatusLine(), true);
+            // the port opens ONLY its own GUI (temperature, throughput, outputs, link, valve)
+            if (player instanceof net.minecraft.server.level.ServerPlayer sp) {
+                BlockPos ctrl = hp.getController() != null ? hp.getControllerPos() : null;
+                sp.openMenu(hp, buf -> {
+                    buf.writeBlockPos(pos);
+                    buf.writeBoolean(ctrl != null);
+                    if (ctrl != null) buf.writeBlockPos(ctrl);
+                });
+            }
         }
         return net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide);
     }

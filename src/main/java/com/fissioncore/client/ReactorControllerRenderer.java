@@ -31,9 +31,11 @@ public class ReactorControllerRenderer implements BlockEntityRenderer<ReactorBlo
         this.font = context.getFont();
     }
 
-    public static int color(double t) {
-        if (t >= ReactorPhysics.CRITICAL) return 0xFFFF3B30;
-        if (t >= ReactorPhysics.AUTO_SCRAM) return 0xFFFFB000;
+    /** Rod temperature colour (˚T), same thresholds as the GUI / Create: New Age goggles. */
+    public static int color(double t, double m) {
+        if (t >= ReactorPhysics.ROD_CRITICAL * m) return 0xFFFF3B30;
+        if (t >= ReactorPhysics.ROD_WARN * m) return 0xFFFFB000;
+        if (t >= 0.65 * ReactorPhysics.CNA_ROD_MAX_HEAT * m) return 0xFFFFE04A;
         return 0xFF39FF14;
     }
 
@@ -44,20 +46,25 @@ public class ReactorControllerRenderer implements BlockEntityRenderer<ReactorBlo
         Direction facing = state.getValue(ReactorBlock.FACING);
         double rod = be.getRodTemperature();
         double core = be.getTemperature();
-        String line1 = "ROD " + Math.round(rod) + "\u00B0C";
+        double m = be.multiplier();
+        String line1 = "ROD " + Math.round(rod) + " T";   // live CNA rod heat, 1:1 with the goggles
         String line2;
         int color2;
-        if (be.isScram()) {
-            line2 = "SCRAM " + Math.round(core) + "\u00B0";
+        long time = be.getLevel() != null ? be.getLevel().getGameTime() : 0L;
+        if (be.getCoriumCount() > 0 && (time / 20) % 2 == 0) {
+            line2 = "CORIUM " + be.getCoriumCount();
+            color2 = (time / 5) % 2 == 0 ? 0xFFFF3B30 : 0xFFFF8A1F;
+        } else if (be.isScram()) {
+            line2 = "SCRAM " + Math.round(core) + " T";
             color2 = 0xFFFF3B30;
         } else if (!be.isFormed()) {
             line2 = "INVALID";
             color2 = 0xFFFF3B30;
         } else if (be.isRunning()) {
-            line2 = "ON " + Math.round(core) + "\u00B0C";
-            color2 = color(core);
+            line2 = "ON " + Math.round(core) + " T";
+            color2 = 0xFF7FE3FF;
         } else {
-            line2 = "STOP " + Math.round(core) + "\u00B0C";
+            line2 = "STOP " + Math.round(core) + " T";
             color2 = 0xFFB0B8C0;
         }
         float w = Math.max(font.width(line1), font.width(line2));
@@ -68,7 +75,7 @@ public class ReactorControllerRenderer implements BlockEntityRenderer<ReactorBlo
         pose.mulPose(Axis.YP.rotationDegrees(-facing.toYRot()));
         pose.translate(0.0, SCREEN_CENTER_Y, SCREEN_FRONT);
         pose.scale(scale, -scale, scale);
-        font.drawInBatch(line1, -font.width(line1) / 2F, -9F, color(rod), false, pose.last().pose(), buffers,
+        font.drawInBatch(line1, -font.width(line1) / 2F, -9F, color(rod, m), false, pose.last().pose(), buffers,
                 Font.DisplayMode.POLYGON_OFFSET, 0, LightTexture.FULL_BRIGHT);
         font.drawInBatch(line2, -font.width(line2) / 2F, 1F, color2, false, pose.last().pose(), buffers,
                 Font.DisplayMode.POLYGON_OFFSET, 0, LightTexture.FULL_BRIGHT);

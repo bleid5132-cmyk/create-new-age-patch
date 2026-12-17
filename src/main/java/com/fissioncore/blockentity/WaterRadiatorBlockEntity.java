@@ -18,7 +18,7 @@ import java.util.List;
 
 /**
  * Removes Q = 500 * (T_pipe / 1000) HU per thermal tick, shared between all adjacent heat pipes
- * (one radiator = one 500 HU @ 1000 °C unit, matching the design balance table).
+ * (one radiator = one 500 HU @ 1000 ˚T unit, matching the design balance table).
  */
 public class WaterRadiatorBlockEntity extends BlockEntity implements IStatusProvider {
     private double lastHeatRemoved;

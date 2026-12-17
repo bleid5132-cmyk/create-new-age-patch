@@ -18,7 +18,6 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public class ReactorScreen extends AbstractContainerScreen<ReactorMenu> {
     private static final ResourceLocation TEXTURE =
             ResourceLocation.fromNamespaceAndPath(FissionCore.MODID, "textures/gui/reactor_controller.png");
-    private static final int GAUGE_MAX = 1400;
     private static final int BAR_TOP = 30, BAR_BOTTOM = 125; // inner, exclusive bottom
     private static final int CRT_X = 45, CRT_Y = 21;
 
@@ -96,14 +95,17 @@ public class ReactorScreen extends AbstractContainerScreen<ReactorMenu> {
         scrollRods(0); // clamp when the rod count changes
     }
 
-    private static int tempColor(int t) {
-        if (t >= ReactorPhysics.CRITICAL) return 0xFFFF3B30;
-        if (t >= ReactorPhysics.AUTO_SCRAM) return 0xFFFFB000;
+    /** Same thresholds as Create: New Age goggles (˚T): green / yellow (65 %) / amber (warn) / red (critical). */
+    private int tempColor(int t) {
+        if (t >= menu.criticalT()) return 0xFFFF3B30;
+        if (t >= menu.warnThreshold()) return 0xFFFFB000;
+        if (t >= menu.explosionT() * 0.65) return 0xFFFFE04A;
         return 0xFF39FF14;
     }
 
+    /** Gauges span 0 .. the CNA rod explosion temperature (26000 ˚T x overheatingMultiplier). */
     private int gaugeY(int t) {
-        double f = Math.max(0.0, Math.min(1.0, t / (double) GAUGE_MAX));
+        double f = Math.max(0.0, Math.min(1.0, t / (double) menu.explosionT()));
         return BAR_BOTTOM - (int) Math.round(f * (BAR_BOTTOM - BAR_TOP));
     }
 
@@ -128,9 +130,10 @@ public class ReactorScreen extends AbstractContainerScreen<ReactorMenu> {
             g.fill(x, top + fillTop, x + 2, top + BAR_BOTTOM, (c & 0x00FFFFFF) | 0x60000000); // glass shading
             g.fill(x, top + fillTop, x + 9, top + fillTop + 1, 0xFFFFFFFF);
         }
-        for (int mark : new int[]{menu.warnThreshold(), (int) ReactorPhysics.AUTO_SCRAM, (int) ReactorPhysics.CRITICAL, (int) ReactorPhysics.MELTDOWN}) {
+        int vent = menu.ventCapT();
+        for (int mark : new int[]{menu.warnThreshold(), menu.autoScramT(), menu.criticalT(), vent}) {
             int my = top + gaugeY(mark);
-            g.fill(x - 1, my, x + 10, my + 1, mark >= ReactorPhysics.MELTDOWN ? 0xFFFF3B30 : 0xFFD4A24C);
+            g.fill(x - 1, my, x + 10, my + 1, mark >= vent ? 0xFFFF3B30 : 0xFFD4A24C);
         }
     }
 
@@ -184,7 +187,7 @@ public class ReactorScreen extends AbstractContainerScreen<ReactorMenu> {
         }
         g.drawString(font, state, CRT_X, y, stateColor, false);
         y += 9;
-        g.drawString(font, Component.translatable("fissioncore.gui.core", menu.coreTemp()), CRT_X, y, tempColor(menu.coreTemp()), false);
+        g.drawString(font, Component.translatable("fissioncore.gui.core", menu.coreTemp()), CRT_X, y, 0xFF7FE3FF, false);
         y += 9;
         g.drawString(font, Component.translatable("fissioncore.gui.rod", menu.rodTemp()), CRT_X, y, tempColor(menu.rodTemp()), false);
         y += 9;
@@ -197,7 +200,13 @@ public class ReactorScreen extends AbstractContainerScreen<ReactorMenu> {
         g.drawCenteredString(font, Component.translatable("fissioncore.gui.control_rods", menu.controlRods()), 94, 88, 0xFFFFFFFF);
 
         // overheat warning label (title row, right side)
-        if (warning(menu.coreTemp()) || warning(menu.rodTemp())) {
+        if (menu.coriumCount() > 0) { // corium banner
+            Component c = Component.translatable("fissioncore.gui.corium_banner", menu.coriumCount());
+            int cw = font.width(c), cx = 176 - cw;
+            g.fill(cx - 3, 3, cx + cw + 2, 14, blinkOn() ? 0xFF8B0000 : 0xFFFF5A1F);
+            g.drawString(font, c, cx, 5, 0xFFFFFFFF, false);
+        }
+        if (warning(menu.rodTemp())) {
             Component w = Component.translatable("fissioncore.gui.warning");
             int wx = 180, ww = font.width(w);
             g.fill(wx - 2, 4, wx + ww + 2, 14, blinkOn() ? 0xFFD32F2F : 0xFFF0C646);
@@ -205,7 +214,9 @@ public class ReactorScreen extends AbstractContainerScreen<ReactorMenu> {
         }
 
         // per-rod panel: header + one line per rod, bottom tier first
-        g.drawString(font, Component.translatable("fissioncore.gui.rod_count", menu.rods()), 181, 21, 0xFFD4A24C, false);
+        g.drawString(font, menu.coriumCount() > 0
+                ? Component.translatable("fissioncore.gui.rod_count_corium", menu.rods(), menu.coriumCount())
+                : Component.translatable("fissioncore.gui.rod_count", menu.rods()), 181, 21, menu.coriumCount() > 0 ? 0xFFFF6A3A : 0xFFD4A24C, false);
         int n = menu.rodEntries();
         if (n == 0) {
             small(g, Component.translatable("fissioncore.gui.no_rods"), LIST_X, LIST_Y, 0xFFFF3B30);
@@ -213,8 +224,17 @@ public class ReactorScreen extends AbstractContainerScreen<ReactorMenu> {
         for (int line = 0; line < LIST_LINES && rodScroll + line < n; line++) {
             int i = rodScroll + line;
             int t = menu.rodTempAt(i);
-            small(g, Component.translatable("fissioncore.gui.rod_line", i + 1, menu.rodLevelAt(i), t), LIST_X, LIST_Y + line * LIST_LINE_H,
-                    warning(t) && blinkOn() ? 0xFFFFD21A : tempColor(t));
+            int tier = menu.tierStateAt(i);
+            if (tier == ReactorBlockEntity.TIER_CORIUM) {
+                small(g, Component.translatable("fissioncore.gui.rod_line_corium", i + 1, menu.rodLevelAt(i)), LIST_X,
+                        LIST_Y + line * LIST_LINE_H, blinkOn() ? 0xFFFF3B30 : 0xFFFF8A1F);
+            } else if (tier == ReactorBlockEntity.TIER_ROD) {
+                small(g, Component.translatable("fissioncore.gui.rod_line", i + 1, menu.rodLevelAt(i), t), LIST_X,
+                        LIST_Y + line * LIST_LINE_H, warning(t) && blinkOn() ? 0xFFFFD21A : tempColor(t));
+            } else {
+                small(g, Component.translatable("fissioncore.gui.rod_line_empty", i + 1, menu.rodLevelAt(i)), LIST_X,
+                        LIST_Y + line * LIST_LINE_H, 0xFF8A9099);
+            }
         }
         if (n > LIST_LINES) {
             int trackH = LIST_BOTTOM - LIST_Y - 2;

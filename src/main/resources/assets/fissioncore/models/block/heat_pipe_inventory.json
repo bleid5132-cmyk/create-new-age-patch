@@ -1,199 +1,248 @@
 {
+  "credit": "Made with Blockbench",
   "parent": "minecraft:block/block",
   "textures": {
-    "particle": "fissioncore:block/heat_pipe_cold",
-    "pipe": "fissioncore:block/heat_pipe_cold",
-    "flange": "fissioncore:block/heat_pipe_flange"
+    "1": "fissioncore:block/heat_pipe_cold",
+    "particle": "fissioncore:block/heat_pipe_cold"
   },
   "elements": [
     {
       "from": [
-        0,
         4,
-        4
+        4,
+        0
       ],
       "to": [
-        16,
         12,
-        12
+        12,
+        16
       ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          8,
+          8
+        ]
+      },
       "faces": {
-        "north": {
-          "texture": "#pipe",
+        "east": {
           "uv": [
-            0,
             4,
-            16,
-            12
-          ]
+            8,
+            8,
+            0
+          ],
+          "rotation": 90,
+          "texture": "#1"
         },
-        "south": {
-          "texture": "#pipe",
+        "west": {
           "uv": [
-            0,
             4,
-            16,
-            12
-          ]
+            0,
+            8,
+            8
+          ],
+          "rotation": 90,
+          "texture": "#1"
         },
         "up": {
-          "texture": "#pipe",
           "uv": [
-            0,
             4,
-            16,
-            12
-          ]
+            8,
+            8,
+            0
+          ],
+          "texture": "#1"
         },
         "down": {
-          "texture": "#pipe",
           "uv": [
-            0,
             4,
-            16,
-            12
-          ]
+            8,
+            8,
+            0
+          ],
+          "rotation": 180,
+          "texture": "#1"
         }
-      },
-      "name": "pipe"
+      }
     },
     {
       "from": [
-        0,
         3,
-        3
+        3,
+        0
       ],
       "to": [
-        2,
         13,
-        13
+        13,
+        2
       ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          28,
+          8
+        ]
+      },
       "faces": {
         "north": {
-          "texture": "#flange",
           "uv": [
-            0,
-            3,
-            2,
-            13
-          ]
-        },
-        "south": {
-          "texture": "#flange",
-          "uv": [
-            0,
-            3,
-            2,
-            13
-          ]
+            11,
+            11,
+            16,
+            16
+          ],
+          "texture": "#1"
         },
         "east": {
-          "texture": "#flange",
           "uv": [
-            3,
-            3,
-            13,
-            13
-          ]
+            10.5,
+            16,
+            9.5,
+            11
+          ],
+          "texture": "#1"
+        },
+        "south": {
+          "uv": [
+            11,
+            11,
+            16,
+            16
+          ],
+          "texture": "#1"
         },
         "west": {
-          "texture": "#flange",
           "uv": [
-            3,
-            3,
-            13,
-            13
-          ]
+            9.5,
+            16,
+            10.5,
+            11
+          ],
+          "texture": "#1"
         },
         "up": {
-          "texture": "#flange",
           "uv": [
-            0,
-            3,
-            2,
-            13
-          ]
+            9.5,
+            11,
+            10.5,
+            16
+          ],
+          "rotation": 90,
+          "texture": "#1"
         },
         "down": {
-          "texture": "#flange",
           "uv": [
-            0,
-            3,
-            2,
-            13
-          ]
+            10.5,
+            11,
+            9.5,
+            16
+          ],
+          "rotation": 90,
+          "texture": "#1"
         }
-      },
-      "name": "rim_w"
+      }
     },
     {
       "from": [
-        14,
         3,
-        3
+        3,
+        14
       ],
       "to": [
-        16,
         13,
-        13
+        13,
+        16
       ],
+      "rotation": {
+        "angle": 0,
+        "axis": "x",
+        "origin": [
+          8,
+          8,
+          15
+        ]
+      },
       "faces": {
         "north": {
-          "texture": "#flange",
           "uv": [
-            14,
-            3,
+            11,
+            11,
             16,
-            13
-          ]
-        },
-        "south": {
-          "texture": "#flange",
-          "uv": [
-            14,
-            3,
-            16,
-            13
-          ]
+            16
+          ],
+          "rotation": 180,
+          "texture": "#1"
         },
         "east": {
-          "texture": "#flange",
           "uv": [
-            3,
-            3,
-            13,
-            13
-          ]
+            10.5,
+            16,
+            9.5,
+            11
+          ],
+          "rotation": 180,
+          "texture": "#1"
+        },
+        "south": {
+          "uv": [
+            11,
+            11,
+            16,
+            16
+          ],
+          "rotation": 180,
+          "texture": "#1"
         },
         "west": {
-          "texture": "#flange",
           "uv": [
-            3,
-            3,
-            13,
-            13
-          ]
+            9.5,
+            16,
+            10.5,
+            11
+          ],
+          "rotation": 180,
+          "texture": "#1"
         },
         "up": {
-          "texture": "#flange",
           "uv": [
-            14,
-            3,
-            16,
-            13
-          ]
+            10.5,
+            11,
+            9.5,
+            16
+          ],
+          "rotation": 90,
+          "texture": "#1"
         },
         "down": {
-          "texture": "#flange",
           "uv": [
-            14,
-            3,
-            16,
-            13
-          ]
+            9.5,
+            11,
+            10.5,
+            16
+          ],
+          "rotation": 90,
+          "texture": "#1"
         }
-      },
-      "name": "rim_e"
+      }
     }
-  ]
+  ],
+  "display": {
+    "fixed": {
+      "rotation": [
+        0,
+        90,
+        0
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    }
+  }
 }

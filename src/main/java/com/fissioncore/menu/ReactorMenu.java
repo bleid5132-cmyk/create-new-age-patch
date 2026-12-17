@@ -109,4 +109,11 @@ public class ReactorMenu extends AbstractContainerMenu {
     public boolean redstone() { return data.get(22) != 0; }
     public int rodTempAt(int i) { return data.get(ReactorBlockEntity.ROD_TEMP_BASE + i); }
     public int rodLevelAt(int i) { return data.get(ReactorBlockEntity.ROD_Y_BASE + i); }
+    /** {@link ReactorBlockEntity#TIER_ROD} / {@link ReactorBlockEntity#TIER_CORIUM} / empty. */
+    public int tierStateAt(int i) { return data.get(ReactorBlockEntity.ROD_STATE_BASE + i); }
+    public int coriumCount() { return data.get(23); }
+    public int autoScramT() { return data.get(24); }
+    public int criticalT() { return data.get(25); }
+    public int explosionT() { return Math.max(1, data.get(26)); }
+    public int ventCapT() { return data.get(27); }
 }

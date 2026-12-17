@@ -3,6 +3,8 @@ package com.fissioncore.multiblock;
 /**
  * All balance constants and formulas of FissionCore.
  * 1 thermal tick = 20 game ticks = 1 second. Heat is measured in heat units (HU).
+ * <p><b>Temperatures are in Create: New Age degrees T (˚T)</b>, the same unit and the same numbers the Engineer's
+ * Goggles show on Create: New Age blocks. Rod temperatures are the live {@code ReactorRodBlockEntity.heat} values.</p>
  */
 public final class ReactorPhysics {
     private ReactorPhysics() {}
@@ -10,15 +12,15 @@ public final class ReactorPhysics {
     // --- timing ---
     public static final int THERMAL_TICK_INTERVAL = 20;
 
-    // --- temperatures (°C) ---
-    public static final double AMBIENT_TEMPERATURE = 20.0;
+    // --- temperatures of the heat network (˚T, Create: New Age scale: heat pipes idle at 0 ˚T) ---
+    public static final double AMBIENT_TEMPERATURE = 0.0;
     public static final double NORMAL_MIN = 300.0;
     public static final double OVERHEAT = 650.0;
     public static final double CRITICAL = 900.0;
     public static final double MELTDOWN = 1200.0;
     /** Auto-SCRAM threshold (stops the reactor, control rods 100 %). */
     public static final double AUTO_SCRAM = OVERHEAT;
-    /** Rod cladding runs hotter than the core: +0.5 °C per HU/s produced by that rod. */
+    /** Rod cladding runs hotter than the core: +0.5 ˚T per HU/s produced by that rod. */
     public static final double ROD_TEMP_PER_HU = 0.5;
     /** Seconds above {@link #MELTDOWN} before the core turns into corium (no explosion). */
     public static final int MELTDOWN_SECONDS = 30;
@@ -33,19 +35,19 @@ public final class ReactorPhysics {
     public static final double CNA_DEFAULT_ROD_HEAT_PER_TICK = 30.0;
     /** Conversion of Create: New Age rod heat into FissionCore heat units: 600 CNA heat/s -> 200 HU/s. */
     public static final double CNA_HEAT_TO_HU = HEAT_PER_ROD_BLOCK / (CNA_DEFAULT_ROD_HEAT_PER_TICK * 20.0);
-    /** Negative temperature reactivity coefficient (per °C above NORMAL_MIN). */
+    /** Negative temperature reactivity coefficient (per ˚T above NORMAL_MIN). */
     public static final double TEMPERATURE_COEFFICIENT = 0.0004;
     public static final double MIN_FEEDBACK = 0.4;
     public static final int CONTROL_ROD_STEP = 10;
 
-    // --- thermal capacities (HU per °C) and conduction ---
+    // --- thermal capacities (HU per ˚T) and conduction ---
     public static final double REACTOR_CAPACITY = 1000.0;
     /** Extra thermal mass of the formed multiblock per Fuel Rod block. */
     public static final double REACTOR_CAPACITY_PER_ROD_BLOCK = 100.0;
     public static final double PIPE_CAPACITY = 100.0;
     public static final double STEAM_GENERATOR_CAPACITY = 200.0;
     public static final double CONDUCTANCE = 40.0;
-    /** Passive loss of the reactor shell to the air, HU/s per °C above ambient. */
+    /** Passive loss of the reactor shell to the air, HU/s per ˚T above ambient. */
     public static final double REACTOR_PASSIVE_LOSS = 0.1;
 
     // --- water radiator ---
@@ -107,15 +109,15 @@ public final class ReactorPhysics {
         return REACTOR_CAPACITY + REACTOR_CAPACITY_PER_ROD_BLOCK * Math.max(0, fuelRodBlocks);
     }
 
-    /** Heat pipe running THROUGH water (waterlogged): 500 HU/s at 1000 °C. */
+    /** Heat pipe running THROUGH water (waterlogged): 500 HU/s at 1000 ˚T. */
     public static final double PIPE_IMMERSED_COOLING = 500.0;
-    /** Each vanilla water block touching a heat pipe on any of its 6 sides: +250 HU/s at 1000 °C. */
+    /** Each vanilla water block touching a heat pipe on any of its 6 sides: +250 HU/s at 1000 ˚T. */
     public static final double PIPE_WATER_CONTACT_COOLING = 250.0;
 
     /**
      * Direct water cooling of one heat pipe block, HU per thermal tick:
      * (waterlogged ? 500 : 0) + 250 * adjacentWaterBlocks, scaled by T_pipe / 1000.
-     * Trough (waterlogged + 2 side contacts) = 1000 HU/s @ 1000 °C; waterlogged + 4 contacts = 1500 HU/s @ 1000 °C.
+     * Trough (waterlogged + 2 side contacts) = 1000 HU/s @ 1000 ˚T; waterlogged + 4 contacts = 1500 HU/s @ 1000 ˚T.
      */
     public static double pipeWaterCooling(double pipeTemperature, boolean waterlogged, int adjacentWater) {
         if (pipeTemperature <= AMBIENT_TEMPERATURE) return 0.0;
@@ -151,6 +153,71 @@ public final class ReactorPhysics {
         double f = steamFraction(steamPerSecond);
         if (f < TURBINE_MIN_STEAM_FRACTION) return 0.0F;
         return Math.round(TURBINE_MAX_SU * f / 1024.0F) * 1024.0F;
+    }
+
+    // =================================================================== Create: New Age reactor rods (˚T)
+    /** {@code ReactorRodBlockEntity.maxHeat()}: a rod explodes above maxHeat x overheatingMultiplier (26000 ˚T). */
+    public static final double CNA_ROD_MAX_HEAT = 26000.0;
+    /** Above 16000 x overheatingMultiplier a CNA rod loses {@code ReactorRodHeatLoss} (25) ˚T per tick. */
+    public static final double CNA_ROD_HEAT_LOSS_START = 16000.0;
+    /** Our overheat warning: CNA's own overheating zone. */
+    public static final double ROD_WARN = 16000.0;
+    /** Auto-SCRAM: well below the CNA explosion (77 %). */
+    public static final double ROD_AUTO_SCRAM = 20000.0;
+    /** Critical: CNA goggles turn red at 90 % of maxHeat. */
+    public static final double ROD_CRITICAL = 23400.0;
+    /** Safety vent: excess rod heat above this is vented (never reaches the 26000 ˚T explosion). */
+    public static final double ROD_VENT_CAP = 25000.0;
+    /** Fraction of (rod - core) that flows from every rod into the core (heat exchanger) per game tick. */
+    public static final double ROD_TO_CORE_TRANSFER = 0.02;
+    /** HU carried by 1 ˚T of rod heat (600 ˚T/s of one rod = 200 HU/s). */
+    public static final double ROD_HU_PER_T = CNA_HEAT_TO_HU;
+    /** Passive rod loss per tick while running (tiny: a reactor still needs cooling). */
+    public static final double ROD_PASSIVE_RUNNING = 0.0004;
+    /** STOP / SCRAM / no redstone: fuel is withdrawn and the rods cool down smoothly (fraction per tick + minimum). */
+    public static final double ROD_COOLDOWN_RATE = 0.012;
+    public static final double ROD_COOLDOWN_MIN = 3.0;
+
+    /** Create: New Age server config {@code overheatingMultiplier} (-1 = overheating disabled -> our scale uses 1). */
+    public static double cnaOverheatMultiplier() {
+        try {
+            double m = org.antarcticgardens.cna.config.CNAConfig.getServer().overheatingMultiplier.get();
+            return m > 0 ? m : 1.0;
+        } catch (Throwable t) {
+            return 1.0;
+        }
+    }
+
+    /** True when CNA can blow up overheated components (multiplier > 0). */
+    public static boolean cnaOverheatingEnabled() {
+        try {
+            return org.antarcticgardens.cna.config.CNAConfig.getServer().overheatingMultiplier.get() > 0;
+        } catch (Throwable t) {
+            return true;
+        }
+    }
+
+    /** Create: New Age server config {@code ReactorRodHeat}: ˚T added per tick by a fuelled rod (default 30). */
+    public static double cnaRodHeatPerTick() {
+        try {
+            return org.antarcticgardens.cna.config.CNAConfig.getServer().nuclearReactorRodHeat.get();
+        } catch (Throwable t) {
+            return CNA_DEFAULT_ROD_HEAT_PER_TICK;
+        }
+    }
+
+    /** Reactor zone from the hottest rod (˚T), thresholds scaled by the CNA overheating multiplier. */
+    public static Zone rodZone(double t, double m) {
+        if (t >= ROD_VENT_CAP * m) return Zone.MELTDOWN;
+        if (t >= ROD_CRITICAL * m) return Zone.CRITICAL;
+        if (t >= ROD_WARN * m) return Zone.OVERHEAT;
+        if (t >= 1000.0) return Zone.NORMAL;
+        return Zone.COLD;
+    }
+
+    /** "26000" — the exact integer ˚T value (Create: New Age goggles show the same number as 26.0K). */
+    public static String fmtT(double v) {
+        return String.format(java.util.Locale.ROOT, "%.0f", v);
     }
 
     public static String fmt(double v) {

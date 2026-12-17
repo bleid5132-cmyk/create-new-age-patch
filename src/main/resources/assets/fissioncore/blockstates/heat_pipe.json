@@ -2,563 +2,7058 @@
   "multipart": [
     {
       "when": {
-        "north": "none",
+        "OR": [
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/cold/lu_x"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/warm/lu_x"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/hot/lu_x"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "true"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "true"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "true"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/glass/lu_x"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/cold/ru_x"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/warm/ru_x"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/hot/ru_x"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "true"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "true"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "true"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/glass/ru_x"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "cold"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/cold/ld_x"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "warm"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/warm/ld_x"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "hot"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/hot/ld_x"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "true"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "true"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "true"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/glass/ld_x"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "cold"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/cold/rd_x"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "warm"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/warm/rd_x"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "hot"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/hot/rd_x"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "true"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "true"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "true"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/glass/rd_x"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "cold"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/cold/ud_x"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "warm"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/warm/ud_x"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "hot"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/hot/ud_x"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "true"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "true"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "true"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "true"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "true"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "true"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/glass/ud_x"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/cold/u_x"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/warm/u_x"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/hot/u_x"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "true"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "true"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/glass/u_x"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "cold"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/cold/d_x"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "warm"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/warm/d_x"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "hot"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/hot/d_x"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "true"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "true"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/glass/d_x"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/cold/lr_x"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/warm/lr_x"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/hot/lr_x"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "true"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "true"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "true"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "true"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "true"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/glass/lr_x"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/cold/l_x"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/warm/l_x"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/hot/l_x"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "true"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "true"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/glass/l_x"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/cold/r_x"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/warm/r_x"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/hot/r_x"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "true"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "true"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/glass/r_x"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "cold"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/cold/lu_y"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "warm"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/warm/lu_y"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "hot"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/hot/lu_y"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "true"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "true"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "true"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/glass/lu_y"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "cold"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/cold/ru_y"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "warm"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/warm/ru_y"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "hot"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/hot/ru_y"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "true"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "true"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "true"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/glass/ru_y"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "cold"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/cold/ld_y"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "warm"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/warm/ld_y"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "hot"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/hot/ld_y"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "true"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "true"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "true"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/glass/ld_y"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "cold"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/cold/rd_y"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "warm"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/warm/rd_y"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "hot"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/hot/rd_y"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "true"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "true"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "true"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/glass/rd_y"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "cold"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/cold/ud_y"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "warm"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/warm/ud_y"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "hot"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/hot/ud_y"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "true"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "true"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "true"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "true"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "true"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/glass/ud_y"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "cold"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/cold/u_y"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "warm"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/warm/u_y"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "hot"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/hot/u_y"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "true"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "true"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/glass/u_y"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "cold"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/cold/d_y"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "warm"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/warm/d_y"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "hot"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/hot/d_y"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "true"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "true"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/glass/d_y"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "cold"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/cold/lr_y"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "warm"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/warm/lr_y"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "hot"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/hot/lr_y"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "true"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "true"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "true"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "true"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "true"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/glass/lr_y"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "cold"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/cold/l_y"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "warm"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/warm/l_y"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "hot"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/hot/l_y"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "true"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "true"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/glass/l_y"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "cold"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/cold/r_y"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "warm"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/warm/r_y"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "hot"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/hot/r_y"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "true"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "true"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/glass/r_y"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/cold/lu_z"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/warm/lu_z"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/hot/lu_z"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "true"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "true"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "true"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/glass/lu_z"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/cold/ru_z"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/warm/ru_z"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/hot/ru_z"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "true"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "true"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "true"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/glass/ru_z"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "cold"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/cold/ld_z"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "warm"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/warm/ld_z"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "hot"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/hot/ld_z"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "true"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "true"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "true"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/glass/ld_z"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "cold"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/cold/rd_z"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "warm"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/warm/rd_z"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "hot"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/hot/rd_z"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "true"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "true"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "true"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/glass/rd_z"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "cold"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/cold/ud_z"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "warm"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/warm/ud_z"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "hot"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/hot/ud_z"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "true"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "true"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "true"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "true"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "true"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "true"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "pipe|flange",
+            "windowed": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/glass/ud_z"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/cold/u_z"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/warm/u_z"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/hot/u_z"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "true"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "true"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "windowed": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/glass/u_z"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "cold"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/cold/d_z"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "warm"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/warm/d_z"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "false",
+            "heat_level": "hot"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/hot/d_z"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "true"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "true"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "windowed": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/glass/d_z"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/cold/lr_z"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/warm/lr_z"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/hot/lr_z"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "true"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "true"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "true"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "true"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "true"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/glass/lr_z"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/cold/l_z"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/warm/l_z"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/hot/l_z"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "true"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "true"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "pipe|flange",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "windowed": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/glass/l_z"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "cold"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/cold/r_z"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "warm"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/warm/r_z"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "false",
+            "heat_level": "hot"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/hot/r_z"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "pipe|flange",
+            "south": "none",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "true"
+          },
+          {
+            "north": "none",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "true"
+          },
+          {
+            "north": "pipe|flange",
+            "south": "pipe|flange",
+            "east": "none",
+            "west": "pipe|flange",
+            "up": "none",
+            "down": "none",
+            "windowed": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/glass/r_z"
+      }
+    },
+    {
+      "when": {
+        "north": "pipe",
         "windowed": "false",
         "heat_level": "cold"
       },
       "apply": {
-        "model": "fissioncore:block/heat_pipe_core_cold"
+        "model": "fissioncore:block/heat_pipe/cold/connection_north"
+      }
+    },
+    {
+      "when": {
+        "north": "flange",
+        "heat_level": "cold"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/cold/rim_connector_north"
+      }
+    },
+    {
+      "when": {
+        "north": "flange",
+        "heat_level": "cold"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/cold/rim_north"
+      }
+    },
+    {
+      "when": {
+        "north": "none",
+        "south": "pipe|flange",
+        "east": "none",
+        "west": "none",
+        "up": "none",
+        "down": "none",
+        "heat_level": "cold"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/cold/rim_connector_north"
+      }
+    },
+    {
+      "when": {
+        "north": "none",
+        "south": "pipe|flange",
+        "east": "none",
+        "west": "none",
+        "up": "none",
+        "down": "none",
+        "heat_level": "cold"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/cold/drain_north"
+      }
+    },
+    {
+      "when": {
+        "north": "pipe",
+        "windowed": "false",
+        "heat_level": "warm"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/warm/connection_north"
+      }
+    },
+    {
+      "when": {
+        "north": "flange",
+        "heat_level": "warm"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/warm/rim_connector_north"
+      }
+    },
+    {
+      "when": {
+        "north": "flange",
+        "heat_level": "warm"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/warm/rim_north"
+      }
+    },
+    {
+      "when": {
+        "north": "none",
+        "south": "pipe|flange",
+        "east": "none",
+        "west": "none",
+        "up": "none",
+        "down": "none",
+        "heat_level": "warm"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/warm/rim_connector_north"
+      }
+    },
+    {
+      "when": {
+        "north": "none",
+        "south": "pipe|flange",
+        "east": "none",
+        "west": "none",
+        "up": "none",
+        "down": "none",
+        "heat_level": "warm"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/warm/drain_north"
+      }
+    },
+    {
+      "when": {
+        "north": "pipe",
+        "windowed": "false",
+        "heat_level": "hot"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/hot/connection_north"
+      }
+    },
+    {
+      "when": {
+        "north": "flange",
+        "heat_level": "hot"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/hot/rim_connector_north"
+      }
+    },
+    {
+      "when": {
+        "north": "flange",
+        "heat_level": "hot"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/hot/rim_north"
+      }
+    },
+    {
+      "when": {
+        "north": "none",
+        "south": "pipe|flange",
+        "east": "none",
+        "west": "none",
+        "up": "none",
+        "down": "none",
+        "heat_level": "hot"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/hot/rim_connector_north"
+      }
+    },
+    {
+      "when": {
+        "north": "none",
+        "south": "pipe|flange",
+        "east": "none",
+        "west": "none",
+        "up": "none",
+        "down": "none",
+        "heat_level": "hot"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/hot/drain_north"
+      }
+    },
+    {
+      "when": {
+        "north": "pipe",
+        "windowed": "true"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/glass/connection_north"
+      }
+    },
+    {
+      "when": {
+        "south": "pipe",
+        "windowed": "false",
+        "heat_level": "cold"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/cold/connection_south"
+      }
+    },
+    {
+      "when": {
+        "south": "flange",
+        "heat_level": "cold"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/cold/rim_connector_south"
+      }
+    },
+    {
+      "when": {
+        "south": "flange",
+        "heat_level": "cold"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/cold/rim_south"
       }
     },
     {
       "when": {
         "north": "pipe|flange",
-        "windowed": "false",
+        "south": "none",
+        "east": "none",
+        "west": "none",
+        "up": "none",
+        "down": "none",
         "heat_level": "cold"
       },
       "apply": {
-        "model": "fissioncore:block/heat_pipe_arm_cold"
-      }
-    },
-    {
-      "when": {
-        "north": "none",
-        "windowed": "false",
-        "heat_level": "warm"
-      },
-      "apply": {
-        "model": "fissioncore:block/heat_pipe_core_warm"
+        "model": "fissioncore:block/heat_pipe/cold/rim_connector_south"
       }
     },
     {
       "when": {
         "north": "pipe|flange",
-        "windowed": "false",
-        "heat_level": "warm"
+        "south": "none",
+        "east": "none",
+        "west": "none",
+        "up": "none",
+        "down": "none",
+        "heat_level": "cold"
       },
       "apply": {
-        "model": "fissioncore:block/heat_pipe_arm_warm"
+        "model": "fissioncore:block/heat_pipe/cold/drain_south"
       }
     },
     {
       "when": {
-        "north": "none",
+        "south": "pipe",
         "windowed": "false",
-        "heat_level": "hot"
+        "heat_level": "warm"
       },
       "apply": {
-        "model": "fissioncore:block/heat_pipe_core_hot"
+        "model": "fissioncore:block/heat_pipe/warm/connection_south"
+      }
+    },
+    {
+      "when": {
+        "south": "flange",
+        "heat_level": "warm"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/warm/rim_connector_south"
+      }
+    },
+    {
+      "when": {
+        "south": "flange",
+        "heat_level": "warm"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/warm/rim_south"
       }
     },
     {
       "when": {
         "north": "pipe|flange",
-        "windowed": "false",
-        "heat_level": "hot"
+        "south": "none",
+        "east": "none",
+        "west": "none",
+        "up": "none",
+        "down": "none",
+        "heat_level": "warm"
       },
       "apply": {
-        "model": "fissioncore:block/heat_pipe_arm_hot"
-      }
-    },
-    {
-      "when": {
-        "north": "none",
-        "windowed": "true"
-      },
-      "apply": {
-        "model": "fissioncore:block/heat_pipe_core_glass"
+        "model": "fissioncore:block/heat_pipe/warm/rim_connector_south"
       }
     },
     {
       "when": {
         "north": "pipe|flange",
-        "windowed": "true"
-      },
-      "apply": {
-        "model": "fissioncore:block/heat_pipe_arm_glass"
-      }
-    },
-    {
-      "when": {
-        "north": "flange"
-      },
-      "apply": {
-        "model": "fissioncore:block/heat_pipe_rim"
-      }
-    },
-    {
-      "when": {
         "south": "none",
-        "windowed": "false",
-        "heat_level": "cold"
+        "east": "none",
+        "west": "none",
+        "up": "none",
+        "down": "none",
+        "heat_level": "warm"
       },
       "apply": {
-        "model": "fissioncore:block/heat_pipe_core_cold",
-        "y": 180
+        "model": "fissioncore:block/heat_pipe/warm/drain_south"
       }
     },
     {
       "when": {
-        "south": "pipe|flange",
+        "south": "pipe",
         "windowed": "false",
-        "heat_level": "cold"
+        "heat_level": "hot"
       },
       "apply": {
-        "model": "fissioncore:block/heat_pipe_arm_cold",
-        "y": 180
+        "model": "fissioncore:block/heat_pipe/hot/connection_south"
       }
     },
     {
       "when": {
+        "south": "flange",
+        "heat_level": "hot"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/hot/rim_connector_south"
+      }
+    },
+    {
+      "when": {
+        "south": "flange",
+        "heat_level": "hot"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/hot/rim_south"
+      }
+    },
+    {
+      "when": {
+        "north": "pipe|flange",
         "south": "none",
-        "windowed": "false",
-        "heat_level": "warm"
+        "east": "none",
+        "west": "none",
+        "up": "none",
+        "down": "none",
+        "heat_level": "hot"
       },
       "apply": {
-        "model": "fissioncore:block/heat_pipe_core_warm",
-        "y": 180
+        "model": "fissioncore:block/heat_pipe/hot/rim_connector_south"
       }
     },
     {
       "when": {
-        "south": "pipe|flange",
-        "windowed": "false",
-        "heat_level": "warm"
-      },
-      "apply": {
-        "model": "fissioncore:block/heat_pipe_arm_warm",
-        "y": 180
-      }
-    },
-    {
-      "when": {
+        "north": "pipe|flange",
         "south": "none",
-        "windowed": "false",
+        "east": "none",
+        "west": "none",
+        "up": "none",
+        "down": "none",
         "heat_level": "hot"
       },
       "apply": {
-        "model": "fissioncore:block/heat_pipe_core_hot",
-        "y": 180
+        "model": "fissioncore:block/heat_pipe/hot/drain_south"
       }
     },
     {
       "when": {
-        "south": "pipe|flange",
-        "windowed": "false",
-        "heat_level": "hot"
+        "south": "pipe",
+        "windowed": "true"
       },
       "apply": {
-        "model": "fissioncore:block/heat_pipe_arm_hot",
-        "y": 180
+        "model": "fissioncore:block/heat_pipe/glass/connection_south"
       }
     },
     {
       "when": {
+        "east": "pipe",
+        "windowed": "false",
+        "heat_level": "cold"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/cold/connection_east"
+      }
+    },
+    {
+      "when": {
+        "east": "flange",
+        "heat_level": "cold"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/cold/rim_connector_east"
+      }
+    },
+    {
+      "when": {
+        "east": "flange",
+        "heat_level": "cold"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/cold/rim_east"
+      }
+    },
+    {
+      "when": {
+        "north": "none",
         "south": "none",
-        "windowed": "true"
-      },
-      "apply": {
-        "model": "fissioncore:block/heat_pipe_core_glass",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "south": "pipe|flange",
-        "windowed": "true"
-      },
-      "apply": {
-        "model": "fissioncore:block/heat_pipe_arm_glass",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "south": "flange"
-      },
-      "apply": {
-        "model": "fissioncore:block/heat_pipe_rim",
-        "y": 180
-      }
-    },
-    {
-      "when": {
         "east": "none",
-        "windowed": "false",
+        "west": "pipe|flange",
+        "up": "none",
+        "down": "none",
         "heat_level": "cold"
       },
       "apply": {
-        "model": "fissioncore:block/heat_pipe_core_cold",
-        "y": 90
+        "model": "fissioncore:block/heat_pipe/cold/rim_connector_east"
       }
     },
     {
       "when": {
-        "east": "pipe|flange",
-        "windowed": "false",
-        "heat_level": "cold"
-      },
-      "apply": {
-        "model": "fissioncore:block/heat_pipe_arm_cold",
-        "y": 90
-      }
-    },
-    {
-      "when": {
+        "north": "none",
+        "south": "none",
         "east": "none",
-        "windowed": "false",
-        "heat_level": "warm"
+        "west": "pipe|flange",
+        "up": "none",
+        "down": "none",
+        "heat_level": "cold"
       },
       "apply": {
-        "model": "fissioncore:block/heat_pipe_core_warm",
-        "y": 90
+        "model": "fissioncore:block/heat_pipe/cold/drain_east"
       }
     },
     {
       "when": {
-        "east": "pipe|flange",
+        "east": "pipe",
         "windowed": "false",
         "heat_level": "warm"
       },
       "apply": {
-        "model": "fissioncore:block/heat_pipe_arm_warm",
-        "y": 90
+        "model": "fissioncore:block/heat_pipe/warm/connection_east"
       }
     },
     {
       "when": {
+        "east": "flange",
+        "heat_level": "warm"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/warm/rim_connector_east"
+      }
+    },
+    {
+      "when": {
+        "east": "flange",
+        "heat_level": "warm"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/warm/rim_east"
+      }
+    },
+    {
+      "when": {
+        "north": "none",
+        "south": "none",
         "east": "none",
-        "windowed": "false",
-        "heat_level": "hot"
+        "west": "pipe|flange",
+        "up": "none",
+        "down": "none",
+        "heat_level": "warm"
       },
       "apply": {
-        "model": "fissioncore:block/heat_pipe_core_hot",
-        "y": 90
+        "model": "fissioncore:block/heat_pipe/warm/rim_connector_east"
       }
     },
     {
       "when": {
-        "east": "pipe|flange",
-        "windowed": "false",
-        "heat_level": "hot"
-      },
-      "apply": {
-        "model": "fissioncore:block/heat_pipe_arm_hot",
-        "y": 90
-      }
-    },
-    {
-      "when": {
+        "north": "none",
+        "south": "none",
         "east": "none",
-        "windowed": "true"
+        "west": "pipe|flange",
+        "up": "none",
+        "down": "none",
+        "heat_level": "warm"
       },
       "apply": {
-        "model": "fissioncore:block/heat_pipe_core_glass",
-        "y": 90
+        "model": "fissioncore:block/heat_pipe/warm/drain_east"
       }
     },
     {
       "when": {
+        "east": "pipe",
+        "windowed": "false",
+        "heat_level": "hot"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/hot/connection_east"
+      }
+    },
+    {
+      "when": {
+        "east": "flange",
+        "heat_level": "hot"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/hot/rim_connector_east"
+      }
+    },
+    {
+      "when": {
+        "east": "flange",
+        "heat_level": "hot"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/hot/rim_east"
+      }
+    },
+    {
+      "when": {
+        "north": "none",
+        "south": "none",
+        "east": "none",
+        "west": "pipe|flange",
+        "up": "none",
+        "down": "none",
+        "heat_level": "hot"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/hot/rim_connector_east"
+      }
+    },
+    {
+      "when": {
+        "north": "none",
+        "south": "none",
+        "east": "none",
+        "west": "pipe|flange",
+        "up": "none",
+        "down": "none",
+        "heat_level": "hot"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/hot/drain_east"
+      }
+    },
+    {
+      "when": {
+        "east": "pipe",
+        "windowed": "true"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/glass/connection_east"
+      }
+    },
+    {
+      "when": {
+        "west": "pipe",
+        "windowed": "false",
+        "heat_level": "cold"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/cold/connection_west"
+      }
+    },
+    {
+      "when": {
+        "west": "flange",
+        "heat_level": "cold"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/cold/rim_connector_west"
+      }
+    },
+    {
+      "when": {
+        "west": "flange",
+        "heat_level": "cold"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/cold/rim_west"
+      }
+    },
+    {
+      "when": {
+        "north": "none",
+        "south": "none",
         "east": "pipe|flange",
-        "windowed": "true"
-      },
-      "apply": {
-        "model": "fissioncore:block/heat_pipe_arm_glass",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "east": "flange"
-      },
-      "apply": {
-        "model": "fissioncore:block/heat_pipe_rim",
-        "y": 90
-      }
-    },
-    {
-      "when": {
         "west": "none",
-        "windowed": "false",
+        "up": "none",
+        "down": "none",
         "heat_level": "cold"
       },
       "apply": {
-        "model": "fissioncore:block/heat_pipe_core_cold",
-        "y": 270
+        "model": "fissioncore:block/heat_pipe/cold/rim_connector_west"
       }
     },
     {
       "when": {
-        "west": "pipe|flange",
-        "windowed": "false",
-        "heat_level": "cold"
-      },
-      "apply": {
-        "model": "fissioncore:block/heat_pipe_arm_cold",
-        "y": 270
-      }
-    },
-    {
-      "when": {
+        "north": "none",
+        "south": "none",
+        "east": "pipe|flange",
         "west": "none",
-        "windowed": "false",
-        "heat_level": "warm"
+        "up": "none",
+        "down": "none",
+        "heat_level": "cold"
       },
       "apply": {
-        "model": "fissioncore:block/heat_pipe_core_warm",
-        "y": 270
+        "model": "fissioncore:block/heat_pipe/cold/drain_west"
       }
     },
     {
       "when": {
-        "west": "pipe|flange",
+        "west": "pipe",
         "windowed": "false",
         "heat_level": "warm"
       },
       "apply": {
-        "model": "fissioncore:block/heat_pipe_arm_warm",
-        "y": 270
+        "model": "fissioncore:block/heat_pipe/warm/connection_west"
       }
     },
     {
       "when": {
+        "west": "flange",
+        "heat_level": "warm"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/warm/rim_connector_west"
+      }
+    },
+    {
+      "when": {
+        "west": "flange",
+        "heat_level": "warm"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/warm/rim_west"
+      }
+    },
+    {
+      "when": {
+        "north": "none",
+        "south": "none",
+        "east": "pipe|flange",
         "west": "none",
-        "windowed": "false",
-        "heat_level": "hot"
+        "up": "none",
+        "down": "none",
+        "heat_level": "warm"
       },
       "apply": {
-        "model": "fissioncore:block/heat_pipe_core_hot",
-        "y": 270
+        "model": "fissioncore:block/heat_pipe/warm/rim_connector_west"
       }
     },
     {
       "when": {
-        "west": "pipe|flange",
-        "windowed": "false",
-        "heat_level": "hot"
-      },
-      "apply": {
-        "model": "fissioncore:block/heat_pipe_arm_hot",
-        "y": 270
-      }
-    },
-    {
-      "when": {
+        "north": "none",
+        "south": "none",
+        "east": "pipe|flange",
         "west": "none",
-        "windowed": "true"
-      },
-      "apply": {
-        "model": "fissioncore:block/heat_pipe_core_glass",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "west": "pipe|flange",
-        "windowed": "true"
-      },
-      "apply": {
-        "model": "fissioncore:block/heat_pipe_arm_glass",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "west": "flange"
-      },
-      "apply": {
-        "model": "fissioncore:block/heat_pipe_rim",
-        "y": 270
-      }
-    },
-    {
-      "when": {
         "up": "none",
-        "windowed": "false",
-        "heat_level": "cold"
-      },
-      "apply": {
-        "model": "fissioncore:block/heat_pipe_core_cold",
-        "x": 270
-      }
-    },
-    {
-      "when": {
-        "up": "pipe|flange",
-        "windowed": "false",
-        "heat_level": "cold"
-      },
-      "apply": {
-        "model": "fissioncore:block/heat_pipe_arm_cold",
-        "x": 270
-      }
-    },
-    {
-      "when": {
-        "up": "none",
-        "windowed": "false",
+        "down": "none",
         "heat_level": "warm"
       },
       "apply": {
-        "model": "fissioncore:block/heat_pipe_core_warm",
-        "x": 270
+        "model": "fissioncore:block/heat_pipe/warm/drain_west"
       }
     },
     {
       "when": {
-        "up": "pipe|flange",
-        "windowed": "false",
-        "heat_level": "warm"
-      },
-      "apply": {
-        "model": "fissioncore:block/heat_pipe_arm_warm",
-        "x": 270
-      }
-    },
-    {
-      "when": {
-        "up": "none",
+        "west": "pipe",
         "windowed": "false",
         "heat_level": "hot"
       },
       "apply": {
-        "model": "fissioncore:block/heat_pipe_core_hot",
-        "x": 270
+        "model": "fissioncore:block/heat_pipe/hot/connection_west"
       }
     },
     {
       "when": {
-        "up": "pipe|flange",
-        "windowed": "false",
+        "west": "flange",
         "heat_level": "hot"
       },
       "apply": {
-        "model": "fissioncore:block/heat_pipe_arm_hot",
-        "x": 270
+        "model": "fissioncore:block/heat_pipe/hot/rim_connector_west"
       }
     },
     {
       "when": {
+        "west": "flange",
+        "heat_level": "hot"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/hot/rim_west"
+      }
+    },
+    {
+      "when": {
+        "north": "none",
+        "south": "none",
+        "east": "pipe|flange",
+        "west": "none",
         "up": "none",
-        "windowed": "true"
-      },
-      "apply": {
-        "model": "fissioncore:block/heat_pipe_core_glass",
-        "x": 270
-      }
-    },
-    {
-      "when": {
-        "up": "pipe|flange",
-        "windowed": "true"
-      },
-      "apply": {
-        "model": "fissioncore:block/heat_pipe_arm_glass",
-        "x": 270
-      }
-    },
-    {
-      "when": {
-        "up": "flange"
-      },
-      "apply": {
-        "model": "fissioncore:block/heat_pipe_rim",
-        "x": 270
-      }
-    },
-    {
-      "when": {
         "down": "none",
+        "heat_level": "hot"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/hot/rim_connector_west"
+      }
+    },
+    {
+      "when": {
+        "north": "none",
+        "south": "none",
+        "east": "pipe|flange",
+        "west": "none",
+        "up": "none",
+        "down": "none",
+        "heat_level": "hot"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/hot/drain_west"
+      }
+    },
+    {
+      "when": {
+        "west": "pipe",
+        "windowed": "true"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/glass/connection_west"
+      }
+    },
+    {
+      "when": {
+        "up": "pipe",
         "windowed": "false",
         "heat_level": "cold"
       },
       "apply": {
-        "model": "fissioncore:block/heat_pipe_core_cold",
-        "x": 90
+        "model": "fissioncore:block/heat_pipe/cold/connection_up"
       }
     },
     {
       "when": {
-        "down": "pipe|flange",
+        "up": "flange",
+        "heat_level": "cold"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/cold/rim_connector_up"
+      }
+    },
+    {
+      "when": {
+        "up": "flange",
+        "heat_level": "cold"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/cold/rim_up"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "heat_level": "cold"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "heat_level": "cold"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/cold/rim_connector_up"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "heat_level": "cold"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "heat_level": "cold"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/cold/drain_up"
+      }
+    },
+    {
+      "when": {
+        "up": "pipe",
+        "windowed": "false",
+        "heat_level": "warm"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/warm/connection_up"
+      }
+    },
+    {
+      "when": {
+        "up": "flange",
+        "heat_level": "warm"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/warm/rim_connector_up"
+      }
+    },
+    {
+      "when": {
+        "up": "flange",
+        "heat_level": "warm"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/warm/rim_up"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "heat_level": "warm"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "heat_level": "warm"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/warm/rim_connector_up"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "heat_level": "warm"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "heat_level": "warm"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/warm/drain_up"
+      }
+    },
+    {
+      "when": {
+        "up": "pipe",
+        "windowed": "false",
+        "heat_level": "hot"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/hot/connection_up"
+      }
+    },
+    {
+      "when": {
+        "up": "flange",
+        "heat_level": "hot"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/hot/rim_connector_up"
+      }
+    },
+    {
+      "when": {
+        "up": "flange",
+        "heat_level": "hot"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/hot/rim_up"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "heat_level": "hot"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "heat_level": "hot"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/hot/rim_connector_up"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "heat_level": "hot"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange",
+            "heat_level": "hot"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/hot/drain_up"
+      }
+    },
+    {
+      "when": {
+        "up": "pipe",
+        "windowed": "true"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/glass/connection_up"
+      }
+    },
+    {
+      "when": {
+        "down": "pipe",
         "windowed": "false",
         "heat_level": "cold"
       },
       "apply": {
-        "model": "fissioncore:block/heat_pipe_arm_cold",
-        "x": 90
+        "model": "fissioncore:block/heat_pipe/cold/connection_down"
       }
     },
     {
       "when": {
-        "down": "none",
+        "down": "flange",
+        "heat_level": "cold"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/cold/rim_connector_down"
+      }
+    },
+    {
+      "when": {
+        "down": "flange",
+        "heat_level": "cold"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/cold/rim_down"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "heat_level": "cold"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "heat_level": "cold"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/cold/rim_connector_down"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "heat_level": "cold"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "heat_level": "cold"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/cold/drain_down"
+      }
+    },
+    {
+      "when": {
+        "down": "pipe",
         "windowed": "false",
         "heat_level": "warm"
       },
       "apply": {
-        "model": "fissioncore:block/heat_pipe_core_warm",
-        "x": 90
+        "model": "fissioncore:block/heat_pipe/warm/connection_down"
       }
     },
     {
       "when": {
-        "down": "pipe|flange",
-        "windowed": "false",
+        "down": "flange",
         "heat_level": "warm"
       },
       "apply": {
-        "model": "fissioncore:block/heat_pipe_arm_warm",
-        "x": 90
+        "model": "fissioncore:block/heat_pipe/warm/rim_connector_down"
       }
     },
     {
       "when": {
-        "down": "none",
+        "down": "flange",
+        "heat_level": "warm"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/warm/rim_down"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "heat_level": "warm"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "heat_level": "warm"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/warm/rim_connector_down"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "heat_level": "warm"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "heat_level": "warm"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/warm/drain_down"
+      }
+    },
+    {
+      "when": {
+        "down": "pipe",
         "windowed": "false",
         "heat_level": "hot"
       },
       "apply": {
-        "model": "fissioncore:block/heat_pipe_core_hot",
-        "x": 90
+        "model": "fissioncore:block/heat_pipe/hot/connection_down"
       }
     },
     {
       "when": {
-        "down": "pipe|flange",
-        "windowed": "false",
+        "down": "flange",
         "heat_level": "hot"
       },
       "apply": {
-        "model": "fissioncore:block/heat_pipe_arm_hot",
-        "x": 90
+        "model": "fissioncore:block/heat_pipe/hot/rim_connector_down"
       }
     },
     {
       "when": {
-        "down": "none",
+        "down": "flange",
+        "heat_level": "hot"
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/hot/rim_down"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "heat_level": "hot"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "heat_level": "hot"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/hot/rim_connector_down"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "none",
+            "down": "none",
+            "heat_level": "hot"
+          },
+          {
+            "north": "none",
+            "south": "none",
+            "east": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none",
+            "heat_level": "hot"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fissioncore:block/heat_pipe/hot/drain_down"
+      }
+    },
+    {
+      "when": {
+        "down": "pipe",
         "windowed": "true"
       },
       "apply": {
-        "model": "fissioncore:block/heat_pipe_core_glass",
-        "x": 90
-      }
-    },
-    {
-      "when": {
-        "down": "pipe|flange",
-        "windowed": "true"
-      },
-      "apply": {
-        "model": "fissioncore:block/heat_pipe_arm_glass",
-        "x": 90
-      }
-    },
-    {
-      "when": {
-        "down": "flange"
-      },
-      "apply": {
-        "model": "fissioncore:block/heat_pipe_rim",
-        "x": 90
+        "model": "fissioncore:block/heat_pipe/glass/connection_down"
       }
     }
   ]
