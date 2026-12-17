@@ -61,7 +61,7 @@ import java.util.List;
  * <ul>
  *   <li>Running with fuel: each rod burns 1 fuel tick and gains 30 x (1 - insertion) ˚T; above 16000 ˚T it sheds 10 ˚T.</li>
  *   <li>Every rod hotter than the heat exchanger gives 0.25 % of the difference per tick to it (1 ˚T = 1/3 HU); the
- *       exchanger sends it on through the floor heat ports, heat pipes, generators and radiators.</li>
+ *       exchanger sends it on through the heat ports (roof, side walls or floor), heat pipes, generators and radiators.</li>
  *   <li>STOP / SCRAM / redstone off / no fuel / broken shell: no fission, rods cool down smoothly
  *       (1.2 %/tick, min 3 ˚T, + the exchanger). Fuel stays in the rods.</li>
  *   <li>Core = mean heat of the live rods (˚T); the exchanger temperature is shown separately.</li>
@@ -104,7 +104,7 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
     private double heatOutAccumulator;
     private double lastHeatOut;
     private double portOutAccumulator;
-    private double lastPortOut;      // HU/s leaving through the floor heat port(s)
+    private double lastPortOut;      // HU/s leaving through the heat port(s)
     private double ventedThisSecond; // ˚T vented by the safety cap since the last thermal tick
     private boolean ventedLastSecond;
     private double peakTemperature;  // session peak of the hottest rod, ˚T (not saved)
@@ -532,7 +532,7 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
 
     // ---------------------------------------------------------------- multiblock
 
-    /** Re-scans the multiblock now, links the floor heat ports and remembers the rod column behind the controller. */
+    /** Re-scans the multiblock now, links the heat ports (roof, side walls, floor) and remembers the rod column behind the controller. */
     public ValidationResult revalidate() {
         if (level == null || level.isClientSide) return structure;
         BlockState state = getBlockState();
@@ -738,7 +738,7 @@ public class ReactorBlockEntity extends BlockEntity implements IHeatNode, IStatu
         return ReactorPhysics.ROD_WARN * multiplier();
     }
 
-    /** Called by a floor heat port when heat leaves through it. */
+    /** Called by a heat port when heat leaves through it. */
     public void onPortHeatTransferred(double heat) {
         onHeatTransferred(heat);
         if (heat < 0) portOutAccumulator -= heat;

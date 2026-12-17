@@ -45,7 +45,7 @@ public class FissionCore {
         // Secondary water through the casing of a formed multiblock steam generator.
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.STEAM_GENERATOR_CASING.get(),
                 (be, side) -> be.getFluidHandler());
-        // Primary coolant water: Create pipes / pumps fill the reactor through the controller or a floor heat port.
+        // Primary coolant water: Create pipes / pumps fill the reactor through the controller or a heat port (roof, side wall or floor).
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.REACTOR.get(),
                 (be, side) -> be.getCoolantInput());
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.REACTOR_HEAT_PORT.get(),

@@ -19,7 +19,8 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 
 /**
- * Reactor floor plate with a flanged thermal socket (at least one in the 3x3 floor of the reactor).
+ * Reactor heat port: a flanged thermal socket placed anywhere on the outer shell of the 4x4xH reactor
+ * (roof, any side wall or floor; at least one). Heat pipes connect to it from any of the 6 sides.
  * Once the multiblock is formed it is linked to the controller and exchanges the core's heat with adjacent
  * {@link HeatPipeBlock}s. Right-click opens the port's own GUI (never the controller's). FACING = the side the copper socket points to (towards the player when placed).
  */

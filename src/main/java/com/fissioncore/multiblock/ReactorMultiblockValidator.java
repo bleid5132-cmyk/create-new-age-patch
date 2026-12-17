@@ -23,10 +23,12 @@ import java.util.Set;
 /**
  * Validates the Create: New Age style reactor: 4 wide x 4 deep x H high (3 <= H <= 64) around a 2 x 2 rod core.
  * <ul>
- *   <li>Floor (4x4): Reactor Casing or Reactor Heat Port, at least 1 Heat Port.</li>
+ *   <li>Floor (4x4): Reactor Casing or Reactor Heat Port.</li>
  *   <li>Walls (ring of 12 blocks on every inner level): Reactor Casing or Reactor Glass, plus exactly one Reactor
- *       Controller facing outward on one of the two middle blocks of a wall (both alignments are tested).</li>
- *   <li>Roof (4x4): Reactor Casing only.</li>
+ *       Controller facing outward on one of the two middle blocks of a wall (both alignments are tested), and
+ *       Reactor Heat Ports.</li>
+ *   <li>Roof (4x4): Reactor Casing or Reactor Heat Port.</li>
+ *   <li>Heat ports: at least 1 anywhere on the outer shell (floor, roof or any side wall).</li>
  *   <li>Fuel loader: at least 1 FissionCore Fuel Loader ({@code fissioncore:fuel_loader}) in the wall OPPOSITE the
  *       controller, at the controller's Y, on one of that wall's 2 middle blocks. A Create: New Age Reactor Fuel
  *       Acceptor is reported with its coordinates (replace it).</li>
@@ -182,7 +184,8 @@ public final class ReactorMultiblockValidator {
                         if (b instanceof ReactorHeatPortBlock) ports.add(p);
                         else if (!(b instanceof ReactorCasingBlock)) return ValidationResult.fail("floor", at(p, b.getName()));
                     } else if (y == maxY) {
-                        if (b instanceof com.fissioncore.block.ReactorFuelLoaderBlock) return ValidationResult.fail("loader_roof",
+                        if (b instanceof ReactorHeatPortBlock) ports.add(p);
+                        else if (b instanceof com.fissioncore.block.ReactorFuelLoaderBlock) return ValidationResult.fail("loader_roof",
                                 p.getX(), p.getY(), p.getZ(), loaderA.getX(), loaderA.getY(), loaderA.getZ(), loaderB.getX(), loaderB.getY(), loaderB.getZ());
                         else if (b instanceof ReactorFuelAcceptorBlock) return ValidationResult.fail("cna_acceptor", at(p, b.getName()));
                         else if (!(b instanceof ReactorCasingBlock)) return ValidationResult.fail("roof", at(p, b.getName()));
@@ -191,6 +194,8 @@ public final class ReactorMultiblockValidator {
                         else if (b instanceof ReactorRodBlock) return ValidationResult.fail("cna_rod", at(p, b.getName()));
                         else if (isCorium(s)) corium.add(p);
                         else if (!s.isAir() && !isWater(s)) return ValidationResult.fail("interior", at(p, b.getName()));
+                    } else if (b instanceof ReactorHeatPortBlock) {
+                        ports.add(p); // side wall port: heat / steam leave sideways
                     } else if (b instanceof ReactorBlock) {
                         if (!p.equals(controller)) return ValidationResult.fail("second_controller", p.getX(), p.getY(), p.getZ());
                     } else if (b instanceof com.fissioncore.block.ReactorFuelLoaderBlock) {
@@ -207,7 +212,7 @@ public final class ReactorMultiblockValidator {
             }
         }
         int cx = minX + 1, cz = minZ + 1;
-        if (ports.isEmpty()) return ValidationResult.fail("no_port", cx, minY, cz);
+        if (ports.isEmpty()) return ValidationResult.fail("no_port");
         if (acceptors.isEmpty()) return ValidationResult.fail("no_acceptor", loaderA.getX(), loaderA.getY(), loaderA.getZ(),
                 loaderB.getX(), loaderB.getY(), loaderB.getZ());
         if (rods.isEmpty() && corium.isEmpty()) return ValidationResult.fail("no_fuel");

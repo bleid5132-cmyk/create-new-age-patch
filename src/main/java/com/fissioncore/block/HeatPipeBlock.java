@@ -44,7 +44,7 @@ import java.util.Map;
  * meets a heat device, Create drains at open ends, seamless tube between pipes, elbow / T / cross junctions.
  * <ul>
  *   <li>Connects automatically on all 6 sides to heat pipes (PIPE) and to any heat device (FLANGE): reactor
- *       controller, floor heat port, steam generator, water radiator or any block entity implementing {@link IHeatNode}.
+ *       controller, heat port, steam generator, water radiator or any block entity implementing {@link IHeatNode}.
  *       Create fluid pipes are deliberately NOT joined: they carry fluids, a heat pipe carries heat only.</li>
  *   <li>Create Wrench: right-click toggles WINDOWED (glass pipe, the steam / heat stream inside becomes visible);
  *       sneak + wrench dismantles.</li>
