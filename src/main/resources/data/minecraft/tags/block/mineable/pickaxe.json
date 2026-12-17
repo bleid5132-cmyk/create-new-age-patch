@@ -9,6 +9,8 @@
     "fissioncore:reactor_casing",
     "fissioncore:reactor_glass",
     "fissioncore:reactor_heat_port",
-    "fissioncore:reactor_rod"
+    "fissioncore:reactor_rod",
+    "fissioncore:fuel_loader",
+    "fissioncore:steam_generator_casing"
   ]
 }

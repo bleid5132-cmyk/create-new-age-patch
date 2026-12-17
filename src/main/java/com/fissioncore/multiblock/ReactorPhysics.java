@@ -12,6 +12,34 @@ public final class ReactorPhysics {
     // --- timing ---
     public static final int THERMAL_TICK_INTERVAL = 20;
 
+    // --- primary water coolant loop (PWR, v0.3.1) ---
+    /** Coolant water tank of the reactor (mB of water). */
+    public static final int COOLANT_CAPACITY = 16000;
+    /** From this level on the pumps run at full flow (rod -> water heat transfer 100 %). */
+    public static final int COOLANT_FULL_FLOW = 4000;
+    /** Rod -> exchanger transfer factor with no circulating water (dry core / stopped pumps). */
+    public static final double COOLANT_DRY_TRANSFER = 0.1;
+    /** mB/s of primary water lost as steam through every open end of a steaming (>= 100 ˚T) circulating heat pipe. */
+    public static final double COOLANT_VENT_LOSS = 5.0;
+    /** mB/s of vented steam condensed back by each water radiator / waterlogged pipe / steam generator of the loop. */
+    public static final double COOLANT_CONDENSER_RETURN = 4.0;
+    /** Water that keeps one rod submerged (taken back when a bucket scoops it off a rod). */
+    public static final int COOLANT_PER_ROD = 1000;
+    /** A circulation stamp lasts this long; ports renew it every thermal tick. */
+    public static final int LOOP_HOLD_TICKS = 30;
+
+    // --- multiblock steam generator (3x3xH, v0.3.1) ---
+    public static final int SG_MIN_HEIGHT = 3;
+    public static final int SG_MAX_HEIGHT = 12;
+    /** Secondary water per tube level (H - 2). */
+    public static final int SG_WATER_PER_LEVEL = 8000;
+    /** Bonus per interior heat pipe tube / water block of the central column. */
+    public static final double SG_PIPE_BONUS = 0.25;
+    public static final double SG_WATER_BONUS = 0.10;
+    /** Secondary make-up water: mB/s per adjacent water source block, condensate per adjacent water radiator. */
+    public static final int SG_SOURCE_MAKEUP = 25;
+    public static final int SG_RADIATOR_CONDENSATE = 50;
+
     // --- temperatures of the heat network (˚T, Create: New Age scale: heat pipes idle at 0 ˚T) ---
     public static final double AMBIENT_TEMPERATURE = 0.0;
     public static final double NORMAL_MIN = 300.0;

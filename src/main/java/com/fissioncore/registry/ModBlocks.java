@@ -75,5 +75,18 @@ public final class ModBlocks {
                     .mapColor(MapColor.COLOR_GRAY).strength(6.0F, 12.0F).requiresCorrectToolForDrops()
                     .sound(SoundType.NETHERITE_BLOCK).noOcclusion()));
 
+    /** Roof fuel loader of the reactor (replaces Create: New Age's Reactor Fuel Acceptor). */
+    public static final DeferredBlock<com.fissioncore.block.ReactorFuelLoaderBlock> FUEL_LOADER = BLOCKS.register("fuel_loader",
+            () -> new com.fissioncore.block.ReactorFuelLoaderBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_GRAY).strength(5.0F, 12.0F).requiresCorrectToolForDrops()
+                    .sound(SoundType.NETHERITE_BLOCK)
+                    .lightLevel(s -> s.getValue(com.fissioncore.block.ReactorFuelLoaderBlock.LOADED) ? 4 : 0)));
+
+    /** Pressure-vessel casing of the 3x3xH multiblock steam generator. */
+    public static final DeferredBlock<com.fissioncore.block.SteamGeneratorCasingBlock> STEAM_GENERATOR_CASING = BLOCKS.register("steam_generator_casing",
+            () -> new com.fissioncore.block.SteamGeneratorCasingBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_GRAY).strength(5.0F, 10.0F).requiresCorrectToolForDrops()
+                    .sound(SoundType.NETHERITE_BLOCK)));
+
     private ModBlocks() {}
 }

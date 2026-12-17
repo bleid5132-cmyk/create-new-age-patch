@@ -13,6 +13,11 @@ public interface IHeatNode {
 
     boolean canConnectHeat(Direction side);
 
+    /** False while this node must not exchange heat at all (e.g. a heat port without circulating coolant). */
+    default boolean acceptsHeatFlow() {
+        return true;
+    }
+
     default void addHeat(double heat) {
         if (heat <= 0) return;
         setTemperature(getTemperature() + heat / getThermalCapacity());

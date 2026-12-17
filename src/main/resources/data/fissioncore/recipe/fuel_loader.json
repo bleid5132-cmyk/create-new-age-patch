@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BHB",
+    "SCS",
+    "SBS"
+  ],
+  "key": {
+    "B": {
+      "item": "create:brass_ingot"
+    },
+    "H": {
+      "item": "minecraft:hopper"
+    },
+    "S": {
+      "item": "create:iron_sheet"
+    },
+    "C": {
+      "item": "fissioncore:reactor_casing"
+    }
+  },
+  "result": {
+    "id": "fissioncore:fuel_loader",
+    "count": 1
+  }
+}

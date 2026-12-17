@@ -30,6 +30,7 @@ public class FissionReactorRodBlockEntity extends BlockEntity implements IHaveGo
     private double heat;          // ˚T
     private int fuel;             // fuel ticks left
     private int meltdownTicks;    // ticks spent at ROD_MAX_HEAT
+    private boolean coolantManaged; // waterlogged by the controller's coolant tank (not by hand)
     private int powerPercent;     // fission power the controller runs this rod at (0 = not fissioning)
     private long lastDriven = Long.MIN_VALUE / 2;
     private int syncTimer;
@@ -77,6 +78,17 @@ public class FissionReactorRodBlockEntity extends BlockEntity implements IHaveGo
             setChanged();
         }
         return a;
+    }
+
+    public boolean isCoolantManaged() {
+        return coolantManaged;
+    }
+
+    public void setCoolantManaged(boolean managed) {
+        if (managed != coolantManaged) {
+            coolantManaged = managed;
+            setChanged();
+        }
     }
 
     public int getMeltdownTicks() {
@@ -179,6 +191,7 @@ public class FissionReactorRodBlockEntity extends BlockEntity implements IHaveGo
         tag.putInt("Fuel", fuel);
         tag.putInt("MeltdownTicks", meltdownTicks);
         tag.putInt("Power", powerPercent);
+        tag.putBoolean("CoolantManaged", coolantManaged);
     }
 
     @Override
@@ -188,6 +201,7 @@ public class FissionReactorRodBlockEntity extends BlockEntity implements IHaveGo
         fuel = tag.getInt("Fuel");
         meltdownTicks = tag.getInt("MeltdownTicks");
         powerPercent = tag.getInt("Power");
+        coolantManaged = tag.getBoolean("CoolantManaged");
     }
 
     @Override

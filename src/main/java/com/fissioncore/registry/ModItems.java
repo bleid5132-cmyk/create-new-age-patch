@@ -22,6 +22,9 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> KINETIC_STEAM_TURBINE = ITEMS.registerSimpleBlockItem("kinetic_steam_turbine", ModBlocks.KINETIC_STEAM_TURBINE);
     public static final DeferredItem<BlockItem> CORIUM = ITEMS.registerSimpleBlockItem("corium", ModBlocks.CORIUM);
 
+    public static final DeferredItem<BlockItem> FUEL_LOADER = ITEMS.registerSimpleBlockItem("fuel_loader", ModBlocks.FUEL_LOADER);
+    public static final DeferredItem<BlockItem> STEAM_GENERATOR_CASING = ITEMS.registerSimpleBlockItem("steam_generator_casing", ModBlocks.STEAM_GENERATOR_CASING);
+
     // Items (fuel comes exclusively from Create: New Age)
     public static final DeferredItem<ControlRodItem> CONTROL_ROD = ITEMS.register("control_rod",
             () -> new ControlRodItem(new Item.Properties().stacksTo(16)));

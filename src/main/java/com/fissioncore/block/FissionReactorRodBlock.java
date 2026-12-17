@@ -30,17 +30,19 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * glass fuel core. Stacked rods join into one column (UP / DOWN hide the end caps). POWER 0..4 follows the fission
  * power the controller drives the rod at: 0 = dark, 1..4 = soft to bright Cherenkov blue (block light 0/3/6/9/12).
  */
-public class FissionReactorRodBlock extends BaseEntityBlock {
+public class FissionReactorRodBlock extends BaseEntityBlock implements net.minecraft.world.level.block.SimpleWaterloggedBlock {
     public static final MapCodec<FissionReactorRodBlock> CODEC = simpleCodec(FissionReactorRodBlock::new);
     public static final BooleanProperty UP = BlockStateProperties.UP;
     public static final BooleanProperty DOWN = BlockStateProperties.DOWN;
     public static final IntegerProperty POWER = IntegerProperty.create("power", 0, 4);
+    /** Submerged in primary water (managed by the controller's coolant tank, or poured in by hand). */
+    public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 
     private static final VoxelShape SHAPE = Block.box(2, 0, 2, 14, 16, 14);
 
     public FissionReactorRodBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(UP, false).setValue(DOWN, false).setValue(POWER, 0));
+        registerDefaultState(stateDefinition.any().setValue(UP, false).setValue(DOWN, false).setValue(POWER, 0).setValue(WATERLOGGED, false));
     }
 
     @Override
@@ -55,7 +57,7 @@ public class FissionReactorRodBlock extends BaseEntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(UP, DOWN, POWER);
+        builder.add(UP, DOWN, POWER, WATERLOGGED);
     }
 
     @Override
@@ -64,14 +66,23 @@ public class FissionReactorRodBlock extends BaseEntityBlock {
         BlockPos pos = ctx.getClickedPos();
         return defaultBlockState()
                 .setValue(UP, level.getBlockState(pos.above()).getBlock() instanceof FissionReactorRodBlock)
-                .setValue(DOWN, level.getBlockState(pos.below()).getBlock() instanceof FissionReactorRodBlock);
+                .setValue(DOWN, level.getBlockState(pos.below()).getBlock() instanceof FissionReactorRodBlock)
+                .setValue(WATERLOGGED, level.getFluidState(pos).getType() == net.minecraft.world.level.material.Fluids.WATER);
     }
 
     @Override
     protected BlockState updateShape(BlockState state, Direction dir, BlockState neighbor, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
+        if (state.getValue(WATERLOGGED)) {
+            level.scheduleTick(pos, net.minecraft.world.level.material.Fluids.WATER, net.minecraft.world.level.material.Fluids.WATER.getTickDelay(level));
+        }
         if (dir == Direction.UP) return state.setValue(UP, neighbor.getBlock() instanceof FissionReactorRodBlock);
         if (dir == Direction.DOWN) return state.setValue(DOWN, neighbor.getBlock() instanceof FissionReactorRodBlock);
         return state;
+    }
+
+    @Override
+    protected net.minecraft.world.level.material.FluidState getFluidState(BlockState state) {
+        return state.getValue(WATERLOGGED) ? net.minecraft.world.level.material.Fluids.WATER.getSource(false) : super.getFluidState(state);
     }
 
     @Override

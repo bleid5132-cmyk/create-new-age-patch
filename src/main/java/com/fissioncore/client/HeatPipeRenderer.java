@@ -31,6 +31,7 @@ import java.util.Set;
  * steam with an amber / orange glow (full-bright). Density grows with temperature and heat throughput.
  */
 public class HeatPipeRenderer implements BlockEntityRenderer<HeatPipeBlockEntity> {
+    private static final ResourceLocation WATER = ResourceLocation.withDefaultNamespace("block/water_still");
     private static final ResourceLocation STEAM = ResourceLocation.fromNamespaceAndPath(FissionCore.MODID, "block/heat_pipe_steam");
     /** Inner bore of the 8x8 Create pipe (glass wall at 4 / 12 px). */
     private static final float IN = 4.4F / 16F, OUT = 11.6F / 16F;
@@ -42,9 +43,14 @@ public class HeatPipeRenderer implements BlockEntityRenderer<HeatPipeBlockEntity
                        int light, int overlay) {
         BlockState state = pipe.getBlockState();
         if (!state.hasProperty(HeatPipeBlock.WINDOWED) || !state.getValue(HeatPipeBlock.WINDOWED)) return;
+        // Reactor off / SCRAM / valve closed: no circulation -> the glass pipe is empty (NO steam, whatever its heat).
+        if (!pipe.isCirculating()) return;
         double t = pipe.getTemperature();
         double flow = pipe.getLastThroughput();
-        if (t <= ReactorPhysics.BOILING_POINT && flow <= 1.0) return;
+        if (t < ReactorPhysics.BOILING_POINT) {
+            renderBore(pipe, state, pose, buffers, light, WATER, 0.25F, 0.46F, 0.89F, 0.42F, light); // clear primary water
+            return;
+        }
 
         float heat = (float) Mth.clamp((t - ReactorPhysics.BOILING_POINT) / 500.0, 0.0, 1.0);
         float flowK = (float) Mth.clamp(flow / 400.0, 0.0, 1.0);
@@ -57,7 +63,13 @@ public class HeatPipeRenderer implements BlockEntityRenderer<HeatPipeBlockEntity
         float b = Mth.lerp(glow, 1.00F, 0.30F);
         int lightUsed = glow > 0.05F ? LightTexture.FULL_BRIGHT : light;
 
-        TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(STEAM);
+        renderBore(pipe, state, pose, buffers, light, STEAM, r, g, b, alpha, lightUsed);
+    }
+
+    /** One continuous translucent volume through the core and every connected arm / open end of the pipe. */
+    private static void renderBore(HeatPipeBlockEntity pipe, BlockState state, PoseStack pose, MultiBufferSource buffers, int light,
+                                   ResourceLocation texture, float r, float g, float b, float alpha, int lightUsed) {
+        TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(texture);
         VertexConsumer vc = buffers.getBuffer(RenderType.entityTranslucentCull(InventoryMenu.BLOCK_ATLAS));
         PoseStack.Pose last = pose.last();
         Set<Direction> open = HeatPipeBlock.openEnds(state);

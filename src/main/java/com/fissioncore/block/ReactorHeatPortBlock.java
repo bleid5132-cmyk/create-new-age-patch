@@ -52,6 +52,22 @@ public class ReactorHeatPortBlock extends Block implements EntityBlock {
     }
 
     @Override
+    protected net.minecraft.world.ItemInteractionResult useItemOn(net.minecraft.world.item.ItemStack stack, BlockState state, Level level,
+                                                                  BlockPos pos, net.minecraft.world.entity.player.Player player,
+                                                                  net.minecraft.world.InteractionHand hand, net.minecraft.world.phys.BlockHitResult hit) {
+        if (!stack.is(net.minecraft.world.item.Items.WATER_BUCKET)) return net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (!level.isClientSide && level.getBlockEntity(pos) instanceof ReactorHeatPortBlockEntity hp) {
+            if (hp.getController() != null) {
+                ReactorBlock.pourCoolant(hp.getController(), stack, player, hand);
+            } else {
+                player.displayClientMessage(net.minecraft.network.chat.Component.translatable("fissioncore.status.heat_port_unlinked")
+                        .withStyle(net.minecraft.ChatFormatting.RED), true);
+            }
+        }
+        return net.minecraft.world.ItemInteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    @Override
     protected net.minecraft.world.InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
                                                                    net.minecraft.world.entity.player.Player player,
                                                                    net.minecraft.world.phys.BlockHitResult hit) {

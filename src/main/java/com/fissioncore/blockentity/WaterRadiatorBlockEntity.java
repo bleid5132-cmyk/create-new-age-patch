@@ -23,6 +23,16 @@ import java.util.List;
 public class WaterRadiatorBlockEntity extends BlockEntity implements IStatusProvider {
     private double lastHeatRemoved;
     private int lastPipes;
+    private long primaryUntil;
+
+    /** Stamped by the primary loop sweep: circulating water of a running reactor passes through this radiator. */
+    public void setPrimaryFlow(long until) {
+        primaryUntil = until;
+    }
+
+    public boolean hasPrimaryFlow() {
+        return level != null && level.getGameTime() < primaryUntil;
+    }
 
     public WaterRadiatorBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.WATER_RADIATOR.get(), pos, state);
@@ -43,7 +53,7 @@ public class WaterRadiatorBlockEntity extends BlockEntity implements IStatusProv
         }
         lastHeatRemoved = removed;
         lastPipes = pipes.size();
-        if (removed > 100.0 && level instanceof ServerLevel server) {
+        if (removed > 100.0 && hasPrimaryFlow() && level instanceof ServerLevel server) { // no steam without circulation
             int count = (int) Math.min(6, 1 + removed / 120.0);
             server.sendParticles(hottest > ReactorPhysics.OVERHEAT ? ParticleTypes.CLOUD : ParticleTypes.POOF,
                     worldPosition.getX() + 0.5, worldPosition.getY() + 1.05, worldPosition.getZ() + 0.5,

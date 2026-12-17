@@ -42,6 +42,17 @@ public class FissionCore {
         // Lets Create fluid pipes / pumps (and any mod) push water into the steam generator.
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.STEAM_GENERATOR.get(),
                 (be, side) -> be.getFluidHandler());
+        // Secondary water through the casing of a formed multiblock steam generator.
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.STEAM_GENERATOR_CASING.get(),
+                (be, side) -> be.getFluidHandler());
+        // Primary coolant water: Create pipes / pumps fill the reactor through the controller or a floor heat port.
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.REACTOR.get(),
+                (be, side) -> be.getCoolantInput());
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.REACTOR_HEAT_PORT.get(),
+                (be, side) -> be.getCoolantInput());
+        // Hoppers / Create funnels / chutes / belts insert fuel into the roof fuel loader (insert-only).
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.FUEL_LOADER.get(),
+                (be, side) -> be.getAutomationHandler());
         // Hoppers / Create funnels can insert Create: New Age fuel into the controller's fuel slot.
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.REACTOR.get(),
                 (be, side) -> be.getFuelSlot());

@@ -86,16 +86,16 @@ public class ReactorControllerRenderer implements BlockEntityRenderer<ReactorBlo
 
     /** Soft Cherenkov-blue full-bright glow shells around every burning rod while the reactor generates. */
     private void renderCherenkov(ReactorBlockEntity be, float partialTick, PoseStack pose, MultiBufferSource buffers) {
-        int[] ys = be.getGlowRodYs();
-        BlockPos column = be.getGlowColumn();
-        if (!be.isActivelyGenerating() || ys.length == 0 || column == null || be.getLevel() == null) return;
+        long[] rods = be.getGlowRods();
+        if (!be.isActivelyGenerating() || rods.length == 0 || be.getLevel() == null) return;
         BlockPos origin = be.getBlockPos();
         float time = (be.getLevel().getGameTime() + partialTick) / 20F;
         float pulse = 0.5F + 0.5F * (float) Math.sin(time * 1.6F);
         VertexConsumer vc = buffers.getBuffer(RenderType.lightning());
         Matrix4f m = pose.last().pose();
-        for (int y : ys) {
-            float x0 = column.getX() - origin.getX(), y0 = y - origin.getY(), z0 = column.getZ() - origin.getZ();
+        for (long packed : rods) {
+            BlockPos rod = BlockPos.of(packed);
+            float x0 = rod.getX() - origin.getX(), y0 = rod.getY() - origin.getY(), z0 = rod.getZ() - origin.getZ();
             shell(vc, m, x0, y0, z0, 0.04F, 0x38, 0xB6, 0xFF, (int) (255 * (0.28F + 0.12F * pulse)));
             shell(vc, m, x0, y0, z0, 0.14F, 0x6C, 0xE5, 0xFF, (int) (255 * (0.10F + 0.06F * pulse)));
         }

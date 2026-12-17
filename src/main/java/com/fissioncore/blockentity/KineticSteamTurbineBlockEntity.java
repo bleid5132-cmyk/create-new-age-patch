@@ -48,9 +48,10 @@ public class KineticSteamTurbineBlockEntity extends GeneratingKineticBlockEntity
         double steam = 0.0;
         for (Direction d : Direction.values()) {
             if (d == shaft || steam >= ReactorPhysics.TURBINE_STEAM_PER_SECOND) continue;
-            if (level.getBlockEntity(worldPosition.relative(d)) instanceof SteamGeneratorBlockEntity gen) {
-                steam += gen.extractSteam(ReactorPhysics.TURBINE_STEAM_PER_SECOND - steam);
-            }
+            net.minecraft.world.level.block.entity.BlockEntity be = level.getBlockEntity(worldPosition.relative(d));
+            SteamGeneratorBlockEntity gen = be instanceof SteamGeneratorBlockEntity g ? g
+                    : be instanceof SteamGeneratorCasingBlockEntity casing ? casing.getController() : null;
+            if (gen != null) steam += gen.extractSteam(ReactorPhysics.TURBINE_STEAM_PER_SECOND - steam);
         }
         float newRpm = ReactorPhysics.turbineRpm(steam);
         float newSu = ReactorPhysics.turbineStressUnits(steam);

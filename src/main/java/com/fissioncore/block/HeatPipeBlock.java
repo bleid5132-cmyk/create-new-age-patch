@@ -167,6 +167,7 @@ public class HeatPipeBlock extends Block implements EntityBlock, SimpleWaterlogg
         Block b = neighbor.getBlock();
         if (b instanceof HeatPipeBlock) return PipeConnection.PIPE;
         if (b instanceof ReactorBlock || b instanceof ReactorHeatPortBlock || b instanceof SteamGeneratorBlock
+                || b instanceof SteamGeneratorCasingBlock
                 || b instanceof WaterRadiatorBlock) return PipeConnection.FLANGE;
         BlockEntity be = level.getBlockEntity(pos.relative(side));
         if (be instanceof IHeatNode node && !(be instanceof HeatPipeBlockEntity) && node.canConnectHeat(side.getOpposite())) {

@@ -49,6 +49,7 @@ public final class ThermalNetwork {
             if (pos.compareTo(other) >= 0) continue; // the other node handles this link
             IHeatNode node = getNode(level, other);
             if (node == null || !node.canConnectHeat(dir.getOpposite())) continue;
+            if (!self.acceptsHeatFlow() || !node.acceptsHeatFlow()) continue;
             out += exchange(self, node, ReactorPhysics.CONDUCTANCE);
         }
         return out;

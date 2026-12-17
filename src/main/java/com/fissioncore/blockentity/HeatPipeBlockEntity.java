@@ -40,6 +40,9 @@ public class HeatPipeBlockEntity extends BlockEntity implements IHeatNode, IStat
     private double lastWaterCooling;
     private int lastWaterContacts;
     private boolean lastImmersed;
+    /** Primary water of a RUNNING reactor flows through this pipe (stamped by the heat port every second). */
+    private long circulatingUntil;
+    private boolean circulating;
 
     public HeatPipeBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.HEAT_PIPE.get(), pos, state);
@@ -54,6 +57,7 @@ public class HeatPipeBlockEntity extends BlockEntity implements IHeatNode, IStat
             if (fixed != getBlockState()) level.setBlock(worldPosition, fixed, 3);
         }
         if (syncCooldown > 0) syncCooldown--;
+        refreshCirculation();
         if (!ThermalNetwork.isThermalTick(level)) return;
         lastThroughput = throughputAccumulator;
         throughputAccumulator = 0;
@@ -81,7 +85,7 @@ public class HeatPipeBlockEntity extends BlockEntity implements IHeatNode, IStat
         lastImmersed = immersed;
         lastWaterContacts = contacts;
         lastWaterCooling = removeHeat(ReactorPhysics.pipeWaterCooling(temperature, immersed, contacts));
-        if (lastWaterCooling > 50.0 && temperature > ReactorPhysics.BOILING_POINT && level instanceof ServerLevel server) {
+        if (circulating && lastWaterCooling > 50.0 && temperature > ReactorPhysics.BOILING_POINT && level instanceof ServerLevel server) {
             int count = (int) Math.min(4, 1 + lastWaterCooling / 300.0);
             double x = worldPosition.getX() + 0.5, y = worldPosition.getY() + 0.5, z = worldPosition.getZ() + 0.5;
             server.sendParticles(ParticleTypes.CLOUD, x, y + 0.6, z, count, 0.3, 0.1, 0.3, 0.005);
@@ -94,7 +98,7 @@ public class HeatPipeBlockEntity extends BlockEntity implements IHeatNode, IStat
      * campfire-style billowing smoke, steam clouds and occasional large smoke, streaming outward.
      */
     public void clientTick() {
-        if (level == null || temperature <= ReactorPhysics.BOILING_POINT) return;
+        if (level == null || !isSteaming()) return; // reactor off / valve closed / no flow: NO steam at all
         java.util.Set<Direction> open = HeatPipeBlock.openEnds(getBlockState());
         if (open.isEmpty()) return;
         net.minecraft.util.RandomSource rnd = level.random;
@@ -121,6 +125,31 @@ public class HeatPipeBlockEntity extends BlockEntity implements IHeatNode, IStat
 
     private static double jitter(net.minecraft.util.RandomSource rnd, boolean spread) {
         return spread ? (rnd.nextDouble() - 0.5) * 0.3 : 0.0;
+    }
+
+    /** Called by {@link com.fissioncore.multiblock.CoolantLoop}: {@code until = 0} stops the flow (and the steam) at once. */
+    public void setCirculation(long until) {
+        circulatingUntil = until;
+        refreshCirculation();
+    }
+
+    private void refreshCirculation() {
+        if (level == null || level.isClientSide) return;
+        boolean now = level.getGameTime() < circulatingUntil;
+        if (now != circulating) {
+            circulating = now;
+            syncNow();
+        }
+    }
+
+    /** Primary water circulates through this pipe (client: synced). */
+    public boolean isCirculating() {
+        return circulating;
+    }
+
+    /** Steam only while a running reactor pushes boiling (>= 100 ˚T) primary water through the pipe. */
+    public boolean isSteaming() {
+        return circulating && temperature >= ReactorPhysics.BOILING_POINT;
     }
 
     private void maybeSync() {
@@ -199,6 +228,11 @@ public class HeatPipeBlockEntity extends BlockEntity implements IHeatNode, IStat
                 ReactorPhysics.fmt(lastThroughput)).withStyle(ChatFormatting.GOLD)));
         tooltip.add(Component.literal("     ").append(Component.translatable("fissioncore.goggles.water_cooling",
                 ReactorPhysics.fmt(lastWaterCooling)).withStyle(ChatFormatting.AQUA)));
+        tooltip.add(Component.literal("     ").append(Component.translatable(circulating ? "fissioncore.goggles.circulation_on"
+                : "fissioncore.goggles.circulation_off").withStyle(circulating ? ChatFormatting.GREEN : ChatFormatting.GRAY)));
+        tooltip.add(Component.literal("     ").append(Component.translatable(isSteaming() ? "fissioncore.goggles.steam_active"
+                : circulating ? "fissioncore.goggles.water_flow" : "fissioncore.goggles.steam_none")
+                .withStyle(isSteaming() ? ChatFormatting.WHITE : ChatFormatting.DARK_GRAY)));
         if (getBlockState().getValue(HeatPipeBlock.WINDOWED)) {
             tooltip.add(Component.literal("     ").append(Component.translatable("fissioncore.goggles.windowed")
                     .withStyle(ChatFormatting.GRAY)));
@@ -212,6 +246,7 @@ public class HeatPipeBlockEntity extends BlockEntity implements IHeatNode, IStat
         tag.putDouble("Temperature", temperature);
         tag.putDouble("Throughput", lastThroughput);
         tag.putDouble("WaterCooling", lastWaterCooling);
+        tag.putBoolean("Circulating", circulating);
         return tag;
     }
 
@@ -232,5 +267,6 @@ public class HeatPipeBlockEntity extends BlockEntity implements IHeatNode, IStat
         temperature = tag.contains("Temperature") ? tag.getDouble("Temperature") : ReactorPhysics.AMBIENT_TEMPERATURE;
         if (tag.contains("Throughput")) lastThroughput = tag.getDouble("Throughput");
         if (tag.contains("WaterCooling")) lastWaterCooling = tag.getDouble("WaterCooling");
+        if (tag.contains("Circulating")) circulating = tag.getBoolean("Circulating");
     }
 }

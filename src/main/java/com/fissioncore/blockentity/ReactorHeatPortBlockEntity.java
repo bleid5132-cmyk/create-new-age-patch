@@ -45,6 +45,27 @@ public class ReactorHeatPortBlockEntity extends BlockEntity implements IHeatNode
     private boolean clientLinked;
     private double clientTemperature;
     private int syncHash;
+    private boolean flowing;          // server: primary water circulates through this port right now
+    private boolean clientFlowing;
+    private int clientCoolant;
+    private int lastLoopPipes;
+
+    /** Water for the primary loop through this port: Create pipes / pumps / buckets fill the reactor's coolant tank. */
+    private final net.neoforged.neoforge.fluids.capability.IFluidHandler coolantInput = new net.neoforged.neoforge.fluids.capability.IFluidHandler() {
+        @Override public int getTanks() { return 1; }
+        @Override public net.neoforged.neoforge.fluids.FluidStack getFluidInTank(int tank) {
+            ReactorBlockEntity r = getController();
+            return r != null ? r.getCoolantInput().getFluidInTank(0) : net.neoforged.neoforge.fluids.FluidStack.EMPTY;
+        }
+        @Override public int getTankCapacity(int tank) { return ReactorPhysics.COOLANT_CAPACITY; }
+        @Override public boolean isFluidValid(int tank, net.neoforged.neoforge.fluids.FluidStack stack) { return stack.is(net.minecraft.tags.FluidTags.WATER); }
+        @Override public int fill(net.neoforged.neoforge.fluids.FluidStack resource, FluidAction action) {
+            ReactorBlockEntity r = getController();
+            return r != null ? r.getCoolantInput().fill(resource, action) : 0;
+        }
+        @Override public net.neoforged.neoforge.fluids.FluidStack drain(net.neoforged.neoforge.fluids.FluidStack resource, FluidAction action) { return net.neoforged.neoforge.fluids.FluidStack.EMPTY; }
+        @Override public net.neoforged.neoforge.fluids.FluidStack drain(int maxDrain, FluidAction action) { return net.neoforged.neoforge.fluids.FluidStack.EMPTY; }
+    };
 
     private final ContainerData data = new ContainerData() {
         @Override
@@ -75,15 +96,46 @@ public class ReactorHeatPortBlockEntity extends BlockEntity implements IHeatNode
 
     public void serverTick() {
         if (level == null || !ThermalNetwork.isThermalTick(level)) return;
-        if (getController() != null && valveOpen) ThermalNetwork.diffuse(level, worldPosition, this);
+        ReactorBlockEntity reactor = getController();
+        boolean flow = reactor != null && valveOpen && reactor.isCirculating();
+        if (flow) {
+            // hot primary water / steam leaves the core through this port and is stamped along the pipe loop
+            ThermalNetwork.diffuse(level, worldPosition, this);
+            com.fissioncore.multiblock.CoolantLoop.Scan scan = com.fissioncore.multiblock.CoolantLoop.sweep(level, worldPosition,
+                    level.getGameTime() + ReactorPhysics.LOOP_HOLD_TICKS);
+            reactor.reportLoop(scan);
+            lastLoopPipes = scan.pipes();
+            flowing = true;
+        } else if (flowing) {
+            haltFlow();
+        }
         lastFlow = flowAccumulator;
         flowAccumulator = 0.0;
-        int hash = java.util.Objects.hash((int) getTemperature(), (int) lastFlow, connectedMask(), getController() != null, valveOpen);
+        int hash = java.util.Objects.hash((int) getTemperature(), (int) lastFlow, connectedMask(), getController() != null, valveOpen,
+                flowing, reactor != null ? reactor.getCoolantMb() / 100 : -1);
         if (hash != syncHash) {
             syncHash = hash;
             BlockState s = getBlockState();
             level.sendBlockUpdated(worldPosition, s, s, 2);
         }
+    }
+
+    /** Reactor stopped / SCRAM / dry / valve closed: no circulation; clears flow and steam of the whole pipe loop at once. */
+    public void haltFlow() {
+        if (level == null || level.isClientSide) return;
+        com.fissioncore.multiblock.CoolantLoop.sweep(level, worldPosition, 0L);
+        flowing = false;
+        lastLoopPipes = 0;
+        BlockState s = getBlockState();
+        level.sendBlockUpdated(worldPosition, s, s, 2);
+    }
+
+    public boolean isFlowing() {
+        return level != null && level.isClientSide ? clientFlowing : flowing;
+    }
+
+    public net.neoforged.neoforge.fluids.capability.IFluidHandler getCoolantInput() {
+        return coolantInput;
     }
 
     /** Called by the controller every time it validates a formed structure that contains this port. */
@@ -115,6 +167,7 @@ public class ReactorHeatPortBlockEntity extends BlockEntity implements IHeatNode
     public void toggleValve(Player player) {
         valveOpen = !valveOpen;
         setChanged();
+        if (!valveOpen) haltFlow();
         if (level != null) {
             level.playSound(null, worldPosition, valveOpen ? SoundEvents.IRON_TRAPDOOR_OPEN : SoundEvents.IRON_TRAPDOOR_CLOSE,
                     SoundSource.BLOCKS, 0.8F, 0.8F);
@@ -175,6 +228,13 @@ public class ReactorHeatPortBlockEntity extends BlockEntity implements IHeatNode
         return valveOpen && getController() != null;
     }
 
+    /** Heat only leaves the core with circulating primary water (running reactor, water, open valve). */
+    @Override
+    public boolean acceptsHeatFlow() {
+        ReactorBlockEntity r = getController();
+        return r != null && valveOpen && r.isCirculating();
+    }
+
     @Override
     public void onHeatTransferred(double heat) {
         if (heat < 0) flowAccumulator -= heat;
@@ -215,6 +275,11 @@ public class ReactorHeatPortBlockEntity extends BlockEntity implements IHeatNode
                 ReactorPhysics.fmt(lastFlow))).withStyle(ChatFormatting.GOLD));
         tooltip.add(Component.literal(pad).append(Component.translatable(valveOpen ? "fissioncore.goggles.valve_open"
                 : "fissioncore.goggles.valve_closed")).withStyle(valveOpen ? ChatFormatting.GREEN : ChatFormatting.RED));
+        tooltip.add(Component.literal(pad).append(Component.translatable("fissioncore.goggles.coolant", clientCoolant,
+                ReactorPhysics.COOLANT_CAPACITY, clientCoolant * 100 / ReactorPhysics.COOLANT_CAPACITY))
+                .withStyle(clientCoolant <= 0 ? ChatFormatting.RED : ChatFormatting.BLUE));
+        tooltip.add(Component.literal(pad).append(Component.translatable(clientFlowing ? "fissioncore.goggles.circulation_on"
+                : "fissioncore.goggles.circulation_off")).withStyle(clientFlowing ? ChatFormatting.GREEN : ChatFormatting.GRAY));
         tooltip.add(Component.literal(pad).append(Component.translatable(clientLinked ? "fissioncore.goggles.port_linked"
                 : "fissioncore.goggles.port_unlinked")).withStyle(clientLinked ? ChatFormatting.GRAY : ChatFormatting.RED));
         return true;
@@ -238,6 +303,8 @@ public class ReactorHeatPortBlockEntity extends BlockEntity implements IHeatNode
         if (tag.contains("Flow")) lastFlow = tag.getDouble("Flow");
         if (tag.contains("Mask")) clientMask = tag.getInt("Mask");
         if (tag.contains("Linked")) clientLinked = tag.getBoolean("Linked");
+        clientFlowing = tag.getBoolean("Flowing");
+        clientCoolant = tag.getInt("CoolantMb");
     }
 
     @Override
@@ -248,6 +315,9 @@ public class ReactorHeatPortBlockEntity extends BlockEntity implements IHeatNode
         tag.putDouble("Temp", getTemperature());
         tag.putDouble("Flow", lastFlow);
         tag.putInt("Mask", connectedMask());
+        tag.putBoolean("Flowing", flowing);
+        ReactorBlockEntity linked = getController();
+        tag.putInt("CoolantMb", linked != null ? linked.getCoolantMb() : 0);
         tag.putBoolean("Linked", getController() != null);
         return tag;
     }

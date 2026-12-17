@@ -41,5 +41,13 @@ public final class ModBlockEntities {
             BLOCK_ENTITY_TYPES.register("reactor_rod", () -> BlockEntityType.Builder
                     .of(FissionReactorRodBlockEntity::new, ModBlocks.REACTOR_ROD.get()).build(null));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.fissioncore.blockentity.ReactorFuelLoaderBlockEntity>> FUEL_LOADER =
+            BLOCK_ENTITY_TYPES.register("fuel_loader", () -> BlockEntityType.Builder
+                    .of(com.fissioncore.blockentity.ReactorFuelLoaderBlockEntity::new, ModBlocks.FUEL_LOADER.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.fissioncore.blockentity.SteamGeneratorCasingBlockEntity>> STEAM_GENERATOR_CASING =
+            BLOCK_ENTITY_TYPES.register("steam_generator_casing", () -> BlockEntityType.Builder
+                    .of(com.fissioncore.blockentity.SteamGeneratorCasingBlockEntity::new, ModBlocks.STEAM_GENERATOR_CASING.get()).build(null));
+
     private ModBlockEntities() {}
 }

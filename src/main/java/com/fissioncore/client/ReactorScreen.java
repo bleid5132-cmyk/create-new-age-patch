@@ -146,9 +146,35 @@ public class ReactorScreen extends AbstractContainerScreen<ReactorMenu> {
         int bx = leftPos + 43, by = topPos + 87, bw = 103;
         int ins = Math.max(0, Math.min(100, menu.effectiveInsertion()));
         g.fill(bx, by, bx + bw * ins / 100, by + 10, 0xFF3D6E8C);
+        drawCoolant(g);
         int manual = Math.max(0, Math.min(100, menu.controlRods()));
         int mx = bx + bw * manual / 100;
         g.fill(Math.min(mx, bx + bw - 1), by, Math.min(mx, bx + bw - 1) + 1, by + 10, 0xFFF0CA75);
+    }
+
+    /** Primary coolant water gauge (between the CRT and the rod list, under the hazard badge). */
+    private static final int COOL_X = 155, COOL_Y = 76, COOL_W = 13, COOL_H = 15;
+
+    private void drawCoolant(GuiGraphics g) {
+        int x = leftPos + COOL_X, y = topPos + COOL_Y;
+        boolean dry = menu.coolant() <= 0;
+        g.fill(x - 1, y - 1, x + COOL_W + 1, y + COOL_H + 1, dry && menu.running() && blinkOn() ? 0xFFFF3B30 : 0xFF14171B);
+        g.fill(x, y, x + COOL_W, y + COOL_H, 0xFF0B1A2A);
+        double f = Math.max(0.0, Math.min(1.0, menu.coolant() / (double) ReactorPhysics.COOLANT_CAPACITY));
+        int fill = (int) Math.round(f * COOL_H);
+        if (fill > 0) {
+            g.fill(x, y + COOL_H - fill, x + COOL_W, y + COOL_H, 0xFF2F6FD6);
+            g.fill(x, y + COOL_H - fill, x + 2, y + COOL_H, 0xFF5B95F0);
+            g.fill(x, y + COOL_H - fill, x + COOL_W, y + COOL_H - fill + 1, 0xFFA9CCFF);
+            if (menu.circulating()) { // moving bubbles: the pumps are on
+                long t = System.currentTimeMillis() / 90;
+                for (int k = 0; k < 3; k++) {
+                    int by = y + COOL_H - 1 - (int) ((t + k * 5) % Math.max(1, fill));
+                    int bx = x + 3 + k * 3;
+                    g.fill(bx, by, bx + 1, by + 1, 0xFFE8F2FF);
+                }
+            }
+        }
     }
 
     @Override
@@ -242,13 +268,21 @@ public class ReactorScreen extends AbstractContainerScreen<ReactorMenu> {
             int thumbY = LIST_Y + (trackH - thumbH) * rodScroll / Math.max(1, n - LIST_LINES);
             g.fill(249, thumbY, 251, thumbY + thumbH, 0xFFD4A24C);
         }
-        // extra telemetry
-        small(g, Component.translatable("fissioncore.gui.acceptor", menu.acceptorItems(), menu.acceptorMinutes()), LIST_X, 105, 0xFFB8F5A0);
-        small(g, Component.translatable("fissioncore.gui.port_flow", menu.portOut()), LIST_X, 114,
+        // extra telemetry (5 lines, 7 px apart)
+        small(g, Component.translatable("fissioncore.gui.acceptor", menu.acceptorItems(), menu.acceptorMinutes()), LIST_X, 104, 0xFFB8F5A0);
+        small(g, Component.translatable("fissioncore.gui.port_flow", menu.portOut()), LIST_X, 111,
                 menu.portOut() + 1 >= menu.heat() ? 0xFF39FF14 : 0xFFFFB000);
-        small(g, Component.translatable("fissioncore.gui.balance", menu.heat() - menu.heatOut()), LIST_X, 123,
+        small(g, Component.translatable("fissioncore.gui.balance", menu.heat() - menu.heatOut()), LIST_X, 118,
                 menu.heat() - menu.heatOut() > 0 ? 0xFFFFB000 : 0xFF39FF14);
-        small(g, Component.translatable("fissioncore.gui.peak", menu.peakTemp()), LIST_X, 132, tempColor(menu.peakTemp()));
+        small(g, Component.translatable("fissioncore.gui.peak", menu.peakTemp()), LIST_X, 125, tempColor(menu.peakTemp()));
+        int cpct = menu.coolant() * 100 / ReactorPhysics.COOLANT_CAPACITY;
+        small(g, Component.translatable("fissioncore.gui.coolant", menu.coolant(), cpct), LIST_X, 132,
+                menu.coolant() <= 0 ? (blinkOn() ? 0xFFFF3B30 : 0xFFFF8A1F) : menu.coolant() < ReactorPhysics.COOLANT_FULL_FLOW ? 0xFFFFB000 : 0xFF7FB8FF);
+        // coolant gauge captions: H2O above, circulation ON / OFF below
+        small(g, Component.translatable("fissioncore.gui.coolant_label"), COOL_X, COOL_Y - 7, 0xFF2B3038);
+        Component circ = Component.translatable(menu.circulating() ? "fissioncore.gui.circ_on" : "fissioncore.gui.circ_off");
+        small(g, circ, COOL_X + COOL_W / 2 - (int) (font.width(circ) * 0.375F), COOL_Y + COOL_H + 2,
+                menu.circulating() ? 0xFF1F7A2E : 0xFF7A2E1F);
     }
 
     private void small(GuiGraphics g, Component text, int x, int y, int color) {
@@ -267,6 +301,15 @@ public class ReactorScreen extends AbstractContainerScreen<ReactorMenu> {
         if (ry >= BAR_TOP && ry < BAR_BOTTOM) {
             if (rx >= 10 && rx <= 20) g.renderTooltip(font, Component.translatable("fissioncore.gui.core_tooltip", menu.coreTemp(), menu.exchangerTemp()), mouseX, mouseY);
             else if (rx >= 26 && rx <= 36) g.renderTooltip(font, Component.translatable("fissioncore.gui.rod", menu.rodTemp()), mouseX, mouseY);
+        }
+        if (rx >= COOL_X - 1 && rx <= COOL_X + COOL_W + 1 && ry >= COOL_Y - 8 && ry <= COOL_Y + COOL_H + 8) {
+            java.util.List<Component> lines = new java.util.ArrayList<>();
+            lines.add(Component.translatable("fissioncore.gui.coolant_tooltip", menu.coolant(), ReactorPhysics.COOLANT_CAPACITY,
+                    menu.coolant() * 100 / ReactorPhysics.COOLANT_CAPACITY));
+            lines.add(Component.translatable(menu.circulating() ? "fissioncore.goggles.circulation_on" : "fissioncore.goggles.circulation_off"));
+            lines.add(Component.translatable("fissioncore.gui.coolant_loss", menu.coolantLoss()));
+            if (menu.coolant() <= 0) lines.add(Component.translatable("fissioncore.gui.coolant_empty"));
+            g.renderComponentTooltip(font, lines, mouseX, mouseY);
         }
     }
 

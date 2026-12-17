@@ -82,6 +82,10 @@ public class ReactorBlock extends Block implements EntityBlock {
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                               InteractionHand hand, BlockHitResult hit) {
+        if (stack.is(net.minecraft.world.item.Items.WATER_BUCKET)) {
+            if (!level.isClientSide && level.getBlockEntity(pos) instanceof ReactorBlockEntity reactor) pourCoolant(reactor, stack, player, hand);
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
         if (stack.getItem() instanceof WrenchItem && !player.isShiftKeyDown()) {
             if (!level.isClientSide && level.getBlockEntity(pos) instanceof ReactorBlockEntity reactor) reactor.toggleAutoScram(player);
             return ItemInteractionResult.sidedSuccess(level.isClientSide);
@@ -97,6 +101,22 @@ public class ReactorBlock extends Block implements EntityBlock {
             openGui(sp, reactor);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    /** Water bucket into the primary coolant tank (+1000 mB, empty bucket back in survival). */
+    public static void pourCoolant(ReactorBlockEntity reactor, ItemStack stack, Player player, InteractionHand hand) {
+        if (com.fissioncore.multiblock.ReactorPhysics.COOLANT_CAPACITY - reactor.getCoolantMb() < 1000) { // a bucket is all or nothing
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("fissioncore.message.coolant_full",
+                    reactor.getCoolantMb()).withStyle(net.minecraft.ChatFormatting.GOLD), true);
+            return;
+        }
+        reactor.fillCoolant(1000);
+        if (!player.getAbilities().instabuild) player.setItemInHand(hand, new ItemStack(net.minecraft.world.item.Items.BUCKET));
+        reactor.getLevel().playSound(null, reactor.getBlockPos(), net.minecraft.sounds.SoundEvents.BUCKET_EMPTY,
+                net.minecraft.sounds.SoundSource.BLOCKS, 1.0F, 1.0F);
+        player.displayClientMessage(net.minecraft.network.chat.Component.translatable("fissioncore.message.coolant_added",
+                reactor.getCoolantMb(), com.fissioncore.multiblock.ReactorPhysics.COOLANT_CAPACITY)
+                .withStyle(net.minecraft.ChatFormatting.AQUA), true);
     }
 
     /** Opens the controller GUI; an invalid structure is also explained in chat with coordinates. */

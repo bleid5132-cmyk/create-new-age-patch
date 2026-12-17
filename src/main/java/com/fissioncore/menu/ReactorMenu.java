@@ -91,6 +91,11 @@ public class ReactorMenu extends AbstractContainerMenu {
 
     /** Core = mean heat of the live rods, ˚T. */
     public int coreTemp() { return v(0); }
+    /** Primary coolant water, mB. */
+    public int coolant() { return v(29); }
+    public boolean circulating() { return v(30) != 0; }
+    /** Primary water vented as steam (net of condensation), mB/s. */
+    public int coolantLoss() { return v(31); }
     /** Heat exchanger (thermal network side), ˚T. */
     public int exchangerTemp() { return v(28); }
     public int rodTemp() { return v(1); }
@@ -112,7 +117,7 @@ public class ReactorMenu extends AbstractContainerMenu {
     public int acceptorMinutes() { return v(17); }
     public int peakTemp() { return v(18); }
     public int warnThreshold() { return v(19); }
-    public int rodEntries() { return Math.max(0, Math.min(ReactorBlockEntity.MAX_RODS, v(20))); }
+    public int rodEntries() { return Math.max(0, Math.min(ReactorBlockEntity.MAX_LISTED, v(20))); }
     public int mode() { return v(21); }
     public boolean redstone() { return v(22) != 0; }
     public int rodTempAt(int i) { return v(ReactorBlockEntity.ROD_TEMP_BASE + i); }
