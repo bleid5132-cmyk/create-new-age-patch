@@ -81,5 +81,6 @@
   "fissioncore.status.not_formed": "[NOT FORMED]",
   "fissioncore.status.slots": "| fuel slots %s fuelled / %s loaded / %s max | depleted %s",
   "fissioncore.status.heat_port": "Reactor heat port %s°C -> controller at (%s, %s, %s)",
-  "fissioncore.status.heat_port_unlinked": "Reactor heat port: not linked to a formed reactor"
+  "fissioncore.status.heat_port_unlinked": "Reactor heat port: not linked to a formed reactor",
+  "fissioncore.status.heat_pipe_water": "| water cooling %s HU/s (immersed: %s, water contacts: %s)"
 }

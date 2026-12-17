@@ -1,5 +1,8 @@
 package com.fissioncore.block;
 
+import net.minecraft.world.level.block.SimpleWaterloggedBlock;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
 import com.fissioncore.blockentity.HeatPipeBlockEntity;
 import com.fissioncore.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
@@ -25,8 +28,12 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import java.util.EnumMap;
 import java.util.Map;
 
-/** 6-way heat pipe with COLD/WARM/HOT visual states. */
-public class HeatPipeBlock extends Block implements EntityBlock {
+/**
+ * 6-way heat pipe with COLD/WARM/HOT visual states. Waterloggable: a pipe running through water is cooled directly
+ * (500 HU/s @ 1000 °C), and every vanilla water block touching it adds 250 HU/s @ 1000 °C (see HeatPipeBlockEntity).
+ */
+public class HeatPipeBlock extends Block implements EntityBlock, SimpleWaterloggedBlock {
+    public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     public static final BooleanProperty NORTH = BlockStateProperties.NORTH;
     public static final BooleanProperty SOUTH = BlockStateProperties.SOUTH;
     public static final BooleanProperty EAST = BlockStateProperties.EAST;
@@ -72,14 +79,14 @@ public class HeatPipeBlock extends Block implements EntityBlock {
 
     public HeatPipeBlock(Properties properties) {
         super(properties);
-        BlockState state = stateDefinition.any().setValue(HEAT_LEVEL, HeatLevel.COLD);
+        BlockState state = stateDefinition.any().setValue(HEAT_LEVEL, HeatLevel.COLD).setValue(WATERLOGGED, false);
         for (BooleanProperty p : PROPERTY_BY_DIRECTION.values()) state = state.setValue(p, false);
         registerDefaultState(state);
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(NORTH, SOUTH, EAST, WEST, UP, DOWN, HEAT_LEVEL);
+        builder.add(NORTH, SOUTH, EAST, WEST, UP, DOWN, HEAT_LEVEL, WATERLOGGED);
     }
 
     public static boolean connectsTo(BlockState neighbor) {
@@ -90,9 +97,9 @@ public class HeatPipeBlock extends Block implements EntityBlock {
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext ctx) {
-        BlockState state = defaultBlockState();
         Level level = ctx.getLevel();
         BlockPos pos = ctx.getClickedPos();
+        BlockState state = defaultBlockState().setValue(WATERLOGGED, level.getFluidState(pos).getType() == Fluids.WATER);
         for (Direction d : Direction.values()) {
             state = state.setValue(PROPERTY_BY_DIRECTION.get(d), connectsTo(level.getBlockState(pos.relative(d))));
         }
@@ -102,7 +109,13 @@ public class HeatPipeBlock extends Block implements EntityBlock {
     @Override
     protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level,
                                      BlockPos pos, BlockPos neighborPos) {
+        if (state.getValue(WATERLOGGED)) level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         return state.setValue(PROPERTY_BY_DIRECTION.get(direction), connectsTo(neighborState));
+    }
+
+    @Override
+    protected FluidState getFluidState(BlockState state) {
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
     }
 
     @Override

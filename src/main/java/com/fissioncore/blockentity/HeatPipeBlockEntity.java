@@ -1,5 +1,9 @@
 package com.fissioncore.blockentity;
 
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.level.block.LiquidBlock;
 import com.fissioncore.block.HeatLevel;
 import com.fissioncore.block.HeatPipeBlock;
 import com.fissioncore.multiblock.IHeatNode;
@@ -20,6 +24,9 @@ public class HeatPipeBlockEntity extends BlockEntity implements IHeatNode, IStat
     private double temperature = ReactorPhysics.AMBIENT_TEMPERATURE;
     private double throughputAccumulator;
     private double lastThroughput;
+    private double lastWaterCooling;
+    private int lastWaterContacts;
+    private boolean lastImmersed;
 
     public HeatPipeBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.HEAT_PIPE.get(), pos, state);
@@ -31,11 +38,37 @@ public class HeatPipeBlockEntity extends BlockEntity implements IHeatNode, IStat
         throughputAccumulator = 0;
         ThermalNetwork.diffuse(level, worldPosition, this);
         BlockState state = getBlockState();
+        coolInWater(state);
         HeatLevel heatLevel = HeatLevel.fromTemperature(temperature);
         if (state.getValue(HeatPipeBlock.HEAT_LEVEL) != heatLevel) {
             level.setBlock(worldPosition, state.setValue(HeatPipeBlock.HEAT_LEVEL, heatLevel), 3);
         }
         setChanged();
+    }
+
+    /** Waterlogged pipe + every adjacent vanilla water block (FluidTags.WATER, all 6 sides) remove heat directly. */
+    private void coolInWater(BlockState state) {
+        boolean immersed = state.hasProperty(HeatPipeBlock.WATERLOGGED) && state.getValue(HeatPipeBlock.WATERLOGGED);
+        int contacts = 0;
+        for (Direction d : Direction.values()) {
+            BlockPos p = worldPosition.relative(d);
+            if (!level.isLoaded(p)) continue;
+            BlockState n = level.getBlockState(p);
+            if (n.getBlock() instanceof LiquidBlock && n.getFluidState().is(FluidTags.WATER)) contacts++;
+        }
+        lastImmersed = immersed;
+        lastWaterContacts = contacts;
+        lastWaterCooling = removeHeat(ReactorPhysics.pipeWaterCooling(temperature, immersed, contacts));
+        if (lastWaterCooling > 50.0 && temperature > ReactorPhysics.BOILING_POINT && level instanceof ServerLevel server) {
+            int count = (int) Math.min(4, 1 + lastWaterCooling / 300.0);
+            double x = worldPosition.getX() + 0.5, y = worldPosition.getY() + 0.5, z = worldPosition.getZ() + 0.5;
+            server.sendParticles(ParticleTypes.CLOUD, x, y + 0.6, z, count, 0.3, 0.1, 0.3, 0.005);
+            if (immersed) server.sendParticles(ParticleTypes.BUBBLE, x, y, z, count * 2, 0.3, 0.3, 0.3, 0.05);
+        }
+    }
+
+    public double getLastWaterCooling() {
+        return lastWaterCooling;
     }
 
     @Override
@@ -68,7 +101,11 @@ public class HeatPipeBlockEntity extends BlockEntity implements IHeatNode, IStat
         return Component.translatable("fissioncore.status.heat_pipe", ReactorPhysics.fmt(temperature),
                 ReactorPhysics.fmt(lastThroughput),
                 Component.translatable("fissioncore.heat_level." + HeatLevel.fromTemperature(temperature).getSerializedName()))
-                .withStyle(temperature > ReactorPhysics.OVERHEAT ? ChatFormatting.GOLD : ChatFormatting.YELLOW);
+                .withStyle(temperature > ReactorPhysics.OVERHEAT ? ChatFormatting.GOLD : ChatFormatting.YELLOW)
+                .append(lastImmersed || lastWaterContacts > 0 ? Component.literal(" ").append(Component.translatable(
+                        "fissioncore.status.heat_pipe_water", ReactorPhysics.fmt(lastWaterCooling),
+                        Component.translatable(lastImmersed ? "gui.yes" : "gui.no"), lastWaterContacts)
+                        .withStyle(ChatFormatting.AQUA)) : Component.empty());
     }
 
     @Override

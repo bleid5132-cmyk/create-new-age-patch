@@ -132,6 +132,22 @@ public final class ReactorPhysics {
         return REACTOR_CAPACITY + REACTOR_CAPACITY_PER_ROD_BLOCK * Math.max(0, fuelRodBlocks);
     }
 
+    /** Heat pipe running THROUGH water (waterlogged): 500 HU/s at 1000 °C. */
+    public static final double PIPE_IMMERSED_COOLING = 500.0;
+    /** Each vanilla water block touching a heat pipe on any of its 6 sides: +250 HU/s at 1000 °C. */
+    public static final double PIPE_WATER_CONTACT_COOLING = 250.0;
+
+    /**
+     * Direct water cooling of one heat pipe block, HU per thermal tick:
+     * (waterlogged ? 500 : 0) + 250 * adjacentWaterBlocks, scaled by T_pipe / 1000.
+     * Trough (waterlogged + 2 side contacts) = 1000 HU/s @ 1000 °C; waterlogged + 4 contacts = 1500 HU/s @ 1000 °C.
+     */
+    public static double pipeWaterCooling(double pipeTemperature, boolean waterlogged, int adjacentWater) {
+        if (pipeTemperature <= AMBIENT_TEMPERATURE) return 0.0;
+        double base = (waterlogged ? PIPE_IMMERSED_COOLING : 0.0) + PIPE_WATER_CONTACT_COOLING * Math.max(0, Math.min(6, adjacentWater));
+        return base * (pipeTemperature / WATER_REFERENCE_TEMPERATURE);
+    }
+
     /** Q_water = 500 * (T_pipe / 1000) HU per thermal tick. */
     public static double waterCooling(double pipeTemperature) {
         if (pipeTemperature <= AMBIENT_TEMPERATURE) return 0.0;

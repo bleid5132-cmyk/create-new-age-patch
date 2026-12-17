@@ -81,5 +81,6 @@
   "fissioncore.status.not_formed": "[НЕ СОБРАН]",
   "fissioncore.status.slots": "| слоты топлива: %s с топливом / %s загружено / %s макс. | обеднённых: %s",
   "fissioncore.status.heat_port": "Тепловой порт реактора %s°C -> контроллер (%s, %s, %s)",
-  "fissioncore.status.heat_port_unlinked": "Тепловой порт: не подключён к собранному реактору"
+  "fissioncore.status.heat_port_unlinked": "Тепловой порт: не подключён к собранному реактору",
+  "fissioncore.status.heat_pipe_water": "| охлаждение водой %s ТЕ/с (в воде: %s, контактов с водой: %s)"
 }
