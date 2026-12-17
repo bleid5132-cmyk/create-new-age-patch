@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "createnewagepatch:block/pylon_top"
+    },
+    "facing=east": {
+      "model": "createnewagepatch:block/pylon_top",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "createnewagepatch:block/pylon_top",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "createnewagepatch:block/pylon_top",
+      "y": 270
+    }
+  }
+}

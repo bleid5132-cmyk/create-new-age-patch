@@ -76,12 +76,20 @@ jobs:
             - Rotation speed scales too: 32 RPM at 100 T up to 256 RPM at 6000 T (full tier), 16 ... 128 RPM (low tier). The engine changes speed immediately when the slider is applied.
             - The setting is saved per engine in NBT and shown in Engineer's Goggles.
 
+            **High-Voltage Power Lines (v1.1.0+):**
+            - Modular pylons: **Power Pylon Base** (FE in/out on all sides, 100 000 FE buffer, 50 000 FE/t) + stackable **Power Pylon Sections** (taller tower) + **Power Pylon Top** with steel crossarms and porcelain insulators.
+            - Dedicated **High-Voltage Power Wire**: right-click two pylon tops up to **35 blocks** apart; two sagging wires are rendered between the insulators. Shift+right-click a top (empty hand / Create Wrench / wire) to disconnect and refund.
+            - Energy entering any base flows across the whole network (up to 64 hops) and out of every base into adjacent FE receivers (Create: New Age connectors, FE cables, machines). Goggles show height, lines, buffer and throughput.
+            - All parts are crafted in the Create **Mechanical Crafter**.
+
             ---
 
             - ПКМ **пустой рукой** по **двигателю Стирлинга** Create: New Age открывает интерфейс с ползунком.
             - Ползунок задаёт потребление тепла двигателем от **100 T** (ванильное) до **6000 T**.
             - Вырабатываемая мощность (SU) растёт строго линейно: SU = 25 × T (2500 SU при 100 T, 75000 SU при 3000 T, ровно 150000 SU при 6000 T).
             - Скорость вращения тоже растёт: от 32 RPM при 100 T до 256 RPM при 6000 T (полный режим), 16 ... 128 RPM (половинный).
+
+            **ЛЭП (v1.1.0+):** опоры из основания, секций (чем больше, тем выше) и верхушки с траверсами и изоляторами; отдельный провод ЛЭП (до 35 блоков между опорами), передача энергии (FE) по всей сети; крафт на механическом сборщике.
 
             Download `createnewagepatch-${{ steps.version.outputs.version }}.jar` below.
           files: build/libs/createnewagepatch-${{ steps.version.outputs.version }}.jar

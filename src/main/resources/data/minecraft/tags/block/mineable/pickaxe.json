@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "createnewagepatch:pylon_base",
+    "createnewagepatch:pylon_section",
+    "createnewagepatch:pylon_top"
+  ]
+}

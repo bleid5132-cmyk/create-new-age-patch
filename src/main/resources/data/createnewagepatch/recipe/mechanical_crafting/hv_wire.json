@@ -1,0 +1,26 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "create:andesite_alloy"
+    },
+    "S": {
+      "item": "create:iron_sheet"
+    },
+    "W": {
+      "item": "create_new_age:copper_wire"
+    }
+  },
+  "pattern": [
+    "WSW",
+    "WAW",
+    "WSW"
+  ],
+  "result": {
+    "count": 4,
+    "id": "createnewagepatch:hv_wire"
+  },
+  "show_notification": false
+}

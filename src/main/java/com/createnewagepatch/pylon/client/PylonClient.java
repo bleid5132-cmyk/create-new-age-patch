@@ -1,0 +1,18 @@
+package com.createnewagepatch.pylon.client;
+
+import com.createnewagepatch.CreateNewAgePatch;
+import com.createnewagepatch.pylon.PylonRegistry;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+
+@EventBusSubscriber(modid = CreateNewAgePatch.MODID, value = Dist.CLIENT)
+public final class PylonClient {
+    private PylonClient() {}
+
+    @SubscribeEvent
+    public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(PylonRegistry.PYLON_TOP_BE.get(), PylonTopRenderer::new);
+    }
+}

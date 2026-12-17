@@ -1,0 +1,32 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "create:brass_sheet"
+    },
+    "C": {
+      "item": "create:copper_sheet"
+    },
+    "G": {
+      "item": "create:metal_girder"
+    },
+    "I": {
+      "item": "create:iron_sheet"
+    },
+    "Q": {
+      "item": "minecraft:white_terracotta"
+    }
+  },
+  "pattern": [
+    "QIGIQ",
+    "C B C",
+    "  G  "
+  ],
+  "result": {
+    "count": 1,
+    "id": "createnewagepatch:pylon_top"
+  },
+  "show_notification": false
+}

@@ -1,0 +1,26 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "create:andesite_alloy"
+    },
+    "G": {
+      "item": "create:metal_girder"
+    },
+    "I": {
+      "item": "create:iron_sheet"
+    }
+  },
+  "pattern": [
+    "G G",
+    "IAI",
+    "G G"
+  ],
+  "result": {
+    "count": 4,
+    "id": "createnewagepatch:pylon_section"
+  },
+  "show_notification": false
+}

@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "createnewagepatch:block/pylon_base"
+    }
+  }
+}

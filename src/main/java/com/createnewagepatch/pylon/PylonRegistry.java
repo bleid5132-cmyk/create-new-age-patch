@@ -1,0 +1,85 @@
+package com.createnewagepatch.pylon;
+
+import com.createnewagepatch.CreateNewAgePatch;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/** Registration of the high-voltage power line (LEP) blocks, items, block entities, creative tab and capabilities. */
+public final class PylonRegistry {
+    private PylonRegistry() {}
+
+    public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(CreateNewAgePatch.MODID);
+    public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(CreateNewAgePatch.MODID);
+    public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
+            DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, CreateNewAgePatch.MODID);
+    public static final DeferredRegister<CreativeModeTab> TABS =
+            DeferredRegister.create(Registries.CREATIVE_MODE_TAB, CreateNewAgePatch.MODID);
+
+    private static BlockBehaviour.Properties metal() {
+        return BlockBehaviour.Properties.of()
+                .mapColor(MapColor.METAL)
+                .strength(3.5F, 8.0F)
+                .requiresCorrectToolForDrops()
+                .sound(SoundType.NETHERITE_BLOCK)
+                .pushReaction(PushReaction.BLOCK)
+                .noOcclusion();
+    }
+
+    public static final DeferredBlock<PylonBaseBlock> PYLON_BASE = BLOCKS.register("pylon_base", () -> new PylonBaseBlock(metal()));
+    public static final DeferredBlock<PylonSectionBlock> PYLON_SECTION = BLOCKS.register("pylon_section", () -> new PylonSectionBlock(metal().strength(2.5F, 6.0F)));
+    public static final DeferredBlock<PylonTopBlock> PYLON_TOP = BLOCKS.register("pylon_top", () -> new PylonTopBlock(metal()));
+
+    public static final DeferredItem<BlockItem> PYLON_BASE_ITEM = ITEMS.registerSimpleBlockItem(PYLON_BASE);
+    public static final DeferredItem<BlockItem> PYLON_SECTION_ITEM = ITEMS.registerSimpleBlockItem(PYLON_SECTION);
+    public static final DeferredItem<BlockItem> PYLON_TOP_ITEM = ITEMS.registerSimpleBlockItem(PYLON_TOP);
+    public static final DeferredItem<HvWireItem> HV_WIRE = ITEMS.register("hv_wire", () -> new HvWireItem(new Item.Properties().stacksTo(64)));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PylonBaseBlockEntity>> PYLON_BASE_BE =
+            BLOCK_ENTITIES.register("pylon_base", () -> BlockEntityType.Builder.of(PylonBaseBlockEntity::new, PYLON_BASE.get()).build(null));
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PylonTopBlockEntity>> PYLON_TOP_BE =
+            BLOCK_ENTITIES.register("pylon_top", () -> BlockEntityType.Builder.of(PylonTopBlockEntity::new, PYLON_TOP.get()).build(null));
+
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()
+            .title(Component.translatable("itemGroup.createnewagepatch"))
+            .icon(() -> new ItemStack(PYLON_TOP_ITEM.get()))
+            .displayItems((params, output) -> {
+                output.accept(PYLON_BASE_ITEM.get());
+                output.accept(PYLON_SECTION_ITEM.get());
+                output.accept(PYLON_TOP_ITEM.get());
+                output.accept(HV_WIRE.get());
+            })
+            .build());
+
+    public static void register(IEventBus modBus) {
+        BLOCKS.register(modBus);
+        ITEMS.register(modBus);
+        BLOCK_ENTITIES.register(modBus);
+        TABS.register(modBus);
+        modBus.addListener(PylonRegistry::registerCapabilities);
+    }
+
+    private static void registerCapabilities(RegisterCapabilitiesEvent event) {
+        // NeoForge FE capability: Create: New Age connectors find neighbours through ESL, which on NeoForge
+        // looks up Capabilities.EnergyStorage.BLOCK - so CNA connectors, FE cables and machines all plug in here.
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, PYLON_BASE_BE.get(), PylonBaseBlockEntity::getEnergyHandler);
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, PYLON_TOP_BE.get(), PylonTopBlockEntity::getEnergyHandler);
+    }
+}
