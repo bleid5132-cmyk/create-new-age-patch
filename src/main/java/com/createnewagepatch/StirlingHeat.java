@@ -31,8 +31,30 @@ public final class StirlingHeat {
         return 32.0F * 32.0F * multiplier(targetHeat);
     }
 
-    /** Stress capacity (SU) at the low tier (16 RPM). */
+    /** Stress capacity (SU) at the low tier (half of the full tier). */
     public static float lowStress(int targetHeat) {
-        return 32.0F * 16.0F * multiplier(targetHeat);
+        return fullStress(targetHeat) / 2.0F;
+    }
+
+    /**
+     * Full-tier generated speed: 32 RPM at 100 T, rising linearly to 256 RPM (Create's max speed) at 3000 T.
+     */
+    public static int fullRpm(int targetHeat) {
+        int t = clamp(targetHeat);
+        int rpm = Math.round(32.0F + (t - 100) * (224.0F / 2900.0F));
+        return Math.max(32, Math.min(256, rpm));
+    }
+
+    /** Low-tier generated speed: half of the full-tier speed (16..128 RPM). */
+    public static int halfRpm(int targetHeat) {
+        return Math.max(16, fullRpm(targetHeat) / 2);
+    }
+
+    /**
+     * Create multiplies the base capacity by the generated speed, so the base is chosen such that
+     * base * fullRpm == fullStress (1024 * T/100).
+     */
+    public static float stressPerRpm(int targetHeat) {
+        return fullStress(targetHeat) / fullRpm(targetHeat);
     }
 }

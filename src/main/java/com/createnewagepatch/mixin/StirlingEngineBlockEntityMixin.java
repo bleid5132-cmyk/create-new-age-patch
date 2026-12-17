@@ -29,7 +29,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  *   heat > 50  -> consume 50 T,  speed 16 RPM (low tier)
  *   otherwise  -> speed 0
  * Here the "100" becomes the target heat T and the "50" becomes T/2, so T = 100 is exactly vanilla behaviour.
- * Speed stays 16/32 RPM (safe for Create networks); the stress capacity is scaled by T/100 instead.
+ * v1.0.1: the generated speed (the "32" / "16" written to gSpeed) scales from 32/16 RPM at 100 T up to
+ * 256/128 RPM at 3000 T, and the total stress capacity scales as 1024 * T/100 SU (half at the low tier).
  */
 @Mixin(value = StirlingEngineBlockEntity.class, remap = false)
 public abstract class StirlingEngineBlockEntityMixin extends GeneratingKineticBlockEntity implements IStirlingHeatControl {
@@ -50,10 +51,29 @@ public abstract class StirlingEngineBlockEntityMixin extends GeneratingKineticBl
     public void cnap$setTargetHeat(int value) {
         int clamped = StirlingHeat.clamp(value);
         if (clamped == cnap$targetHeat) return;
+        int oldTarget = cnap$targetHeat;
         cnap$targetHeat = clamped;
         setChanged();
         if (level != null && !level.isClientSide) {
-            // Re-evaluate the network capacity with the new multiplier (speed itself is unchanged).
+            // If the engine is running, switch it to the new tier speed right away (keep the sign).
+            StirlingEngineBlockEntity self = (StirlingEngineBlockEntity) (Object) this;
+            float current = self.speed;
+            if (current != 0.0F) {
+                float abs = Math.abs(current);
+                float sign = Math.signum(current);
+                // Match against the previous setting's tier speeds first (a half-tier speed can equal 32 RPM),
+                // then fall back to the vanilla 32/16 RPM of engines saved by v1.0.0.
+                if (Math.abs(abs - StirlingHeat.fullRpm(oldTarget)) < 0.01F) {
+                    self.speed = sign * StirlingHeat.fullRpm(clamped);
+                } else if (Math.abs(abs - StirlingHeat.halfRpm(oldTarget)) < 0.01F) {
+                    self.speed = sign * StirlingHeat.halfRpm(clamped);
+                } else if (Math.abs(abs - 32.0F) < 0.01F) {
+                    self.speed = sign * StirlingHeat.fullRpm(clamped);
+                } else if (Math.abs(abs - 16.0F) < 0.01F) {
+                    self.speed = sign * StirlingHeat.halfRpm(clamped);
+                }
+            }
+            // Propagates the new speed through the kinetic network and refreshes the stress capacity.
             updateGeneratedRotation();
             sendData();
         }
@@ -71,11 +91,24 @@ public abstract class StirlingEngineBlockEntityMixin extends GeneratingKineticBl
         return cnap$targetHeat / 2.0F;
     }
 
+    // ---- generated speed scaling (tick writes 32 RPM for the full tier and 16 RPM for the low tier) ----
+
+    @ModifyConstant(method = "tick", constant = @Constant(floatValue = 32.0F), remap = false)
+    private float cnap$fullTierSpeed(float original) {
+        return StirlingHeat.fullRpm(cnap$targetHeat);
+    }
+
+    @ModifyConstant(method = "tick", constant = @Constant(floatValue = 16.0F), remap = false)
+    private float cnap$lowTierSpeed(float original) {
+        return StirlingHeat.halfRpm(cnap$targetHeat);
+    }
+
     // ---- output scaling ----
 
     @Inject(method = "calculateAddedStressCapacity", at = @At("RETURN"), cancellable = true, remap = false)
     private void cnap$scaleStressCapacity(CallbackInfoReturnable<Float> cir) {
-        float scaled = cir.getReturnValueF() * StirlingHeat.multiplier(cnap$targetHeat);
+        // base capacity per RPM; Create multiplies it by the generated speed.
+        float scaled = StirlingHeat.stressPerRpm(cnap$targetHeat);
         this.lastCapacityProvided = scaled;
         cir.setReturnValue(scaled);
     }
@@ -90,13 +123,21 @@ public abstract class StirlingEngineBlockEntityMixin extends GeneratingKineticBl
     @Inject(method = "getTierHeat", at = @At("HEAD"), cancellable = true, remap = false)
     private void cnap$scaledTierHeat(CallbackInfoReturnable<Float> cir) {
         float speed = ((StirlingEngineBlockEntity) (Object) this).speed;
-        cir.setReturnValue(speed / 32.0F * cnap$targetHeat);
+        float abs = Math.abs(speed);
+        if (abs < 0.01F) {
+            cir.setReturnValue(0.0F);
+        } else if (abs >= StirlingHeat.fullRpm(cnap$targetHeat) - 0.01F) {
+            cir.setReturnValue((float) cnap$targetHeat);
+        } else {
+            cir.setReturnValue(cnap$targetHeat / 2.0F);
+        }
     }
 
     @Inject(method = "addToGoggleTooltip", at = @At("RETURN"), remap = false)
     private void cnap$goggleLine(List<Component> tooltip, boolean sneaking, CallbackInfoReturnable<Boolean> cir) {
         tooltip.add(Component.literal("    ").append(Component.translatable("createnewagepatch.goggles.target_heat",
-                cnap$targetHeat, String.format(java.util.Locale.ROOT, "%.1f", StirlingHeat.multiplier(cnap$targetHeat))))
+                cnap$targetHeat, String.format(java.util.Locale.ROOT, "%.1f", StirlingHeat.multiplier(cnap$targetHeat)),
+                StirlingHeat.fullRpm(cnap$targetHeat), Math.round(StirlingHeat.fullStress(cnap$targetHeat))))
                 .withStyle(ChatFormatting.GOLD));
     }
 

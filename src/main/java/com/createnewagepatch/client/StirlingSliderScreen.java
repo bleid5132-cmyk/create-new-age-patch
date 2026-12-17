@@ -19,7 +19,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * Create / CNA style: steel panel, brass header. Sends {@link SetStirlingHeatPayload} on release / buttons / Done.
  */
 public class StirlingSliderScreen extends Screen {
-    private static final int W = 236, H = 172;
+    private static final int W = 236, H = 184;
     private static final int STEEL = 0xFFC9D0D8, STEEL_HI = 0xFFE6EBF0, STEEL_DARK = 0xFF7D8793, SEAM = 0xFF4A525C;
     private static final int BRASS = 0xFFD9A94A, BRASS_HI = 0xFFF0CA75, BRASS_DARK = 0xFF9A7128;
     private static final int CRT = 0xFF14201A, CRT_GREEN = 0xFF39FF14;
@@ -50,17 +50,17 @@ public class StirlingSliderScreen extends Screen {
     protected void init() {
         left = (width - W) / 2;
         top = (height - H) / 2;
-        slider = addRenderableWidget(new HeatSlider(left + 34, top + 62, W - 68, 18, value));
+        slider = addRenderableWidget(new HeatSlider(left + 34, top + 74, W - 68, 18, value));
         addRenderableWidget(Button.builder(Component.literal("-100"), b -> setValue(value - 100, true))
-                .bounds(left + 8, top + 62, 24, 18).build());
+                .bounds(left + 8, top + 74, 24, 18).build());
         addRenderableWidget(Button.builder(Component.literal("+100"), b -> setValue(value + 100, true))
-                .bounds(left + W - 32, top + 62, 24, 18).build());
+                .bounds(left + W - 32, top + 74, 24, 18).build());
         int pw = 40, gap = 4;
         int total = PRESETS.length * pw + (PRESETS.length - 1) * gap;
         int px = left + (W - total) / 2;
         for (int p : PRESETS) {
             addRenderableWidget(Button.builder(Component.literal(String.valueOf(p)), b -> setValue(p, true))
-                    .bounds(px, top + 88, pw, 18).build());
+                    .bounds(px, top + 100, pw, 18).build());
             px += pw + gap;
         }
         addRenderableWidget(Button.builder(Component.translatable("createnewagepatch.gui.stirling.done"), b -> onClose())
@@ -121,8 +121,8 @@ public class StirlingSliderScreen extends Screen {
             g.fill(left + r[0], top + r[1], left + r[0] + 2, top + r[1] + 2, BRASS_HI);
         }
         // CRT readout
-        g.fill(left + 10, top + 23, left + W - 10, top + 57, SEAM);
-        g.fill(left + 11, top + 24, left + W - 11, top + 56, CRT);
+        g.fill(left + 10, top + 23, left + W - 10, top + 69, SEAM);
+        g.fill(left + 11, top + 24, left + W - 11, top + 68, CRT);
     }
 
     @Override
@@ -140,8 +140,13 @@ public class StirlingSliderScreen extends Screen {
         g.drawString(font, out, left + 16, top + 42, 0xFF9FD89F, false);
         g.drawString(font, mult, left + W - 16 - font.width(mult), top + 42, CRT_GREEN, false);
 
+        String rpm = StirlingHeat.fullRpm(value) + " RPM";
+        String rpmLabel = Component.translatable("createnewagepatch.gui.stirling.speed", StirlingHeat.halfRpm(value)).getString();
+        g.drawString(font, rpmLabel, left + 16, top + 56, 0xFF9FD89F, false);
+        g.drawString(font, rpm, left + W - 16 - font.width(rpm), top + 56, CRT_GREEN, false);
+
         String range = Component.translatable("createnewagepatch.gui.stirling.range").getString();
-        g.drawCenteredString(font, range, left + W / 2, top + 112, 0xFF3E4650);
+        g.drawCenteredString(font, range, left + W / 2, top + 136, 0xFF3E4650);
 
         // live engine temperature (client-synced CNA heat), if available
         if (minecraft != null && minecraft.level != null) {
@@ -149,7 +154,7 @@ public class StirlingSliderScreen extends Screen {
             if (be instanceof org.antarcticgardens.cna.content.heat.HeatBlockEntity h) {
                 String t = Component.translatable("createnewagepatch.gui.stirling.current_heat",
                         String.format(Locale.ROOT, "%.1f", h.getHeat())).getString();
-                g.drawCenteredString(font, t, left + W / 2, top + 124, 0xFF3E4650);
+                g.drawCenteredString(font, t, left + W / 2, top + 136, 0xFF3E4650);
             }
         }
     }
