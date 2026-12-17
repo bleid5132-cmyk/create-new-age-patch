@@ -6,7 +6,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
-/** Create: New Age Stirling Patch - adjustable heat consumption (100..3000 T) for the CNA Stirling Engine. */
+/** Create: New Age Stirling Patch - adjustable heat consumption (100..6000 T) for the CNA Stirling Engine. */
 @Mod(CreateNewAgePatch.MODID)
 public class CreateNewAgePatch {
     public static final String MODID = "createnewagepatch";

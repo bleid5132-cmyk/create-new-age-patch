@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * Client-side slider screen for the Stirling Engine target heat (100..3000 T, step 50).
+ * Client-side slider screen for the Stirling Engine target heat (100..6000 T, step 50).
  * Create / CNA style: steel panel, brass header. Sends {@link SetStirlingHeatPayload} on release / buttons / Done.
  */
 public class StirlingSliderScreen extends Screen {
@@ -23,7 +23,7 @@ public class StirlingSliderScreen extends Screen {
     private static final int STEEL = 0xFFC9D0D8, STEEL_HI = 0xFFE6EBF0, STEEL_DARK = 0xFF7D8793, SEAM = 0xFF4A525C;
     private static final int BRASS = 0xFFD9A94A, BRASS_HI = 0xFFF0CA75, BRASS_DARK = 0xFF9A7128;
     private static final int CRT = 0xFF14201A, CRT_GREEN = 0xFF39FF14;
-    private static final int[] PRESETS = {100, 500, 1000, 2000, 3000};
+    private static final int[] PRESETS = {100, 1000, 2000, 3000, 6000};
 
     private final BlockPos pos;
     private int value;

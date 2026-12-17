@@ -22,7 +22,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Adds a per-engine target heat (100..3000 T, default 100 T) to the Create: New Age Stirling Engine.
+ * Adds a per-engine target heat (100..6000 T, default 100 T) to the Create: New Age Stirling Engine.
  *
  * Vanilla CNA tick (once per second, after averaging heat with neighbours):
  *   heat > 100 -> consume 100 T, speed 32 RPM (full tier)
@@ -30,7 +30,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  *   otherwise  -> speed 0
  * Here the "100" becomes the target heat T and the "50" becomes T/2, so T = 100 is exactly vanilla behaviour.
  * v1.0.1: the generated speed (the "32" / "16" written to gSpeed) scales from 32/16 RPM at 100 T up to
- * 256/128 RPM at 3000 T, and the total stress capacity scales as 1024 * T/100 SU (half at the low tier).
+ * 256/128 RPM at 6000 T, and the total stress capacity scales from 1024 SU at 100 T to exactly 150000 SU at 6000 T.
  */
 @Mixin(value = StirlingEngineBlockEntity.class, remap = false)
 public abstract class StirlingEngineBlockEntityMixin extends GeneratingKineticBlockEntity implements IStirlingHeatControl {
