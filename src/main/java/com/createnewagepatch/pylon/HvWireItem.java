@@ -22,7 +22,7 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 
-/** Dedicated high-voltage wire: right-click any two HV endpoints (pylon tops or HV connectors, max 35 blocks apart). */
+/** Dedicated power-line wire: right-click any two endpoints (pylon tops, forks, or connectors, max 35 blocks apart). */
 public class HvWireItem extends Item {
     private static final String KEY_POS = "PylonStart";
     private static final String KEY_DIM = "PylonDim";
@@ -55,7 +55,7 @@ public class HvWireItem extends Item {
     }
 
     private static boolean isEndpointBlock(Block b) {
-        return b instanceof PylonTopBlock || b instanceof HvConnectorBlock;
+        return b instanceof PylonTopBlock || b instanceof PylonForkBlock || b instanceof HvConnectorBlock;
     }
 
     @Override
@@ -77,7 +77,7 @@ public class HvWireItem extends Item {
         if (level.isClientSide) return InteractionResult.SUCCESS;
         if (!(level.getBlockEntity(pos) instanceof IHvEndpoint here)) return InteractionResult.FAIL;
 
-        // Shift + right-click an HV endpoint with the wire: disconnect all its lines.
+        // Shift + right-click an endpoint with the wire: disconnect all its lines.
         if (player != null && player.isShiftKeyDown()) {
             clear(stack);
             HvConnectorBlock.disconnectLines(level, pos, player);

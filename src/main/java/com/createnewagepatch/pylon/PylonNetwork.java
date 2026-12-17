@@ -12,7 +12,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Tower / HV-network topology helpers shared by pylon bases, sections, forks, tops, and HV connectors. */
+/** Tower / power-line network topology helpers shared by pylon bases, sections, forks, tops, and connectors. */
 public final class PylonNetwork {
     private PylonNetwork() {}
 
@@ -24,7 +24,7 @@ public final class PylonNetwork {
     public static final int MAX_LINES_PER_TOP = 8;
 
     private static long topologyVersion;
-    /** Re-entrancy guard: while a pylon network is pushing energy out, no HV node accepts energy (prevents ping-pong loops). */
+    /** Re-entrancy guard: while a pylon network is pushing energy out, no node accepts energy (prevents ping-pong loops). */
     static boolean distributing;
 
     public static void bump() {
@@ -44,15 +44,16 @@ public final class PylonNetwork {
                 || b instanceof PylonTopBlock;
     }
 
-    /** True for any block that participates in HV network balancing directly (towers + HV connectors). */
+    /** True for any block that participates in power-line network balancing directly (towers + connectors). */
     public static boolean isHvBlock(BlockState state) {
         return isPylon(state) || state.getBlock() instanceof HvConnectorBlock;
     }
 
-    /** Connected structural summary of a single pylon tower (supports forked multi-top towers). */
+    /** Connected structural summary of a single pylon tower (supports forked multi-top towers and fork wire endpoints). */
     public record TowerInfo(
             List<BlockPos> bases,
             List<BlockPos> tops,
+            List<BlockPos> forks,
             int minY,
             int maxY,
             int blockCount
@@ -86,9 +87,10 @@ public final class PylonNetwork {
     public static TowerInfo inspectTower(Level level, BlockPos start) {
         List<BlockPos> bases = new ArrayList<>();
         List<BlockPos> tops = new ArrayList<>();
-        if (!level.isLoaded(start)) return new TowerInfo(bases, tops, start.getY(), start.getY(), 0);
+        List<BlockPos> forks = new ArrayList<>();
+        if (!level.isLoaded(start)) return new TowerInfo(bases, tops, forks, start.getY(), start.getY(), 0);
         BlockState startState = level.getBlockState(start);
-        if (!isPylon(startState)) return new TowerInfo(bases, tops, start.getY(), start.getY(), 0);
+        if (!isPylon(startState)) return new TowerInfo(bases, tops, forks, start.getY(), start.getY(), 0);
 
         Set<BlockPos> seen = new HashSet<>();
         ArrayDeque<BlockPos> queue = new ArrayDeque<>();
@@ -110,6 +112,7 @@ public final class PylonNetwork {
             Block b = state.getBlock();
             if (b instanceof PylonBaseBlock) bases.add(cur);
             else if (b instanceof PylonTopBlock) tops.add(cur);
+            else if (b instanceof PylonForkBlock) forks.add(cur);
 
             // Vertical connections: up (unless top) and down (unless base)
             if (!(b instanceof PylonTopBlock)) {
@@ -161,7 +164,7 @@ public final class PylonNetwork {
                 }
             }
         }
-        return new TowerInfo(bases, tops, minY, maxY, count);
+        return new TowerInfo(bases, tops, forks, minY, maxY, count);
     }
 
     /** Returns any top connected to the tower containing {@code pos}, or null. */
@@ -198,18 +201,18 @@ public final class PylonNetwork {
         return null;
     }
 
-    /** Summary of all reachable HV energy nodes and endpoints in a connected HV network. */
+    /** Summary of all reachable energy nodes and endpoints in a connected power-line network. */
     public record NetworkSnapshot(
             List<BlockPos> nodePositions,
             int endpointCount
     ) {}
 
     /**
-     * Unified BFS over the HV wire network starting from one or more seed endpoints (pylon tops and/or HV connectors)
-     * and optional seed tower bases. Traverses:
-     * - HV wires between any {@link IHvEndpoint}s (pylon_top <-> pylon_top, hv_connector <-> pylon_top, hv_connector <-> hv_connector)
-     * - Forked/multi-top towers (all tops and bases sharing a tower structure)
-     * - HV connectors mounted directly on a pylon base (or any pylon block of a tower)
+     * Unified BFS over the power-line network starting from one or more seed endpoints (pylon tops, forks, and/or
+     * connectors) and optional seed tower bases. Traverses:
+     * - Wires between any {@link IHvEndpoint}s (pylon_top, pylon_fork, hv_connector in any combination)
+     * - Forked/multi-top towers (all tops, forks, and bases sharing a tower structure)
+     * - Connectors mounted directly on a pylon base (or any pylon block of a tower)
      */
     public static NetworkSnapshot collectNetwork(Level level, List<BlockPos> seedEndpoints, @Nullable BlockPos seedBase) {
         List<BlockPos> nodes = new ArrayList<>();
@@ -247,15 +250,21 @@ public final class PylonNetwork {
                         enqueueBaseTower(level, base.getBlockPos(), d, nodes, seenNodes, seenEndpoints, visitedBases, queue, depth);
                     }
                 }
-            } else if (ep instanceof PylonTopBlockEntity) {
+            } else if (ep instanceof PylonTopBlockEntity || ep instanceof PylonForkBlockEntity) {
                 TowerInfo tower = inspectTower(level, epPos);
                 for (BlockPos bp : tower.bases()) {
                     enqueueBaseTower(level, bp, d, nodes, seenNodes, seenEndpoints, visitedBases, queue, depth);
                 }
-                // Also traverse all sibling tops on the same forked tower
+                // Also traverse all sibling tops and forks on the same tower
                 for (BlockPos siblingTop : tower.tops()) {
                     if (seenEndpoints.add(siblingTop)) {
                         queue.add(siblingTop);
+                        depth.add(d);
+                    }
+                }
+                for (BlockPos siblingFork : tower.forks()) {
+                    if (seenEndpoints.add(siblingFork)) {
+                        queue.add(siblingFork);
                         depth.add(d);
                     }
                 }
@@ -275,13 +284,16 @@ public final class PylonNetwork {
         return new NetworkSnapshot(nodes, endpointsVisited);
     }
 
-    /** Returns true if any HV energy node in the network connected to {@code endpointPos} is actively transferring FE. */
-    public static boolean isEndpointNetworkActive(Level level, BlockPos endpointPos) {
-        NetworkSnapshot snap = collectNetwork(level, List.of(endpointPos), null);
-        for (BlockPos np : snap.nodePositions()) {
+    /**
+     * Pure live per-tick flow check: true iff ANY energy node in {@code nodePositions} moved real FE on the
+     * current server tick. Zero timers or hysteresis.
+     */
+    public static boolean isNetworkFlowing(Level level, List<BlockPos> nodePositions, long currentGameTime) {
+        for (BlockPos np : nodePositions) {
             if (!level.isLoaded(np)) continue;
-            if (level.getBlockEntity(np) instanceof PylonBaseBlockEntity b && b.isActivelyTransferring()) return true;
-            if (level.getBlockEntity(np) instanceof HvConnectorBlockEntity c && c.isActivelyTransferring()) return true;
+            if (level.getBlockEntity(np) instanceof IHvEnergyNode node && node.flowedThisTick(currentGameTime)) {
+                return true;
+            }
         }
         return false;
     }
@@ -294,7 +306,7 @@ public final class PylonNetwork {
         if (seenNodes.add(basePos)) nodes.add(basePos);
         if (!level.isLoaded(basePos)) return;
 
-        // Enqueue all tops belonging to this tower (handles single-top and forked multi-top towers)
+        // Enqueue all tops and forks belonging to this tower (handles single-top and forked multi-top towers)
         TowerInfo tower = inspectTower(level, basePos);
         for (BlockPos bp : tower.bases()) {
             if (seenNodes.add(bp)) nodes.add(bp);
@@ -305,8 +317,14 @@ public final class PylonNetwork {
                 depth.add(d);
             }
         }
+        for (BlockPos fp : tower.forks()) {
+            if (seenEndpoints.add(fp)) {
+                queue.add(fp);
+                depth.add(d);
+            }
+        }
 
-        // Enqueue any HV connectors mounted directly on this base
+        // Enqueue any connectors mounted directly on this base
         for (Direction dir : Direction.values()) {
             BlockPos np = basePos.relative(dir);
             if (!level.isLoaded(np)) continue;

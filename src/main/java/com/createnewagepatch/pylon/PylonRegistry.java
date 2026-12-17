@@ -24,7 +24,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** Registration of the high-voltage power line (LEP) blocks, items, block entities, creative tab and capabilities. */
+/** Registration of the power line (LEP) blocks, items, block entities, creative tab and capabilities. */
 public final class PylonRegistry {
     private PylonRegistry() {}
 
@@ -80,6 +80,9 @@ public final class PylonRegistry {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PylonTopBlockEntity>> PYLON_TOP_BE =
             BLOCK_ENTITIES.register("pylon_top", () -> BlockEntityType.Builder.of(PylonTopBlockEntity::new, PYLON_TOP.get()).build(null));
     @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PylonForkBlockEntity>> PYLON_FORK_BE =
+            BLOCK_ENTITIES.register("pylon_fork", () -> BlockEntityType.Builder.of(PylonForkBlockEntity::new, PYLON_FORK.get()).build(null));
+    @SuppressWarnings("DataFlowIssue")
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<HvConnectorBlockEntity>> HV_CONNECTOR_BE =
             BLOCK_ENTITIES.register("hv_connector", () -> BlockEntityType.Builder.of(HvConnectorBlockEntity::new, HV_CONNECTOR.get()).build(null));
 
@@ -111,9 +114,9 @@ public final class PylonRegistry {
     }
 
     private static void registerCapabilities(RegisterCapabilitiesEvent event) {
-        // NeoForge FE capability: Create: New Age connectors, accumulators, FE cables and machines all plug in here.
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, PYLON_BASE_BE.get(), PylonBaseBlockEntity::getEnergyHandler);
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, PYLON_TOP_BE.get(), PylonTopBlockEntity::getEnergyHandler);
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, PYLON_FORK_BE.get(), PylonForkBlockEntity::getEnergyHandler);
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, HV_CONNECTOR_BE.get(), HvConnectorBlockEntity::getEnergyHandler);
     }
 }

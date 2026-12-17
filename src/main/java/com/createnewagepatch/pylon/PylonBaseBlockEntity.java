@@ -24,9 +24,9 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 
 /**
- * Energy entry/exit point of a power pylon. Energy received here (from Create: New Age connectors, HV connectors,
- * generators, FE cables, ...) is balanced over the whole HV network (pylon bases and HV connectors, including
- * multi-top forked towers) and pushed into adjacent FE receivers.
+ * Energy entry/exit point of a power pylon. Energy received here (from Create: New Age connectors, power line
+ * connectors, generators, FE cables, ...) is balanced over the whole connected network (pylon bases and connectors,
+ * including multi-top and forked towers) and pushed into adjacent FE receivers.
  */
 public class PylonBaseBlockEntity extends BlockEntity implements IHvEnergyNode, IHaveGoggleInformation {
     public static final int CAPACITY = 100_000;
@@ -37,6 +37,7 @@ public class PylonBaseBlockEntity extends BlockEntity implements IHvEnergyNode, 
     private int energy;
     private final long[] lastInputTick = new long[6];
     private final IEnergyStorage[] handlers = new IEnergyStorage[7];
+    private long lastMovedGameTime = Long.MIN_VALUE / 4;
 
     private final List<BlockPos> networkNodes = new ArrayList<>();
     private long seenTopology = -1;
@@ -74,8 +75,13 @@ public class PylonBaseBlockEntity extends BlockEntity implements IHvEnergyNode, 
         return networkThroughput;
     }
 
-    public boolean isActivelyTransferring() {
-        return avgInput > 0 || avgOutput > 0 || networkThroughput > 0 || inputAccum > 0 || outputAccum > 0;
+    private void markMoved() {
+        if (level != null) lastMovedGameTime = level.getGameTime();
+    }
+
+    @Override
+    public boolean flowedThisTick(long currentGameTime) {
+        return currentGameTime - lastMovedGameTime <= 1L;
     }
 
     @Override
@@ -105,6 +111,7 @@ public class PylonBaseBlockEntity extends BlockEntity implements IHvEnergyNode, 
         if (!simulate) {
             energy += accepted;
             inputAccum += accepted;
+            markMoved();
             if (side != null && level != null) lastInputTick[side.get3DDataValue()] = level.getGameTime();
             setChanged();
         }
@@ -117,6 +124,7 @@ public class PylonBaseBlockEntity extends BlockEntity implements IHvEnergyNode, 
         if (extracted > 0 && !simulate) {
             energy -= extracted;
             outputAccum += extracted;
+            markMoved();
             setChanged();
         }
         return extracted;
@@ -164,13 +172,14 @@ public class PylonBaseBlockEntity extends BlockEntity implements IHvEnergyNode, 
     public void serverTick() {
         if (level == null) return;
         tickCounter++;
-        if (seenTopology != PylonNetwork.version() || tickCounter % 20 == 0) refreshNetwork();
+        if (seenTopology != PylonNetwork.version()) refreshNetwork();
         distribute();
         if (tickCounter % 20 == 0) {
             avgInput = inputAccum / 20;
             avgOutput = outputAccum / 20;
             inputAccum = 0;
             outputAccum = 0;
+            refreshNetwork();
             int hash = Objects.hash(energy / 250, avgInput, avgOutput, networkThroughput, towerHeight, lineCount, networkTowers, topCount, topLinked);
             if (hash != lastSyncHash) {
                 lastSyncHash = hash;
@@ -187,12 +196,17 @@ public class PylonBaseBlockEntity extends BlockEntity implements IHvEnergyNode, 
         PylonNetwork.TowerInfo tower = PylonNetwork.inspectTower(level, worldPosition);
         towerHeight = Math.max(1, tower.height());
         topCount = tower.tops().size();
-        topLinked = topCount > 0;
+        topLinked = topCount > 0 || !tower.forks().isEmpty();
 
         int lines = 0;
         for (BlockPos tp : tower.tops()) {
             if (level.isLoaded(tp) && level.getBlockEntity(tp) instanceof PylonTopBlockEntity top) {
                 lines += top.getConnections().size();
+            }
+        }
+        for (BlockPos fp : tower.forks()) {
+            if (level.isLoaded(fp) && level.getBlockEntity(fp) instanceof PylonForkBlockEntity fork) {
+                lines += fork.getConnections().size();
             }
         }
         for (Direction d : Direction.values()) {
@@ -230,13 +244,14 @@ public class PylonBaseBlockEntity extends BlockEntity implements IHvEnergyNode, 
             }
             if (sent > 0) {
                 energy -= Math.min(sent, energy);
+                markMoved();
                 setChanged();
             }
         }
         balanceNetwork();
     }
 
-    /** All HV nodes reachable from this base: over the HV wire network, directly attached HV connectors, plus touching towers. */
+    /** All energy nodes reachable from this base: over the wire network, directly attached connectors, plus touching towers. */
     private List<IHvEnergyNode> collectLinkedNodes() {
         List<IHvEnergyNode> out = new ArrayList<>();
         if (level == null) return out;
@@ -284,17 +299,19 @@ public class PylonBaseBlockEntity extends BlockEntity implements IHvEnergyNode, 
         }
         if (sent > 0) {
             outputAccum += sent;
+            markMoved();
             setChanged();
         }
     }
 
-    /** Receives FE delivered through the pylon network (sections, forks, tops, HV wires, HV connectors or touching pylons). */
+    /** Receives FE delivered through the pylon network (sections, forks, tops, wires, connectors or touching pylons). */
     @Override
     public int acceptFromNetwork(int amount) {
         int accepted = Math.min(Math.max(0, amount), CAPACITY - energy);
         if (accepted <= 0) return 0;
         energy += accepted;
         inputAccum += accepted;
+        markMoved();
         setChanged();
         return accepted;
     }
@@ -387,7 +404,7 @@ public class PylonBaseBlockEntity extends BlockEntity implements IHvEnergyNode, 
             PylonNetwork.TowerInfo info = PylonNetwork.inspectTower(level, worldPosition);
             height = Math.max(1, info.height());
             tops = info.tops().size();
-            linked = tops > 0;
+            linked = tops > 0 || !info.forks().isEmpty();
         }
         tooltip.add(line("createnewagepatch.goggles.pylon.height", height));
         if (linked && tops > 1) {

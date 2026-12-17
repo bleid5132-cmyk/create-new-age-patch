@@ -21,7 +21,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 
-/** Stores the HV lines of a pylon top (bidirectional links to other tops or HV connectors) and forwards FE to its base. */
+/** Stores the power lines of a pylon top (bidirectional links to tops, forks, or connectors) and forwards FE to its base. */
 public class PylonTopBlockEntity extends BlockEntity implements IHvEndpoint, IHaveGoggleInformation {
     /** Horizontal distance of each insulator from the tower axis, in blocks. */
     public static final double ARM_OFFSET = 1.0;
@@ -29,11 +29,10 @@ public class PylonTopBlockEntity extends BlockEntity implements IHvEndpoint, IHa
     public static final double ATTACH_Y = 4.25 / 16.0;
 
     private final List<BlockPos> connections = new ArrayList<>();
+    private final List<BlockPos> networkNodes = new ArrayList<>();
+    private long seenTopology = -1;
     private int tickCounter;
     private boolean energized;
-    /** Anti-flicker hysteresis: keep "energized" for this many ticks after the last tick with energy flow. */
-    private static final int ENERGIZED_HOLD_TICKS = 40;
-    private long lastFlowTick = Long.MIN_VALUE / 4;
 
     private final IEnergyStorage energyHandler = new IEnergyStorage() {
         @Nullable
@@ -115,7 +114,7 @@ public class PylonTopBlockEntity extends BlockEntity implements IHvEndpoint, IHa
         return removed;
     }
 
-    /** Removes all lines and the reverse links on any remote HV endpoint (top or connector). Returns the number of removed lines. */
+    /** Removes all lines and the reverse links on any remote endpoint (top, fork, or connector). Returns the number of removed lines. */
     @Override
     public int disconnectAll() {
         int n = connections.size();
@@ -147,7 +146,7 @@ public class PylonTopBlockEntity extends BlockEntity implements IHvEndpoint, IHa
         if (level != null && !level.isClientSide) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_ALL);
     }
 
-    /** Periodically drops broken links and syncs energized state (for hum sound & wire sparks) to clients. */
+    /** Periodically drops broken links and syncs live per-tick FE flow state (for hum & wire glow) to clients. */
     public void serverTick() {
         if (level == null) return;
         tickCounter++;
@@ -162,25 +161,17 @@ public class PylonTopBlockEntity extends BlockEntity implements IHvEndpoint, IHa
             }
             if (any) changed();
         }
-        // Sample flow every tick; stay energized for ENERGIZED_HOLD_TICKS after the last flow so minor FE jitter
-        // never makes the hum / wire glow flicker. Turns off cleanly ~2 s after flow really stops.
-        {
-            boolean flowing = false;
+        if (seenTopology != PylonNetwork.version() || tickCounter % 40 == 0) {
+            seenTopology = PylonNetwork.version();
+            networkNodes.clear();
             if (!connections.isEmpty()) {
-                PylonBaseBlockEntity base = PylonNetwork.baseOf(level, worldPosition);
-                if (base != null) {
-                    flowing = base.isActivelyTransferring();
-                } else {
-                    flowing = PylonNetwork.isEndpointNetworkActive(level, worldPosition);
-                }
+                networkNodes.addAll(PylonNetwork.collectNetwork(level, List.of(worldPosition), null).nodePositions());
             }
-            long gameTime = level.getGameTime();
-            if (flowing) lastFlowTick = gameTime;
-            boolean now = !connections.isEmpty() && (flowing || gameTime - lastFlowTick <= ENERGIZED_HOLD_TICKS);
-            if (now != energized) {
-                energized = now;
-                level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
-            }
+        }
+        boolean now = !connections.isEmpty() && PylonNetwork.isNetworkFlowing(level, networkNodes, level.getGameTime());
+        if (now != energized) {
+            energized = now;
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
         }
     }
 

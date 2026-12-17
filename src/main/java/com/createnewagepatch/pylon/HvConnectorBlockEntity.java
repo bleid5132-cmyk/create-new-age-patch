@@ -24,19 +24,20 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 
 /**
- * High-voltage connector block entity: acts as both an HV wire endpoint ({@link IHvEndpoint}) and an FE buffer node
+ * Power line connector block entity: acts as both a wire endpoint ({@link IHvEndpoint}) and an FE buffer node
  * ({@link IHvEnergyNode}). Exchanges FE bidirectionally with the block it is mounted on and balances with the whole
- * connected HV network (pylon bases and other HV connectors).
+ * connected power-line network (pylon bases and other connectors).
  */
 public class HvConnectorBlockEntity extends BlockEntity implements IHvEndpoint, IHvEnergyNode, IHaveGoggleInformation {
     public static final int CAPACITY = PylonBaseBlockEntity.CAPACITY;
     public static final int MAX_TRANSFER = PylonBaseBlockEntity.MAX_TRANSFER;
     private static final int INPUT_MEMORY_TICKS = 20;
-    /** Distance from block center along FACING to the copper wire clamp tip. */
-    private static final double TIP_OFFSET = 6.25 / 16.0;
+    /** Distance from block center along FACING to the copper wire clamp tip (matches model y=14.375/16). */
+    private static final double TIP_OFFSET = 6.375 / 16.0;
 
     private int energy;
     private long lastInputTick = Long.MIN_VALUE / 4;
+    private long lastMovedGameTime = Long.MIN_VALUE / 4;
     private final List<BlockPos> connections = new ArrayList<>();
     private final List<BlockPos> networkNodes = new ArrayList<>();
     private long seenTopology = -1;
@@ -45,15 +46,12 @@ public class HvConnectorBlockEntity extends BlockEntity implements IHvEndpoint, 
     private int outputAccum;
     private int lastSyncHash;
 
-    // synced for goggles
+    // synced for goggles and client effects
     private int avgInput;
     private int avgOutput;
     private int networkThroughput;
     private int networkNodeCount = 1;
     private boolean energized;
-    /** Anti-flicker hysteresis: keep "energized" for this many ticks after the last tick with energy flow. */
-    private static final int ENERGIZED_HOLD_TICKS = 40;
-    private long lastFlowTick = Long.MIN_VALUE / 4;
 
     private final IEnergyStorage energyHandler = new IEnergyStorage() {
         @Override
@@ -107,6 +105,15 @@ public class HvConnectorBlockEntity extends BlockEntity implements IHvEndpoint, 
         return energyHandler;
     }
 
+    private void markMoved() {
+        if (level != null) lastMovedGameTime = level.getGameTime();
+    }
+
+    @Override
+    public boolean flowedThisTick(long currentGameTime) {
+        return currentGameTime - lastMovedGameTime <= 1L;
+    }
+
     int receive(int max, boolean simulate) {
         if (PylonNetwork.distributing || max <= 0) return 0;
         int accepted = Math.min(Math.min(max, MAX_TRANSFER), CAPACITY - energy);
@@ -114,6 +121,7 @@ public class HvConnectorBlockEntity extends BlockEntity implements IHvEndpoint, 
         if (!simulate) {
             energy += accepted;
             inputAccum += accepted;
+            markMoved();
             if (level != null) lastInputTick = level.getGameTime();
             setChanged();
         }
@@ -126,6 +134,7 @@ public class HvConnectorBlockEntity extends BlockEntity implements IHvEndpoint, 
         if (extracted > 0 && !simulate) {
             energy -= extracted;
             outputAccum += extracted;
+            markMoved();
             setChanged();
         }
         return extracted;
@@ -175,10 +184,6 @@ public class HvConnectorBlockEntity extends BlockEntity implements IHvEndpoint, 
         connections.clear();
         linksChanged();
         return n;
-    }
-
-    public boolean isActivelyTransferring() {
-        return avgInput > 0 || avgOutput > 0 || networkThroughput > 0 || inputAccum > 0 || outputAccum > 0;
     }
 
     @Override
@@ -231,6 +236,7 @@ public class HvConnectorBlockEntity extends BlockEntity implements IHvEndpoint, 
         if (accepted <= 0) return 0;
         energy += accepted;
         inputAccum += accepted;
+        markMoved();
         setChanged();
         return accepted;
     }
@@ -241,23 +247,22 @@ public class HvConnectorBlockEntity extends BlockEntity implements IHvEndpoint, 
         if (level == null) return;
         tickCounter++;
         if (tickCounter % 40 == 0 && !connections.isEmpty()) pruneBrokenLinks();
-        if (seenTopology != PylonNetwork.version() || tickCounter % 20 == 0) refreshNetwork();
+        if (seenTopology != PylonNetwork.version()) refreshNetwork();
         distribute();
-        {
-            boolean flowing = !connections.isEmpty() && isActivelyTransferring();
-            long gameTime = level.getGameTime();
-            if (flowing) lastFlowTick = gameTime;
-            boolean now = !connections.isEmpty() && (flowing || gameTime - lastFlowTick <= ENERGIZED_HOLD_TICKS);
-            if (now != energized) {
-                energized = now;
-                level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
-            }
+
+        // Live per-tick FE flow check across the entire connected network (no timeout or hysteresis).
+        boolean now = !connections.isEmpty() && PylonNetwork.isNetworkFlowing(level, networkNodes, level.getGameTime());
+        if (now != energized) {
+            energized = now;
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
         }
+
         if (tickCounter % 20 == 0) {
             avgInput = inputAccum / 20;
             avgOutput = outputAccum / 20;
             inputAccum = 0;
             outputAccum = 0;
+            refreshNetwork();
             int hash = Objects.hash(energy / 250, avgInput, avgOutput, networkThroughput, networkNodeCount, connections.size(), energized);
             if (hash != lastSyncHash) {
                 lastSyncHash = hash;
@@ -316,11 +321,12 @@ public class HvConnectorBlockEntity extends BlockEntity implements IHvEndpoint, 
                 if (sent > 0) {
                     energy -= Math.min(sent, energy);
                     outputAccum += sent;
+                    markMoved();
                     setChanged();
                 }
             }
         }
-        // 2) Balance FE across all connected HV nodes (pylon bases + other HV connectors + directly attached pylon base).
+        // 2) Balance FE across all connected energy nodes (pylon bases + other connectors + directly attached pylon base).
         balanceNetwork();
     }
 
@@ -365,6 +371,7 @@ public class HvConnectorBlockEntity extends BlockEntity implements IHvEndpoint, 
         }
         if (sent > 0) {
             outputAccum += sent;
+            markMoved();
             setChanged();
         }
     }

@@ -31,36 +31,42 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Dedicated HV power-line connector in Create style: mounts on any face of an accumulator, pylon base, or FE machine
- * and links directly via {@link HvWireItem} to pylon tops and other HV connectors with bidirectional FE transfer.
+ * Dedicated power-line connector in Create style: mounts flush on any face of a pylon base, accumulator, or FE machine
+ * and links directly via {@link HvWireItem} to pylon tops, forks, and other connectors with bidirectional FE transfer.
  */
 public class HvConnectorBlock extends Block implements EntityBlock, IWrenchable {
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
 
     private static final VoxelShape SHAPE_UP = Shapes.or(
-            Block.box(3, 0, 3, 13, 2.5, 13),
-            Block.box(4.5, 2.5, 4.5, 11.5, 12.5, 11.5),
-            Block.box(6, 12.5, 6, 10, 15.25, 10));
+            Block.box(1, 0, 1, 15, 1.25, 15),
+            Block.box(2, 1.25, 2, 14, 4.75, 14),
+            Block.box(4.5, 4.75, 4.5, 11.5, 12.75, 11.5),
+            Block.box(6, 12.75, 6, 10, 15.25, 10));
     private static final VoxelShape SHAPE_DOWN = Shapes.or(
-            Block.box(3, 13.5, 3, 13, 16, 13),
-            Block.box(4.5, 3.5, 4.5, 11.5, 13.5, 11.5),
-            Block.box(6, 0.75, 6, 10, 3.5, 10));
+            Block.box(1, 14.75, 1, 15, 16, 15),
+            Block.box(2, 11.25, 2, 14, 14.75, 14),
+            Block.box(4.5, 3.25, 4.5, 11.5, 11.25, 11.5),
+            Block.box(6, 0.75, 6, 10, 3.25, 10));
     private static final VoxelShape SHAPE_NORTH = Shapes.or(
-            Block.box(3, 3, 13.5, 13, 13, 16),
-            Block.box(4.5, 4.5, 3.5, 11.5, 11.5, 13.5),
-            Block.box(6, 6, 0.75, 10, 10, 3.5));
+            Block.box(1, 1, 14.75, 15, 15, 16),
+            Block.box(2, 2, 11.25, 14, 14, 14.75),
+            Block.box(4.5, 4.5, 3.25, 11.5, 11.5, 11.25),
+            Block.box(6, 6, 0.75, 10, 10, 3.25));
     private static final VoxelShape SHAPE_SOUTH = Shapes.or(
-            Block.box(3, 3, 0, 13, 13, 2.5),
-            Block.box(4.5, 4.5, 2.5, 11.5, 11.5, 12.5),
-            Block.box(6, 6, 12.5, 10, 10, 15.25));
+            Block.box(1, 1, 0, 15, 15, 1.25),
+            Block.box(2, 2, 1.25, 14, 14, 4.75),
+            Block.box(4.5, 4.5, 4.75, 11.5, 11.5, 12.75),
+            Block.box(6, 6, 12.75, 10, 10, 15.25));
     private static final VoxelShape SHAPE_EAST = Shapes.or(
-            Block.box(0, 3, 3, 2.5, 13, 13),
-            Block.box(2.5, 4.5, 4.5, 12.5, 11.5, 11.5),
-            Block.box(12.5, 6, 6, 15.25, 10, 10));
+            Block.box(0, 1, 1, 1.25, 15, 15),
+            Block.box(1.25, 2, 2, 4.75, 14, 14),
+            Block.box(4.75, 4.5, 4.5, 12.75, 11.5, 11.5),
+            Block.box(12.75, 6, 6, 15.25, 10, 10));
     private static final VoxelShape SHAPE_WEST = Shapes.or(
-            Block.box(13.5, 3, 3, 16, 13, 13),
-            Block.box(3.5, 4.5, 4.5, 13.5, 11.5, 11.5),
-            Block.box(0.75, 6, 6, 3.5, 10, 10));
+            Block.box(14.75, 1, 1, 16, 15, 15),
+            Block.box(11.25, 2, 2, 14.75, 14, 14),
+            Block.box(3.25, 4.5, 4.5, 11.25, 11.5, 11.5),
+            Block.box(0.75, 6, 6, 3.25, 10, 10));
 
     public HvConnectorBlock(Properties properties) {
         super(properties);

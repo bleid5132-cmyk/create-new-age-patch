@@ -357,35 +357,48 @@ def model_fork():
 
 
 def model_hv_connector():
-    """Create-style high-voltage connector (default FACING=UP): dark steel flange, brass collar, porcelain insulator, copper clamp."""
+    """Create-style power-line connector (default FACING=UP): flush steel mounting flange matching pylon_base
+    ([1..15] base skirt + [2..14] steel collar + corner gussets + brass terminal lugs + copper busbar collar)
+    transitioning smoothly into a ribbed porcelain insulator and copper wire clamp tip."""
     S, D, B, I, C = "#steel", "#dark", "#brass", "#insulator", "#copper"
     els = [
-        # Dark steel mounting flange on y=0..2
-        cube([3, 0, 3], [13, 2, 13], D),
-        # Four brass corner mounting bolts
-        cube([3.25, 2, 3.25], [4.75, 2.75, 4.75], B),
-        cube([11.25, 2, 3.25], [12.75, 2.75, 4.75], B),
-        cube([3.25, 2, 11.25], [4.75, 2.75, 12.75], B),
-        cube([11.25, 2, 11.25], [12.75, 2.75, 12.75], B),
-        # Steel neck + brass retaining ring
-        cube([5, 2, 5], [11, 4, 11], S),
-        cube([4.5, 4, 4.5], [11.5, 5.5, 11.5], B),
-        # Ribbed porcelain HV insulator stack
-        cube([4.5, 5.5, 4.5], [11.5, 6.75, 11.5], I),
-        cube([5.5, 6.75, 5.5], [10.5, 7.75, 10.5], I),
-        cube([4.5, 7.75, 4.5], [11.5, 9.0, 11.5], I),
-        cube([5.5, 9.0, 5.5], [10.5, 10.0, 10.5], I),
-        cube([4.5, 10.0, 4.5], [11.5, 11.25, 11.5], I),
-        # Upper brass cap + copper HV wire clamp tip
-        cube([5.5, 11.25, 5.5], [10.5, 12.5, 10.5], B),
-        cube([6.5, 12.5, 6.5], [9.5, 15.0, 9.5], C),
-        cube([6.0, 13.5, 7.0], [10.0, 14.75, 9.0], B),
+        # Flush outer mounting skirt [1..15] matching pylon_base_side/top rim so side-mounted connectors sit seamlessly
+        cube([1, 0, 1], [15, 1.25, 15], "#base_side", up="#base_top", down="#base_top"),
+        # Primary 12x12 steel flange [2..14] matching pylon_base top flange and pylon_section width pixel-for-pixel
+        cube([2, 1.25, 2], [14, 2.5, 14], S, up="#base_top", down="#base_top"),
+        # Stepped dark-steel housing [3..13] echoing pylon_base's dark core
+        cube([3, 2.5, 3], [13, 3.75, 13], D),
+        # Four steel corner gusset ribs echoing pylon_base's stepped corner legs
+        cube([2.25, 2.5, 2.25], [4.25, 4.0, 4.25], S),
+        cube([11.75, 2.5, 2.25], [13.75, 4.0, 4.25], S),
+        cube([2.25, 2.5, 11.75], [4.25, 4.0, 13.75], S),
+        cube([11.75, 2.5, 11.75], [13.75, 4.0, 13.75], S),
+        # Four brass side terminal lugs echoing pylon_base's [6.5..9.5] brass lugs
+        cube([6.5, 1.75, 1.75], [9.5, 3.5, 3.0], B),
+        cube([6.5, 1.75, 13.0], [9.5, 3.5, 14.25], B),
+        cube([1.75, 1.75, 6.5], [3.0, 3.5, 9.5], B),
+        cube([13.0, 1.75, 6.5], [14.25, 3.5, 9.5], B),
+        # Copper busbar collar echoing pylon_base's copper band + brass retaining ring
+        cube([4.25, 3.75, 4.25], [11.75, 4.75, 11.75], C),
+        cube([4.5, 4.75, 4.5], [11.5, 6.0, 11.5], B),
+        # Ribbed porcelain insulator stack (5 alternating ribs, matching pylon_top & pylon_fork)
+        cube([4.5, 6.0, 4.5], [11.5, 7.25, 11.5], I),
+        cube([5.5, 7.25, 5.5], [10.5, 8.25, 10.5], I),
+        cube([4.5, 8.25, 4.5], [11.5, 9.5, 11.5], I),
+        cube([5.5, 9.5, 5.5], [10.5, 10.5, 10.5], I),
+        cube([4.5, 10.5, 4.5], [11.5, 11.75, 11.5], I),
+        # Upper brass cap + copper wire clamp tip (anchor center at y = 14.375)
+        cube([5.5, 11.75, 5.5], [10.5, 12.75, 10.5], B),
+        cube([6.5, 12.75, 6.5], [9.5, 15.25, 9.5], C),
+        cube([6.0, 13.75, 7.0], [10.0, 15.0, 9.0], B),
     ]
     return {
         "parent": "block/block",
         "render_type": "minecraft:cutout",
         "textures": {
-            "particle": MOD + ":block/pylon_steel_dark",
+            "particle": MOD + ":block/pylon_base_side",
+            "base_side": MOD + ":block/pylon_base_side",
+            "base_top": MOD + ":block/pylon_base_top",
             "steel": MOD + ":block/pylon_steel",
             "dark": MOD + ":block/pylon_steel_dark",
             "brass": MOD + ":block/pylon_brass",
@@ -394,7 +407,7 @@ def model_hv_connector():
         },
         "elements": els,
         "display": {
-            "gui": {"rotation": [30, 225, 0], "translation": [0, 0.5, 0], "scale": [0.7, 0.7, 0.7]},
+            "gui": {"rotation": [30, 225, 0], "translation": [0, 0.5, 0], "scale": [0.68, 0.68, 0.68]},
         },
     }
 
@@ -569,24 +582,25 @@ LANG = {
         "block.createnewagepatch.pylon_section": "Power Pylon Section",
         "block.createnewagepatch.pylon_fork": "Pylon Fork Section",
         "block.createnewagepatch.pylon_top": "Power Pylon Top",
-        "block.createnewagepatch.hv_connector": "High-Voltage Connector",
-        "item.createnewagepatch.hv_wire": "High-Voltage Power Wire",
-        "createnewagepatch.hv_wire.tooltip": "Right-click two Pylon Tops or HV Connectors (max %s blocks apart)",
+        "block.createnewagepatch.hv_connector": "Power Line Connector",
+        "item.createnewagepatch.hv_wire": "Power Line Wire",
+        "createnewagepatch.hv_wire.tooltip": "Right-click two Pylon Tops, Fork Sections, or Power Line Connectors (max %s blocks apart)",
         "createnewagepatch.hv_wire.tooltip_selected": "First point: %s, %s, %s",
-        "createnewagepatch.hv_wire.first": "First HV point selected at %s, %s, %s",
-        "createnewagepatch.hv_wire.first_missing": "The first HV point no longer exists",
-        "createnewagepatch.hv_wire.other_dimension": "The first HV point is in another dimension",
-        "createnewagepatch.hv_wire.same": "Select a different HV point",
+        "createnewagepatch.hv_wire.first": "First connection point selected at %s, %s, %s",
+        "createnewagepatch.hv_wire.first_missing": "The first connection point no longer exists",
+        "createnewagepatch.hv_wire.other_dimension": "The first connection point is in another dimension",
+        "createnewagepatch.hv_wire.same": "Select a different connection point",
         "createnewagepatch.hv_wire.too_far": "Too far: %s / %s blocks",
         "createnewagepatch.hv_wire.already": "These points are already connected",
-        "createnewagepatch.hv_wire.full": "An HV endpoint can hold at most %s lines",
+        "createnewagepatch.hv_wire.full": "A connection point can hold at most %s lines",
         "createnewagepatch.hv_wire.connected": "Power line connected (%s blocks)",
-        "createnewagepatch.hv_wire.cleared": "HV wire selection cleared",
+        "createnewagepatch.hv_wire.cleared": "Wire selection cleared",
         "createnewagepatch.hv_wire.disconnected": "Disconnected %s power line(s)",
         "createnewagepatch.hv_wire.no_lines": "No power lines connected here",
         "createnewagepatch.goggles.pylon_base.header": "Power Pylon Base:",
         "createnewagepatch.goggles.pylon_top.header": "Power Pylon Top:",
-        "createnewagepatch.goggles.hv_connector.header": "High-Voltage Connector:",
+        "createnewagepatch.goggles.pylon_fork.header": "Pylon Fork Section:",
+        "createnewagepatch.goggles.hv_connector.header": "Power Line Connector:",
         "createnewagepatch.goggles.hv_connector.nodes": "Network nodes: %s",
         "createnewagepatch.goggles.pylon.height": "Tower height: %s blocks",
         "createnewagepatch.goggles.pylon.top_linked": "Linked to a pylon top",
@@ -594,8 +608,8 @@ LANG = {
         "createnewagepatch.goggles.pylon.top_missing": "No pylon top above (stack sections + a top)",
         "createnewagepatch.goggles.pylon.base_linked": "Linked to a pylon base",
         "createnewagepatch.goggles.pylon.base_missing": "No pylon base below",
-        "createnewagepatch.goggles.pylon.lines": "HV lines: %s, nodes in network: %s",
-        "createnewagepatch.goggles.pylon.line_count": "HV lines: %s / %s",
+        "createnewagepatch.goggles.pylon.lines": "Power lines: %s, nodes in network: %s",
+        "createnewagepatch.goggles.pylon.line_count": "Power lines: %s / %s",
         "createnewagepatch.goggles.pylon.line_entry": "-> %s, %s, %s (%s blocks)",
         "createnewagepatch.goggles.pylon.stored": "Buffer: %s / %s FE",
         "createnewagepatch.goggles.pylon.io": "In: %s FE/t, out: %s FE/t",
@@ -608,9 +622,9 @@ LANG = {
         "block.createnewagepatch.pylon_section": "Секция опоры ЛЭП",
         "block.createnewagepatch.pylon_fork": "Секция-развилка опоры ЛЭП",
         "block.createnewagepatch.pylon_top": "Верхушка опоры ЛЭП",
-        "block.createnewagepatch.hv_connector": "Высоковольтный коннектор ЛЭП",
+        "block.createnewagepatch.hv_connector": "Коннектор ЛЭП",
         "item.createnewagepatch.hv_wire": "Провод ЛЭП",
-        "createnewagepatch.hv_wire.tooltip": "ПКМ по двум верхушкам опор или коннекторам ЛЭП (не дальше %s блоков)",
+        "createnewagepatch.hv_wire.tooltip": "ПКМ по двум верхушкам, развилкам или коннекторам ЛЭП (не дальше %s блоков)",
         "createnewagepatch.hv_wire.tooltip_selected": "Первая точка: %s, %s, %s",
         "createnewagepatch.hv_wire.first": "Выбрана первая точка ЛЭП (%s, %s, %s)",
         "createnewagepatch.hv_wire.first_missing": "Первая точка ЛЭП больше не существует",
@@ -625,7 +639,8 @@ LANG = {
         "createnewagepatch.hv_wire.no_lines": "Здесь нет подключённых линий ЛЭП",
         "createnewagepatch.goggles.pylon_base.header": "Основание опоры ЛЭП:",
         "createnewagepatch.goggles.pylon_top.header": "Верхушка опоры ЛЭП:",
-        "createnewagepatch.goggles.hv_connector.header": "Высоковольтный коннектор ЛЭП:",
+        "createnewagepatch.goggles.pylon_fork.header": "Секция-развилка опоры ЛЭП:",
+        "createnewagepatch.goggles.hv_connector.header": "Коннектор ЛЭП:",
         "createnewagepatch.goggles.hv_connector.nodes": "Узлов в сети: %s",
         "createnewagepatch.goggles.pylon.height": "Высота опоры: %s бл.",
         "createnewagepatch.goggles.pylon.top_linked": "Связано с верхушкой опоры",
@@ -642,7 +657,6 @@ LANG = {
         "subtitles.createnewagepatch.hv_hum": "Гул ЛЭП",
     },
 }
-
 
 def gen_lang():
     for code, entries in LANG.items():

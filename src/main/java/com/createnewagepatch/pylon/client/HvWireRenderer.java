@@ -2,10 +2,12 @@ package com.createnewagepatch.pylon.client;
 
 import com.createnewagepatch.CreateNewAgePatch;
 import com.createnewagepatch.pylon.IHvEndpoint;
+import com.createnewagepatch.pylon.PylonForkBlockEntity;
 import com.createnewagepatch.pylon.PylonTopBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -20,18 +22,40 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Shared catenary HV wire renderer used by both {@link PylonTopRenderer} and {@link HvConnectorRenderer}.
- * Every HV line renders TWO parallel sagging wires (forward + return). Also triggers the steady electrical hum
- * sound and renders a continuous glowing electric flow along energized wires - forward on wire 1, reverse on
- * wire 2 (completely off when no energy is flowing).
+ * Shared catenary power-line wire renderer used by {@link PylonTopRenderer}, {@link PylonForkRenderer},
+ * and {@link HvConnectorRenderer}.
+ * <ul>
+ *   <li>Pylon-to-pylon links (top/fork <-> top/fork) render TWO parallel sagging wires with opposite-direction continuous glow.</li>
+ *   <li>Any link involving a Power Line Connector renders ONE single sagging wire with continuous glow.</li>
+ * </ul>
+ * Also triggers the steady electrical hum sound while energized.
  */
 public final class HvWireRenderer {
     private static final ResourceLocation CABLE = ResourceLocation.fromNamespaceAndPath(CreateNewAgePatch.MODID, "textures/block/hv_cable.png");
     private static final float RADIUS = 0.045F;
-    /** Half-spacing of the two parallel wires at an HV connector tip / between connectors, in blocks. */
-    private static final double CONNECTOR_WIRE_OFFSET = 0.09;
 
     private HvWireRenderer() {}
+
+    private static boolean isPylonEndpoint(@Nullable IHvEndpoint ep) {
+        return ep instanceof PylonTopBlockEntity || ep instanceof PylonForkBlockEntity;
+    }
+
+    private static Vec3[] pylonInsulators(IHvEndpoint ep, BlockPos pos) {
+        if (ep instanceof PylonTopBlockEntity top) {
+            return PylonTopBlockEntity.insulatorPoints(pos, top.getFacing());
+        }
+        if (ep instanceof PylonForkBlockEntity fork) {
+            return PylonForkBlockEntity.insulatorPoints(pos, fork.getFacing());
+        }
+        Vec3 c = Vec3.atCenterOf(pos);
+        return new Vec3[] { c, c };
+    }
+
+    private static Direction pylonFacing(IHvEndpoint ep) {
+        if (ep instanceof PylonTopBlockEntity top) return top.getFacing();
+        if (ep instanceof PylonForkBlockEntity fork) return fork.getFacing();
+        return Direction.NORTH;
+    }
 
     public static void renderConnections(BlockEntity be, IHvEndpoint endpoint, float partialTick, PoseStack poseStack, MultiBufferSource buffers) {
         Level level = be.getLevel();
@@ -53,50 +77,34 @@ public final class HvWireRenderer {
             boolean energized = endpoint.isEnergized() || (other != null && other.isEnergized());
             long wireSeed = pos.asLong() * 31L ^ remote.asLong();
 
-            Vec3 s0, e0, s1, e1;
-            if (endpoint instanceof PylonTopBlockEntity topA && (other == null || other instanceof PylonTopBlockEntity)) {
-                // Dual parallel sagging wires between two pylon tops (one per insulator clamp)
-                Vec3[] a = PylonTopBlockEntity.insulatorPoints(pos, topA.getFacing());
-                Direction rf = other instanceof PylonTopBlockEntity topB ? topB.getFacing() : topA.getFacing();
-                Vec3[] b = PylonTopBlockEntity.insulatorPoints(remote, rf);
+            if (isPylonEndpoint(endpoint) && (other == null || isPylonEndpoint(other))) {
+                // Pylon-to-pylon (top/fork <-> top/fork): TWO parallel sagging wires (forward + return)
+                Vec3[] a = pylonInsulators(endpoint, pos);
+                Vec3[] b = other != null
+                        ? pylonInsulators(other, remote)
+                        : PylonTopBlockEntity.insulatorPoints(remote, pylonFacing(endpoint));
                 boolean straight = a[0].distanceToSqr(b[0]) + a[1].distanceToSqr(b[1]) <= a[0].distanceToSqr(b[1]) + a[1].distanceToSqr(b[0]);
-                s0 = a[0]; e0 = straight ? b[0] : b[1];
-                s1 = a[1]; e1 = straight ? b[1] : b[0];
-            } else if (endpoint instanceof PylonTopBlockEntity || other instanceof PylonTopBlockEntity) {
-                // Pylon top <-> HV connector: two wires from both pylon insulator clamps to two offset clamps on the connector tip
-                boolean usTop = endpoint instanceof PylonTopBlockEntity;
-                PylonTopBlockEntity top = usTop ? (PylonTopBlockEntity) endpoint : (PylonTopBlockEntity) other;
-                Vec3[] ins = PylonTopBlockEntity.insulatorPoints(usTop ? pos : remote, top.getFacing());
-                Vec3 tip = usTop
-                        ? (other != null ? other.getWireAnchor(ins[0].add(ins[1]).scale(0.5)) : Vec3.atCenterOf(remote))
-                        : endpoint.getWireAnchor(ins[0].add(ins[1]).scale(0.5));
-                Vec3 mid = ins[0].add(ins[1]).scale(0.5);
-                Vec3 perp = horizontalPerp(tip, mid).scale(CONNECTOR_WIRE_OFFSET);
-                Vec3 c0 = tip.add(perp);
-                Vec3 c1 = tip.subtract(perp);
-                boolean straight = c0.distanceToSqr(ins[0]) + c1.distanceToSqr(ins[1]) <= c0.distanceToSqr(ins[1]) + c1.distanceToSqr(ins[0]);
-                Vec3 i0 = straight ? ins[0] : ins[1];
-                Vec3 i1 = straight ? ins[1] : ins[0];
-                if (usTop) { s0 = i0; e0 = c0; s1 = i1; e1 = c1; }
-                else { s0 = c0; e0 = i0; s1 = c1; e1 = i1; }
+                Vec3 s0 = a[0], e0 = straight ? b[0] : b[1];
+                Vec3 s1 = a[1], e1 = straight ? b[1] : b[0];
+                renderWire(poseStack, vc, level, pos, s0, e0);
+                renderWire(poseStack, vc, level, pos, s1, e1);
+                if (energized) {
+                    if (sparkVc == null) sparkVc = buffers.getBuffer(RenderType.entityTranslucentEmissive(CABLE));
+                    boolean usIsA = pos.asLong() <= remote.asLong();
+                    renderWireFlow(poseStack, sparkVc, level, pos, s0, e0, wireSeed, partialTick, !usIsA);
+                    renderWireFlow(poseStack, sparkVc, level, pos, s1, e1, wireSeed ^ 0x9E3779B97F4A7C15L, partialTick, usIsA);
+                }
             } else {
-                // HV connector <-> HV connector: two parallel wires offset +/-0.09 blocks perpendicular to the span
+                // Any link involving an HV connector: ONE single sagging wire between the two attachment points
                 Vec3 approxTo = other != null ? other.getWireAnchor(Vec3.atCenterOf(pos)) : Vec3.atCenterOf(remote);
                 Vec3 from = endpoint.getWireAnchor(approxTo);
                 Vec3 to = other != null ? other.getWireAnchor(from) : approxTo;
-                Vec3 perp = horizontalPerp(from, to).scale(CONNECTOR_WIRE_OFFSET);
-                s0 = from.add(perp); e0 = to.add(perp);
-                s1 = from.subtract(perp); e1 = to.subtract(perp);
-            }
-            renderWire(poseStack, vc, level, pos, s0, e0);
-            renderWire(poseStack, vc, level, pos, s1, e1);
-            if (energized) {
-                if (sparkVc == null) sparkVc = buffers.getBuffer(RenderType.entityTranslucentEmissive(CABLE));
-                // Drawn from the endpoint with the smaller position, so "us -> remote" is the canonical A -> B direction.
-                // Wire 1 (forward): flow A -> B.  Wire 2 (return): flow B -> A.
-                boolean usIsA = pos.asLong() <= remote.asLong();
-                renderWireFlow(poseStack, sparkVc, level, pos, s0, e0, wireSeed, partialTick, !usIsA);
-                renderWireFlow(poseStack, sparkVc, level, pos, s1, e1, wireSeed ^ 0x9E3779B97F4A7C15L, partialTick, usIsA);
+                renderWire(poseStack, vc, level, pos, from, to);
+                if (energized) {
+                    if (sparkVc == null) sparkVc = buffers.getBuffer(RenderType.entityTranslucentEmissive(CABLE));
+                    boolean usIsA = pos.asLong() <= remote.asLong();
+                    renderWireFlow(poseStack, sparkVc, level, pos, from, to, wireSeed, partialTick, !usIsA);
+                }
             }
         }
     }
@@ -159,13 +167,6 @@ public final class HvWireRenderer {
                 vertex(vc, pose, p3, ox, oy, oz, r, g, b, 255, u1, v0, lights[i + 1], n);
             }
         }
-    }
-
-    private static Vec3 horizontalPerp(Vec3 from, Vec3 to) {
-        Vec3 d = to.subtract(from);
-        Vec3 p = new Vec3(-d.z, 0, d.x);
-        if (p.lengthSqr() < 1.0E-6) p = new Vec3(1, 0, 0);
-        return p.normalize();
     }
 
     /**
@@ -265,10 +266,6 @@ public final class HvWireRenderer {
         z = (z ^ (z >>> 30)) * 0xBF58476D1CE4E5B9L;
         z = (z ^ (z >>> 27)) * 0x94D049BB133111EBL;
         return z ^ (z >>> 31);
-    }
-
-    private static double signed(long bits) {
-        return ((bits & 0xFFFFL) / 32767.5) - 1.0;
     }
 
     private static void drawGlowSegment(VertexConsumer vc, PoseStack.Pose pose, double ox, double oy, double oz,
