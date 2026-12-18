@@ -26,14 +26,14 @@
 - Rotation speed scales too: 32 RPM at 100 T up to 256 RPM at 6000 T (full tier), 16 ... 128 RPM (low tier). The engine changes speed immediately when the slider is applied.
 - The setting is saved per engine in NBT and shown in Engineer's Goggles.
 
-**High-Voltage Power Lines (v1.1.0+):**
+**Power Lines (v1.1.0+):**
 - Modular pylons: **Power Pylon Base** (FE in/out on all sides, 100 000 FE buffer, 50 000 FE/t) + stackable **Power Pylon Sections** (taller tower) + **Power Pylon Top** with steel crossarms and porcelain insulators.
-- Dedicated **High-Voltage Power Wire**: right-click two pylon tops up to **35 blocks** apart; two sagging wires are rendered between the insulators. Shift+right-click a top (empty hand / Create Wrench / wire) to disconnect and refund.
+- Dedicated **Power Line Wire**: right-click two pylon tops up to **35 blocks** apart; two sagging wires are rendered between the insulators. Shift+right-click a top (empty hand / Create Wrench / wire) to disconnect and refund.
 - Energy entering any base flows across the whole network (up to 64 hops) and out of every base into adjacent FE receivers (Create: New Age connectors, FE cables, machines). Goggles show height, lines, buffer and throughput.
 - All parts are crafted in the Create **Mechanical Crafter**.
 
-**v1.2.1 - HV Power Line transfer fix + smooth Stirling ramp-down:**
-- Fixed: energy did not reach the next pylon. Previously a base only pushed FE into non-pylon receivers next to remote bases, never into their buffers, so Tower 2 stayed at 0 FE and anything pulling from it got nothing. Now FE really moves along base -> sections -> top -> HV wire -> next top -> sections -> next base (and between pylons touching each other): fuller bases equalize into emptier connected bases (up to 50 000 FE/t), so Tower 2 fills up, pushes into its neighbours and can be extracted from. No duplication, no ping-pong.
+**v1.2.1 - Power Line transfer fix + smooth Stirling ramp-down:**
+- Fixed: energy did not reach the next pylon. Previously a base only pushed FE into non-pylon receivers next to remote bases, never into their buffers, so Tower 2 stayed at 0 FE and anything pulling from it got nothing. Now FE really moves along base -> sections -> top -> power line wire -> next top -> sections -> next base (and between pylons touching each other): fuller bases equalize into emptier connected bases (up to 50 000 FE/t), so Tower 2 fills up, pushes into its neighbours and can be extracted from. No duplication, no ping-pong.
 - Stirling Engine: on heat deficit, RPM and available SU now ramp down smoothly and linearly (output factor moves at most 12.5% per second, SU = 25 x T x factor) instead of dropping abruptly (e.g. 75000 SU -> ~150 SU), and ramp back up smoothly when heat returns. At full heat the output is unchanged (SU = 25 x T, full RPM).
 
 **High-Speed Heat Pipes (v1.2.0+):**
