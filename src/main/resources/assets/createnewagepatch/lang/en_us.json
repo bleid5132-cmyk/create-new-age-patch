@@ -62,5 +62,10 @@
   "createnewagepatch.goggles.underground_cable.chunks": "Loaded chunks in dimension: %s",
   "createnewagepatch.goggles.underground_cable.status_active": "Active: transmitting power underground",
   "createnewagepatch.goggles.underground_cable.status_idle": "Idle: waiting for power flow",
-  "createnewagepatch.goggles.pylon_transformer.cna_wires": "Create: New Age wires attached: %s"
+  "createnewagepatch.goggles.pylon_transformer.cna_wires": "Create: New Age wires attached: %s",
+  "createnewagepatch.casing.andesite": "Andesite Casing",
+  "createnewagepatch.casing.brass": "Brass Casing",
+  "createnewagepatch.casing.copper": "Copper Casing",
+  "createnewagepatch.goggles.casing.installed": "Casing: %s",
+  "createnewagepatch.goggles.casing.remove_hint": "Right-click with empty hand or Wrench to remove"
 }

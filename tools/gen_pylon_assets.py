@@ -768,6 +768,7 @@ def gen_data():
         MOD + ":hv_connector",
         MOD + ":pylon_transformer",
         MOD + ":fast_heat_pipe",
+        MOD + ":underground_cable",
     ]
     wjson(os.path.join(RES, "data", "minecraft", "tags", "block", "mineable", "pickaxe.json"), {"replace": False, "values": blocks})
     wjson(os.path.join(RES, "data", "minecraft", "tags", "block", "needs_stone_tool.json"), {"replace": False, "values": blocks})
@@ -818,6 +819,11 @@ LANG = {
         "createnewagepatch.goggles.pylon.io": "In: %s FE/t, out: %s FE/t",
         "createnewagepatch.goggles.pylon.network": "Network throughput: %s FE/t",
         "subtitles.createnewagepatch.hv_hum": "Power line hums",
+        "createnewagepatch.casing.andesite": "Andesite Casing",
+        "createnewagepatch.casing.brass": "Brass Casing",
+        "createnewagepatch.casing.copper": "Copper Casing",
+        "createnewagepatch.goggles.casing.installed": "Casing: %s",
+        "createnewagepatch.goggles.casing.remove_hint": "Right-click with empty hand or Wrench to remove",
     },
     "ru_ru": {
         "itemGroup.createnewagepatch": "Create: New Age Patch",
