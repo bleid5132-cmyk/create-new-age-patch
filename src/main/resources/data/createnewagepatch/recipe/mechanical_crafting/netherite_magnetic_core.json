@@ -1,0 +1,26 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
+  "category": "misc",
+  "key": {
+    "D": {
+      "item": "minecraft:ancient_debris"
+    },
+    "R": {
+      "item": "minecraft:redstone_block"
+    },
+    "C": {
+      "item": "createnewagepatch:charged_netherite_ingot"
+    }
+  },
+  "pattern": [
+    "DRD",
+    "RCR",
+    "DRD"
+  ],
+  "result": {
+    "count": 1,
+    "id": "createnewagepatch:netherite_magnetic_core"
+  },
+  "show_notification": false
+}

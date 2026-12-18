@@ -3,15 +3,31 @@
   "accept_mirrored": true,
   "category": "misc",
   "key": {
-    "Q": {
-      "item": "minecraft:quartz"
+    "O": {
+      "item": "minecraft:obsidian"
     },
-    "B": {
-      "item": "createnewagepatch:neodymium_magnet_blank"
+    "D": {
+      "item": "minecraft:ancient_debris"
+    },
+    "N": {
+      "item": "minecraft:netherite_block"
+    },
+    "Q": {
+      "item": "minecraft:quartz_block"
+    },
+    "C": {
+      "item": "createnewagepatch:charged_netherite_ingot"
+    },
+    "S": {
+      "item": "createnewagepatch:stabilized_neodymium_assembly"
     }
   },
   "pattern": [
-    "QBQ"
+    "ODNDO",
+    "DQCQD",
+    "NCSCN",
+    "DQCQD",
+    "ODNDO"
   ],
   "result": {
     "count": 1,

@@ -1,3 +1,16 @@
+**v1.2.17 — Neodymium Magnet: 5-stage Mechanical Crafter endgame chain (strength 72):**
+- The previous two-stage Mechanical Crafting recipes are replaced by a **5-stage `create:mechanical_crafting` chain**; each stage yields its own intermediate item. No Nether Star is required.
+  1. **Netherite Magnetic Core** (`createnewagepatch:netherite_magnetic_core`), 3x3: 1 Charged Netherite Ingot (centre) + 4 Ancient Debris (corners) + 4 Blocks of Redstone (edges).
+  2. **Obsidian Flux Frame** (`createnewagepatch:obsidian_flux_frame`), 3x3: 1 Netherite Magnetic Core (centre) + 4 Obsidian (edges) + 4 Crying Obsidian (corners).
+  3. **Neodymium Magnet Blank** (`createnewagepatch:neodymium_magnet_blank`), 3x3: 1 Obsidian Flux Frame (centre) + 2 Charged Netherite Ingots (sides) + 2 Netherite Magnets (`create_new_age:netherite_magnet`, top/bottom) + 4 Overcharged Diamonds (`create_new_age:overcharged_diamond`, corners).
+  4. **Stabilized Neodymium Assembly** (`createnewagepatch:stabilized_neodymium_assembly`), 3x3: 1 Neodymium Magnet Blank (centre) + 2 Blocks of Netherite (sides) + 2 Blocks of Redstone (top/bottom) + 4 Fluxuated Magnetite (`create_new_age:fluxuated_magnetite`, corners).
+  5. **Neodymium Magnet** (`createnewagepatch:neodymium_magnet`), 5x5: 1 Stabilized Neodymium Assembly (centre) + 4 Charged Netherite Ingots + 4 Blocks of Netherite + 8 Ancient Debris + 4 Obsidian (corners) + 4 Blocks of Quartz. The final assembly still takes **60 seconds (1200 ticks)** of running time in the Mechanical Crafter.
+- **Neodymium Magnet strength stays 72** (3x Netherite Magnet = 24). Charged Netherite Ingot (Energiser, 80000 FE) is used in stages 1, 3 and 5.
+- The 3 new intermediates are registered, shown in the `createnewagepatch` creative tab, and have item models, EN/RU names and new 16x16 Create-style textures.
+- Everything else is unchanged: detailed Create-style wall cable textures, the original power line wire texture and model, consumer-directed wire animation, the 4-second Engineering Goggles highlight of hidden cables, Shift+RMB hiding of Create: New Age wires, and the universal block-mask camouflage on wall cables.
+
+**v1.2.17:** крафт **Неодимового магнита** (сила **72**) стал 5-этапной цепочкой на механическом сборщике со своим полуфабрикатом на каждом этапе: незеритовое магнитное ядро → обсидиановый каркас потока → заготовка неодимового магнита → стабилизированный неодимовый узел → неодимовый магнит (5×5, финальная сборка 60 секунд). Используются заряженные незеритовые слитки, древние обломки, незеритовые блоки, обсидиан, плачущий обсидиан, редстоуновые и кварцевые блоки, незеритовые магниты, заряженные алмазы и флюксированный магнетит. Все прежние функции и исправления сохранены.
+
 **v1.2.16 — Charged Netherite Ingot & Neodymium Magnet strength 72 with two-stage craft:**
 - **Charged Netherite Ingot (`createnewagepatch:charged_netherite_ingot`):** new material charged in the Create: New Age Energiser (`create_new_age:energising`, 80000 FE) from a Netherite Ingot, with a glowing charged texture and enchantment glint.
 - **Neodymium Magnet strength 72:** magnetic force raised from 14 to **72** (3x Netherite Magnet = 24). Native Create: New Age coil integration and magnetic-force tooltip are unchanged.

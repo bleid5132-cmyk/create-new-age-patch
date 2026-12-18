@@ -81,5 +81,8 @@
   "item.createnewagepatch.neodymium_ingot": "Неодимовый слиток",
   "item.createnewagepatch.boron_dust": "Порошок бора",
   "item.createnewagepatch.charged_netherite_ingot": "Заряженный незеритовый слиток",
-  "item.createnewagepatch.neodymium_magnet_blank": "Заготовка неодимового магнита"
+  "item.createnewagepatch.neodymium_magnet_blank": "Заготовка неодимового магнита",
+  "item.createnewagepatch.netherite_magnetic_core": "Незеритовое магнитное ядро",
+  "item.createnewagepatch.obsidian_flux_frame": "Обсидиановый каркас потока",
+  "item.createnewagepatch.stabilized_neodymium_assembly": "Стабилизированный неодимовый узел"
 }

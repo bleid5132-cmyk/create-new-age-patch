@@ -1,0 +1,26 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
+  "category": "misc",
+  "key": {
+    "Y": {
+      "item": "minecraft:crying_obsidian"
+    },
+    "O": {
+      "item": "minecraft:obsidian"
+    },
+    "M": {
+      "item": "createnewagepatch:netherite_magnetic_core"
+    }
+  },
+  "pattern": [
+    "YOY",
+    "OMO",
+    "YOY"
+  ],
+  "result": {
+    "count": 1,
+    "id": "createnewagepatch:obsidian_flux_frame"
+  },
+  "show_notification": false
+}

@@ -81,5 +81,8 @@
   "item.createnewagepatch.neodymium_ingot": "Neodymium Ingot",
   "item.createnewagepatch.boron_dust": "Boron Dust",
   "item.createnewagepatch.charged_netherite_ingot": "Charged Netherite Ingot",
-  "item.createnewagepatch.neodymium_magnet_blank": "Neodymium Magnet Blank"
+  "item.createnewagepatch.neodymium_magnet_blank": "Neodymium Magnet Blank",
+  "item.createnewagepatch.netherite_magnetic_core": "Netherite Magnetic Core",
+  "item.createnewagepatch.obsidian_flux_frame": "Obsidian Flux Frame",
+  "item.createnewagepatch.stabilized_neodymium_assembly": "Stabilized Neodymium Assembly"
 }

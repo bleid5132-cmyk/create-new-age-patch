@@ -111,6 +111,9 @@ public final class PylonRegistry {
     public static final DeferredItem<Item> CHARGED_NETHERITE_INGOT = ITEMS.register("charged_netherite_ingot", () -> new Item(
             new Item.Properties().stacksTo(64).component(net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true)));
     public static final DeferredItem<Item> NEODYMIUM_MAGNET_BLANK = ITEMS.register("neodymium_magnet_blank", () -> new Item(new Item.Properties().stacksTo(64)));
+    public static final DeferredItem<Item> NETHERITE_MAGNETIC_CORE = ITEMS.register("netherite_magnetic_core", () -> new Item(new Item.Properties().stacksTo(64)));
+    public static final DeferredItem<Item> OBSIDIAN_FLUX_FRAME = ITEMS.register("obsidian_flux_frame", () -> new Item(new Item.Properties().stacksTo(64)));
+    public static final DeferredItem<Item> STABILIZED_NEODYMIUM_ASSEMBLY = ITEMS.register("stabilized_neodymium_assembly", () -> new Item(new Item.Properties().stacksTo(64)));
 
     @SuppressWarnings("DataFlowIssue")
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PylonBaseBlockEntity>> PYLON_BASE_BE =
@@ -161,7 +164,10 @@ public final class PylonRegistry {
                 output.accept(NEODYMIUM_INGOT.get());
                 output.accept(BORON_DUST.get());
                 output.accept(CHARGED_NETHERITE_INGOT.get());
+                output.accept(NETHERITE_MAGNETIC_CORE.get());
+                output.accept(OBSIDIAN_FLUX_FRAME.get());
                 output.accept(NEODYMIUM_MAGNET_BLANK.get());
+                output.accept(STABILIZED_NEODYMIUM_ASSEMBLY.get());
             })
             .build());
 
