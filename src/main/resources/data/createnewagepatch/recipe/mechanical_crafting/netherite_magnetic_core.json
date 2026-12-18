@@ -3,24 +3,15 @@
   "accept_mirrored": true,
   "category": "misc",
   "key": {
-    "D": {
-      "item": "minecraft:ancient_debris"
-    },
-    "R": {
-      "item": "minecraft:redstone_block"
-    },
-    "C": {
-      "item": "createnewagepatch:charged_netherite_ingot"
-    }
+    "R": { "item": "minecraft:redstone" },
+    "N": { "tag": "c:ingots/neodymium" },
+    "C": { "item": "createnewagepatch:charged_netherite_ingot" }
   },
   "pattern": [
-    "DRD",
-    "RCR",
-    "DRD"
+    "RNR",
+    "NCN",
+    "RNR"
   ],
-  "result": {
-    "count": 1,
-    "id": "createnewagepatch:netherite_magnetic_core"
-  },
+  "result": { "count": 1, "id": "createnewagepatch:netherite_magnetic_core" },
   "show_notification": false
 }

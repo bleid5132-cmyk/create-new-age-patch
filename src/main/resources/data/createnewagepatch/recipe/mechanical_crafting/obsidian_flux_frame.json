@@ -3,24 +3,15 @@
   "accept_mirrored": true,
   "category": "misc",
   "key": {
-    "Y": {
-      "item": "minecraft:crying_obsidian"
-    },
-    "O": {
-      "item": "minecraft:obsidian"
-    },
-    "M": {
-      "item": "createnewagepatch:netherite_magnetic_core"
-    }
+    "O": { "item": "minecraft:obsidian" },
+    "Q": { "item": "minecraft:quartz" },
+    "B": { "tag": "c:dusts/boron" }
   },
   "pattern": [
-    "YOY",
-    "OMO",
-    "YOY"
+    "OQO",
+    "QBQ",
+    "OQO"
   ],
-  "result": {
-    "count": 1,
-    "id": "createnewagepatch:obsidian_flux_frame"
-  },
+  "result": { "count": 1, "id": "createnewagepatch:obsidian_flux_frame" },
   "show_notification": false
 }

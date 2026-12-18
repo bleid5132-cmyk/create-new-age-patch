@@ -7,5 +7,14 @@
         "stream": false
       }
     ]
+  },
+  "neodymium_tinnitus": {
+    "subtitle": "subtitles.createnewagepatch.neodymium_tinnitus",
+    "sounds": [
+      {
+        "name": "createnewagepatch:neodymium_tinnitus",
+        "stream": false
+      }
+    ]
   }
 }

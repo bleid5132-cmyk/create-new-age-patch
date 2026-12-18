@@ -3,35 +3,17 @@
   "accept_mirrored": true,
   "category": "misc",
   "key": {
-    "O": {
-      "item": "minecraft:obsidian"
-    },
-    "D": {
-      "item": "minecraft:ancient_debris"
-    },
-    "N": {
-      "item": "minecraft:netherite_block"
-    },
-    "Q": {
-      "item": "minecraft:quartz_block"
-    },
-    "C": {
-      "item": "createnewagepatch:charged_netherite_ingot"
-    },
-    "S": {
-      "item": "createnewagepatch:stabilized_neodymium_assembly"
-    }
+    "N": { "tag": "c:ingots/neodymium" },
+    "F": { "item": "createnewagepatch:obsidian_flux_frame" },
+    "M": { "item": "create_new_age:fluxuated_magnetite" },
+    "C": { "item": "createnewagepatch:netherite_magnetic_core" },
+    "B": { "tag": "c:dusts/boron" }
   },
   "pattern": [
-    "ODNDO",
-    "DQCQD",
-    "NCSCN",
-    "DQCQD",
-    "ODNDO"
+    "NFN",
+    "MCM",
+    "BFB"
   ],
-  "result": {
-    "count": 1,
-    "id": "createnewagepatch:neodymium_magnet"
-  },
+  "result": { "count": 2, "id": "createnewagepatch:neodymium_magnet" },
   "show_notification": false
 }

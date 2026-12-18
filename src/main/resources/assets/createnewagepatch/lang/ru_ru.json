@@ -84,5 +84,6 @@
   "item.createnewagepatch.neodymium_magnet_blank": "Заготовка неодимового магнита",
   "item.createnewagepatch.netherite_magnetic_core": "Незеритовое магнитное ядро",
   "item.createnewagepatch.obsidian_flux_frame": "Обсидиановый каркас потока",
-  "item.createnewagepatch.stabilized_neodymium_assembly": "Стабилизированный неодимовый узел"
+  "item.createnewagepatch.stabilized_neodymium_assembly": "Стабилизированный неодимовый узел",
+  "subtitles.createnewagepatch.neodymium_tinnitus": "Шум магнитного поля в ушах"
 }

@@ -44,6 +44,9 @@ public final class PylonRegistry {
     public static final DeferredHolder<SoundEvent, SoundEvent> HV_HUM = SOUNDS.register("hv_hum",
             () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(CreateNewAgePatch.MODID, "hv_hum")));
 
+    public static final DeferredHolder<SoundEvent, SoundEvent> NEODYMIUM_TINNITUS = SOUNDS.register("neodymium_tinnitus",
+            () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(CreateNewAgePatch.MODID, "neodymium_tinnitus")));
+
     private static BlockBehaviour.Properties metal() {
         return BlockBehaviour.Properties.of()
                 .mapColor(MapColor.METAL)
