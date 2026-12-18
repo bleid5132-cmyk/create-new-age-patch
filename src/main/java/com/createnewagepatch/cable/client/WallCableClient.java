@@ -26,6 +26,10 @@ import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 public final class WallCableClient {
     private WallCableClient() {}
 
+    static {
+        com.createnewagepatch.cable.CableClientHooks.hiddenCableHighlight = HiddenCableHighlightClient::onClientCableInteract;
+    }
+
     @SubscribeEvent
     public static void onModifyBakingResult(ModelEvent.ModifyBakingResult event) {
         Set<ResourceLocation> cableIds = new HashSet<>();

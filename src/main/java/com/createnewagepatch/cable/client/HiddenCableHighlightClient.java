@@ -83,6 +83,15 @@ public final class HiddenCableHighlightClient {
         triggerConnected(level, pos);
     }
 
+    /** Client-side entry point used by {@link WallCableBlock} interaction hooks (either hand, with or without an item). */
+    public static void onClientCableInteract(Level level, BlockPos pos, Player player) {
+        if (!level.isClientSide) return;
+        if (!GogglesItem.isWearingGoggles(player)) return;
+        BlockState state = level.getBlockState(pos);
+        if (!(state.getBlock() instanceof WallCableBlock) || !state.getValue(WallCableBlock.ENCASED)) return;
+        triggerConnected(level, pos);
+    }
+
     private static void triggerConnected(Level level, BlockPos origin) {
         Queue<BlockPos> queue = new ArrayDeque<>();
         Set<BlockPos> visited = new HashSet<>();
@@ -143,7 +152,11 @@ public final class HiddenCableHighlightClient {
 
     @SubscribeEvent
     public static void onRenderLevelStage(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_LEVEL) return;
+        // NOTE: do NOT use Stage.AFTER_LEVEL here. In NeoForge 1.21.1 GameRenderer.renderLevel fires AFTER_LEVEL with a
+        // NULL PoseStack (and after LevelRenderer popped the camera model-view matrix), so event.getPoseStack()
+        // threw a NullPointerException every frame and nothing was ever drawn. AFTER_PARTICLES provides the level
+        // PoseStack while the camera transform is still applied.
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) return;
         if (ACTIVE.isEmpty()) return;
 
         Minecraft mc = Minecraft.getInstance();
@@ -152,6 +165,13 @@ public final class HiddenCableHighlightClient {
 
         Vec3 cam = event.getCamera().getPosition();
         PoseStack poseStack = event.getPoseStack();
+        if (poseStack == null) {
+            // Defensive: rebuild the camera-relative transform from the stage's model-view matrix.
+            poseStack = new PoseStack();
+            poseStack.mulPose(event.getModelViewMatrix());
+        }
+        // Draw onto the main framebuffer (with Fabulous graphics the particles target may be bound here).
+        mc.getMainRenderTarget().bindWrite(false);
         poseStack.pushPose();
         poseStack.translate(-cam.x, -cam.y, -cam.z);
         Matrix4f matrix = poseStack.last().pose();

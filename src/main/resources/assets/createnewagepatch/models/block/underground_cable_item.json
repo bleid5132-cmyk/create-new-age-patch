@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "particle": "createnewagepatch:block/pylon_steel_dark",
-    "steel": "createnewagepatch:block/pylon_steel",
-    "steel_dark": "createnewagepatch:block/pylon_steel_dark",
-    "brass": "createnewagepatch:block/pylon_brass",
-    "copper": "createnewagepatch:block/pylon_copper"
+    "particle": "createnewagepatch:block/underground_cable_dark",
+    "steel": "createnewagepatch:block/underground_cable_steel",
+    "steel_dark": "createnewagepatch:block/underground_cable_dark",
+    "brass": "createnewagepatch:block/underground_cable_brass",
+    "copper": "createnewagepatch:block/underground_cable_copper"
   },
   "elements": [
     {

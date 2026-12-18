@@ -180,6 +180,7 @@ public class WallCableBlock extends Block implements EntityBlock, IWrenchable {
                                               Player player, InteractionHand hand, BlockHitResult hit) {
         if (state.getValue(ENCASED)) {
             if (GogglesItem.isWearingGoggles(player)) {
+                highlightIfClient(level, pos, player);
                 return ItemInteractionResult.sidedSuccess(level.isClientSide);
             }
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
@@ -209,9 +210,17 @@ public class WallCableBlock extends Block implements EntityBlock, IWrenchable {
         return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 
+    /** Backup client trigger for the 4 s goggles highlight (the RightClickBlock listener also triggers it; re-triggering only refreshes the timer). */
+    private static void highlightIfClient(Level level, BlockPos pos, Player player) {
+        if (level.isClientSide) {
+            CableClientHooks.hiddenCableHighlight.highlight(level, pos, player);
+        }
+    }
+
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (state.getValue(ENCASED) && GogglesItem.isWearingGoggles(player)) {
+            highlightIfClient(level, pos, player);
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
         return InteractionResult.PASS;
