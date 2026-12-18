@@ -79,5 +79,7 @@
   "tooltip.createnewagepatch.cna_wires_shown": "Провода показаны",
   "block.createnewagepatch.neodymium_magnet": "Неодимовый магнит",
   "item.createnewagepatch.neodymium_ingot": "Неодимовый слиток",
-  "item.createnewagepatch.boron_dust": "Порошок бора"
+  "item.createnewagepatch.boron_dust": "Порошок бора",
+  "item.createnewagepatch.charged_netherite_ingot": "Заряженный незеритовый слиток",
+  "item.createnewagepatch.neodymium_magnet_blank": "Заготовка неодимового магнита"
 }

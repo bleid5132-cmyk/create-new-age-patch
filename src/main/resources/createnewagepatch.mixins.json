@@ -6,7 +6,9 @@
   "mixins": [
     "StirlingEngineBlockEntityMixin",
     "EnergiserBlockMixin",
-    "AbstractElectricalConnectorMixin"
+    "AbstractElectricalConnectorMixin",
+    "MechanicalCrafterBlockEntityMixin",
+    "GroupedItemsAccessor"
   ],
   "client": [
     "ElectricalConnectorRendererMixin"

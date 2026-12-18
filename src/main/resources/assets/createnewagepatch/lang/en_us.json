@@ -79,5 +79,7 @@
   "tooltip.createnewagepatch.cna_wires_shown": "Wires shown",
   "block.createnewagepatch.neodymium_magnet": "Neodymium Magnet",
   "item.createnewagepatch.neodymium_ingot": "Neodymium Ingot",
-  "item.createnewagepatch.boron_dust": "Boron Dust"
+  "item.createnewagepatch.boron_dust": "Boron Dust",
+  "item.createnewagepatch.charged_netherite_ingot": "Charged Netherite Ingot",
+  "item.createnewagepatch.neodymium_magnet_blank": "Neodymium Magnet Blank"
 }

@@ -1,30 +1,20 @@
 {
   "type": "create:mechanical_crafting",
-  "accept_mirrored": false,
+  "accept_mirrored": true,
   "category": "misc",
   "key": {
-    "N": {
-      "tag": "c:ingots/neodymium"
-    },
-    "I": {
-      "tag": "c:ingots/iron"
+    "Q": {
+      "item": "minecraft:quartz"
     },
     "B": {
-      "tag": "c:dusts/boron"
-    },
-    "F": {
-      "item": "create_new_age:fluxuated_magnetite"
+      "item": "createnewagepatch:neodymium_magnet_blank"
     }
   },
   "pattern": [
-    " NBN ",
-    "NIIIN",
-    "BIFIB",
-    "NIIIN",
-    " NBN "
+    "QBQ"
   ],
   "result": {
-    "count": 2,
+    "count": 1,
     "id": "createnewagepatch:neodymium_magnet"
   },
   "show_notification": false

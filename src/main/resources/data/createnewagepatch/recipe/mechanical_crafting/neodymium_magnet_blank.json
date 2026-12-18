@@ -1,0 +1,21 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
+  "category": "misc",
+  "key": {
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "N": {
+      "item": "createnewagepatch:charged_netherite_ingot"
+    }
+  },
+  "pattern": [
+    "RNR"
+  ],
+  "result": {
+    "count": 1,
+    "id": "createnewagepatch:neodymium_magnet_blank"
+  },
+  "show_notification": false
+}
