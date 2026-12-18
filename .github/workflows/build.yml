@@ -68,6 +68,12 @@ jobs:
           name: "Create: New Age Stirling Patch v${{ steps.version.outputs.version }}"
           target_commitish: ${{ github.sha }}
           body: |
+            **v1.2.13 — Fix: power line wire electricity animation direction at the Power Line Transformer:**
+            - Fixed: the electricity glow on power line wires could run outward from the Power Line Transformer (away from the consumer) instead of toward it. Cause: the transformer block entity extends Create: New Age's SmartBlockEntity-based connector, whose update tag is serialized with `clientPacket=false`, so the computed `FlowDirs` (written only for client packets) never reached the client. Whenever the transformer itself drew a wire (its packed position smaller than the other endpoint's), the client fell back to direction +1, i.e. from the transformer outward. `FlowDirs` is now synced on every update path, so the pulse travels from the source toward the consumer on both parallel pylon wires and single connector/transformer wires.
+            - All other behaviour unchanged: live per-tick FE glow & hum, dual parallel pylon-to-pylon wires, single wires on connectors/transformers, multi-consumer branching, and all v1.2.12 wall cable / camouflage / goggles highlight / wire hiding features.
+
+            **v1.2.13:** исправлено направление анимации электричества на проводах ЛЭП у Трансформатора ЛЭП — свечение могло бежать от трансформатора наружу, потому что рассчитанные направления потока не синхронизировались на клиент. Теперь импульс всегда идёт от источника к потребителю на обоих параллельных проводах между опорами и на одиночных проводах коннекторов/трансформаторов. Остальное поведение не изменено.
+
             **v1.2.12 — Create: New Age Wall Cables, Universal Block Mask, Goggles Highlight & Wire Hiding:**
             - Added 4 wall-routable Create: New Age cable blocks (`copper_cable` 1024 FE/t, `iron_cable` 2048 FE/t, `golden_cable` 4096 FE/t, `diamond_cable` 8192 FE/t) in Create's black industrial shaft style with tier color accents and `create:mechanical_crafting` recipes.
             - Cables route through solid walls as full blocks and connect directly on all 6 sides to Create: New Age electrical connectors, Pylon Base, and Pylon Transformer.

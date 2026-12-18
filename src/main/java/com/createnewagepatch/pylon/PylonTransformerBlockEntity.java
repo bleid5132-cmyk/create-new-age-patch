@@ -542,6 +542,11 @@ public class PylonTransformerBlockEntity extends AbstractElectricalConnector imp
         long[] arr = new long[connections.size()];
         for (int i = 0; i < connections.size(); i++) arr[i] = connections.get(i).asLong();
         tag.putLongArray("Connections", arr);
+        // FlowDirs must reach the client on EVERY update path: SmartBlockEntity#getUpdateTag (used for chunk sync and
+        // ClientboundBlockEntityDataPacket) serializes via saveAdditional -> write(..., clientPacket=false).
+        // Without this the client kept an empty FlowDirs array and fell back to +1, so wires drawn by the transformer
+        // (when its packed position is smaller than the remote endpoint's) animated outward from the transformer.
+        tag.putByteArray("FlowDirs", connectionDirs);
         if (clientPacket) {
             CompoundTag s = new CompoundTag();
             s.putInt("In", avgInput);
@@ -560,6 +565,7 @@ public class PylonTransformerBlockEntity extends AbstractElectricalConnector imp
         energy = Math.max(0, Math.min(CAPACITY, tag.getInt("Energy")));
         connections.clear();
         for (long l : tag.getLongArray("Connections")) connections.add(BlockPos.of(l));
+        if (tag.contains("FlowDirs")) connectionDirs = tag.getByteArray("FlowDirs");
         if (tag.contains("Sync")) {
             CompoundTag s = tag.getCompound("Sync");
             avgInput = s.getInt("In");
