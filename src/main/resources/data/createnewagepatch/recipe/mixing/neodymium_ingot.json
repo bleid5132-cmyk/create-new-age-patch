@@ -1,0 +1,30 @@
+{
+  "type": "create:mixing",
+  "heat_requirement": "heated",
+  "ingredients": [
+    {
+      "item": "create_new_age:overcharged_iron"
+    },
+    {
+      "item": "create_new_age:overcharged_iron"
+    },
+    {
+      "item": "create_new_age:overcharged_diamond"
+    },
+    {
+      "item": "minecraft:amethyst_shard"
+    },
+    {
+      "item": "minecraft:amethyst_shard"
+    },
+    {
+      "item": "create:brass_ingot"
+    }
+  ],
+  "results": [
+    {
+      "id": "createnewagepatch:neodymium_ingot",
+      "count": 2
+    }
+  ]
+}

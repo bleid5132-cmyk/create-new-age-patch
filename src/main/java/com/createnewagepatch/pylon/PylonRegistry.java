@@ -6,6 +6,7 @@ import com.createnewagepatch.cable.WallCableBlock;
 import com.createnewagepatch.cable.WallCableBlockEntity;
 import com.createnewagepatch.cable.WallCableTier;
 import com.createnewagepatch.heat.FastHeatPipeBlockEntity;
+import com.createnewagepatch.magnet.NeodymiumMagnetBlock;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -76,6 +77,12 @@ public final class PylonRegistry {
     public static final DeferredBlock<WallCableBlock> GOLDEN_CABLE = BLOCKS.register("golden_cable", () -> new WallCableBlock(WallCableTier.GOLD, wallCableProps()));
     public static final DeferredBlock<WallCableBlock> DIAMOND_CABLE = BLOCKS.register("diamond_cable", () -> new WallCableBlock(WallCableTier.DIAMOND, wallCableProps()));
 
+    public static final DeferredBlock<NeodymiumMagnetBlock> NEODYMIUM_MAGNET = BLOCKS.register("neodymium_magnet", () -> new NeodymiumMagnetBlock(
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BLUE)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.NETHERITE_BLOCK)));
+
     public static final DeferredBlock<FastHeatPipeBlock> FAST_HEAT_PIPE = BLOCKS.register("fast_heat_pipe", () -> new FastHeatPipeBlock(
             BlockBehaviour.Properties.of()
                     .mapColor(MapColor.COLOR_ORANGE)
@@ -98,6 +105,9 @@ public final class PylonRegistry {
     public static final DeferredItem<BlockItem> GOLDEN_CABLE_ITEM = ITEMS.registerSimpleBlockItem(GOLDEN_CABLE);
     public static final DeferredItem<BlockItem> DIAMOND_CABLE_ITEM = ITEMS.registerSimpleBlockItem(DIAMOND_CABLE);
     public static final DeferredItem<HvWireItem> HV_WIRE = ITEMS.register("hv_wire", () -> new HvWireItem(new Item.Properties().stacksTo(64)));
+    public static final DeferredItem<BlockItem> NEODYMIUM_MAGNET_ITEM = ITEMS.registerSimpleBlockItem(NEODYMIUM_MAGNET);
+    public static final DeferredItem<Item> NEODYMIUM_INGOT = ITEMS.register("neodymium_ingot", () -> new Item(new Item.Properties().stacksTo(64)));
+    public static final DeferredItem<Item> BORON_DUST = ITEMS.register("boron_dust", () -> new Item(new Item.Properties().stacksTo(64)));
 
     @SuppressWarnings("DataFlowIssue")
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PylonBaseBlockEntity>> PYLON_BASE_BE =
@@ -144,6 +154,9 @@ public final class PylonRegistry {
                 output.accept(GOLDEN_CABLE_ITEM.get());
                 output.accept(DIAMOND_CABLE_ITEM.get());
                 output.accept(FAST_HEAT_PIPE_ITEM.get());
+                output.accept(NEODYMIUM_MAGNET_ITEM.get());
+                output.accept(NEODYMIUM_INGOT.get());
+                output.accept(BORON_DUST.get());
             })
             .build());
 

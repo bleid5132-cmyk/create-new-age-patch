@@ -1,0 +1,31 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "key": {
+    "N": {
+      "tag": "c:ingots/neodymium"
+    },
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "B": {
+      "tag": "c:dusts/boron"
+    },
+    "F": {
+      "item": "create_new_age:fluxuated_magnetite"
+    }
+  },
+  "pattern": [
+    " NBN ",
+    "NIIIN",
+    "BIFIB",
+    "NIIIN",
+    " NBN "
+  ],
+  "result": {
+    "count": 2,
+    "id": "createnewagepatch:neodymium_magnet"
+  },
+  "show_notification": false
+}

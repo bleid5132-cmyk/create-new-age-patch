@@ -76,5 +76,8 @@
   "tooltip.createnewagepatch.wall_cable.desc": "Routes through solid walls. RMB with any solid block to disguise; break mask to reveal.",
   "tooltip.createnewagepatch.wall_cable.goggles": "Wear Engineering Goggles + RMB hidden cable to highlight path for 4s.",
   "tooltip.createnewagepatch.cna_wires_hidden": "Wires hidden (energy flow unchanged)",
-  "tooltip.createnewagepatch.cna_wires_shown": "Wires shown"
+  "tooltip.createnewagepatch.cna_wires_shown": "Wires shown",
+  "block.createnewagepatch.neodymium_magnet": "Neodymium Magnet",
+  "item.createnewagepatch.neodymium_ingot": "Neodymium Ingot",
+  "item.createnewagepatch.boron_dust": "Boron Dust"
 }

@@ -12,6 +12,7 @@
     "createnewagepatch:copper_cable",
     "createnewagepatch:iron_cable",
     "createnewagepatch:golden_cable",
-    "createnewagepatch:diamond_cable"
+    "createnewagepatch:diamond_cable",
+    "createnewagepatch:neodymium_magnet"
   ]
 }

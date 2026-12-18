@@ -76,5 +76,8 @@
   "tooltip.createnewagepatch.wall_cable.desc": "Прокладывается сквозь стены. ПКМ любым твёрдым блоком — маскировка; сломайте корпус, чтобы открыть кабель.",
   "tooltip.createnewagepatch.wall_cable.goggles": "В инженерных очках: ПКМ по скрытому кабелю подсветит трассу на 4 сек.",
   "tooltip.createnewagepatch.cna_wires_hidden": "Провода скрыты (энергия продолжает течь)",
-  "tooltip.createnewagepatch.cna_wires_shown": "Провода показаны"
+  "tooltip.createnewagepatch.cna_wires_shown": "Провода показаны",
+  "block.createnewagepatch.neodymium_magnet": "Неодимовый магнит",
+  "item.createnewagepatch.neodymium_ingot": "Неодимовый слиток",
+  "item.createnewagepatch.boron_dust": "Порошок бора"
 }
