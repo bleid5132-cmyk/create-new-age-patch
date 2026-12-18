@@ -1,3 +1,12 @@
+**v1.2.18 — Neodymium Magnet connected textures (visual only):**
+- **Connected textures for the Neodymium Magnet** (`createnewagepatch:neodymium_magnet`): when several Neodymium Magnets are placed next to each other, they visually merge into one monolith, like vanilla glass or fences. Each block checks its neighbours on every face and picks the matching tile from a new 128x128 connected-texture sheet (`neodymium_magnet_connected.png`, Create's omnidirectional connected-texture layout), using Create's native connected-texture model.
+- The riveted dark steel frame stays only on the outer perimeter of the group; the seams and inner frame lines between adjacent magnets disappear. Rows, columns, 2x2 and 3x3 walls, L-shapes, T-junctions, crosses, rings with inner corners, and vertical stacks all connect on all 6 faces.
+- The item in the inventory and in hand keeps the standalone framed Neodymium Magnet texture.
+- **Purely visual:** every Neodymium Magnet stays a separate block with magnetic strength **72**. Nothing is merged, absorbed or stacked, and the 5-stage Mechanical Crafter chain and the 60-second final assembly from v1.2.17 are unchanged.
+- Everything else from v1.2.12–v1.2.17 is unchanged: Charged Netherite Ingot, detailed Create-style wall cable textures, the original power line wire texture and model, consumer-directed wire animation, the 4-second Engineering Goggles highlight of hidden cables, Shift+RMB hiding of Create: New Age wires, and the universal block-mask camouflage on wall cables.
+
+**v1.2.18:** у **Неодимового магнита** появились connected textures — чисто визуальный эффект. Стоящие рядом неодимовые магниты визуально сливаются в один монолит, как стекло или заборы: рамка остаётся только по внешнему периметру группы, а стыки между соседними магнитами исчезают. Каждый магнит остаётся отдельным блоком с силой **72**, механика и 5-этапный крафт из v1.2.17 не изменены. Все прежние функции и исправления сохранены.
+
 **v1.2.17 — Neodymium Magnet: 5-stage Mechanical Crafter endgame chain (strength 72):**
 - The previous two-stage Mechanical Crafting recipes are replaced by a **5-stage `create:mechanical_crafting` chain**; each stage yields its own intermediate item. No Nether Star is required.
   1. **Netherite Magnetic Core** (`createnewagepatch:netherite_magnetic_core`), 3x3: 1 Charged Netherite Ingot (centre) + 4 Ancient Debris (corners) + 4 Blocks of Redstone (edges).
