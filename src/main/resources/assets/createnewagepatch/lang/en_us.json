@@ -67,5 +67,14 @@
   "createnewagepatch.casing.brass": "Brass Casing",
   "createnewagepatch.casing.copper": "Copper Casing",
   "createnewagepatch.goggles.casing.installed": "Casing: %s",
-  "createnewagepatch.goggles.casing.remove_hint": "Right-click with empty hand or Wrench to remove"
+  "createnewagepatch.goggles.casing.remove_hint": "Right-click with empty hand or Wrench to remove",
+  "block.createnewagepatch.copper_cable": "Copper Wall Cable",
+  "block.createnewagepatch.iron_cable": "Iron Wall Cable",
+  "block.createnewagepatch.golden_cable": "Golden Wall Cable",
+  "block.createnewagepatch.diamond_cable": "Diamond Wall Cable",
+  "tooltip.createnewagepatch.wall_cable.rate": "Transfer rate: %s FE/t",
+  "tooltip.createnewagepatch.wall_cable.desc": "Routes through solid walls. RMB with any solid block to disguise; break mask to reveal.",
+  "tooltip.createnewagepatch.wall_cable.goggles": "Wear Engineering Goggles + RMB hidden cable to highlight path for 4s.",
+  "tooltip.createnewagepatch.cna_wires_hidden": "Wires hidden (energy flow unchanged)",
+  "tooltip.createnewagepatch.cna_wires_shown": "Wires shown"
 }

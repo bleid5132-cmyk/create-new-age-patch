@@ -2,6 +2,9 @@ package com.createnewagepatch.pylon;
 
 import com.createnewagepatch.CreateNewAgePatch;
 import com.createnewagepatch.heat.FastHeatPipeBlock;
+import com.createnewagepatch.cable.WallCableBlock;
+import com.createnewagepatch.cable.WallCableBlockEntity;
+import com.createnewagepatch.cable.WallCableTier;
 import com.createnewagepatch.heat.FastHeatPipeBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -59,6 +62,20 @@ public final class PylonRegistry {
     public static final DeferredBlock<UndergroundCableBlock> UNDERGROUND_CABLE = BLOCKS.register("underground_cable", () -> new UndergroundCableBlock(
             metal().strength(3.5F, 8.0F).lightLevel(state -> (!state.getValue(UndergroundCableBlock.CASING).isEncased() && state.getValue(UndergroundCableBlock.ENERGIZED)) ? 6 : 0)));
 
+    private static BlockBehaviour.Properties wallCableProps() {
+        return BlockBehaviour.Properties.of()
+                .mapColor(MapColor.COLOR_BLACK)
+                .strength(2.5F, 6.0F)
+                .requiresCorrectToolForDrops()
+                .sound(SoundType.METAL)
+                .noOcclusion();
+    }
+
+    public static final DeferredBlock<WallCableBlock> COPPER_CABLE = BLOCKS.register("copper_cable", () -> new WallCableBlock(WallCableTier.COPPER, wallCableProps()));
+    public static final DeferredBlock<WallCableBlock> IRON_CABLE = BLOCKS.register("iron_cable", () -> new WallCableBlock(WallCableTier.IRON, wallCableProps()));
+    public static final DeferredBlock<WallCableBlock> GOLDEN_CABLE = BLOCKS.register("golden_cable", () -> new WallCableBlock(WallCableTier.GOLD, wallCableProps()));
+    public static final DeferredBlock<WallCableBlock> DIAMOND_CABLE = BLOCKS.register("diamond_cable", () -> new WallCableBlock(WallCableTier.DIAMOND, wallCableProps()));
+
     public static final DeferredBlock<FastHeatPipeBlock> FAST_HEAT_PIPE = BLOCKS.register("fast_heat_pipe", () -> new FastHeatPipeBlock(
             BlockBehaviour.Properties.of()
                     .mapColor(MapColor.COLOR_ORANGE)
@@ -76,6 +93,10 @@ public final class PylonRegistry {
     public static final DeferredItem<BlockItem> PYLON_TRANSFORMER_ITEM = ITEMS.registerSimpleBlockItem(PYLON_TRANSFORMER);
     public static final DeferredItem<BlockItem> UNDERGROUND_CABLE_ITEM = ITEMS.registerSimpleBlockItem(UNDERGROUND_CABLE);
     public static final DeferredItem<BlockItem> FAST_HEAT_PIPE_ITEM = ITEMS.registerSimpleBlockItem(FAST_HEAT_PIPE);
+    public static final DeferredItem<BlockItem> COPPER_CABLE_ITEM = ITEMS.registerSimpleBlockItem(COPPER_CABLE);
+    public static final DeferredItem<BlockItem> IRON_CABLE_ITEM = ITEMS.registerSimpleBlockItem(IRON_CABLE);
+    public static final DeferredItem<BlockItem> GOLDEN_CABLE_ITEM = ITEMS.registerSimpleBlockItem(GOLDEN_CABLE);
+    public static final DeferredItem<BlockItem> DIAMOND_CABLE_ITEM = ITEMS.registerSimpleBlockItem(DIAMOND_CABLE);
     public static final DeferredItem<HvWireItem> HV_WIRE = ITEMS.register("hv_wire", () -> new HvWireItem(new Item.Properties().stacksTo(64)));
 
     @SuppressWarnings("DataFlowIssue")
@@ -97,6 +118,12 @@ public final class PylonRegistry {
             BLOCK_ENTITIES.register("underground_cable", () -> BlockEntityType.Builder.of(UndergroundCableBlockEntity::new, UNDERGROUND_CABLE.get()).build(null));
 
     @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WallCableBlockEntity>> WALL_CABLE_BE =
+            BLOCK_ENTITIES.register("wall_cable", () -> BlockEntityType.Builder.of(
+                    WallCableBlockEntity::new,
+                    COPPER_CABLE.get(), IRON_CABLE.get(), GOLDEN_CABLE.get(), DIAMOND_CABLE.get()).build(null));
+
+    @SuppressWarnings("DataFlowIssue")
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FastHeatPipeBlockEntity>> FAST_HEAT_PIPE_BE =
             BLOCK_ENTITIES.register("fast_heat_pipe", () -> BlockEntityType.Builder.of(FastHeatPipeBlockEntity::new, FAST_HEAT_PIPE.get()).build(null));
 
@@ -112,6 +139,10 @@ public final class PylonRegistry {
                 output.accept(PYLON_TRANSFORMER_ITEM.get());
                 output.accept(UNDERGROUND_CABLE_ITEM.get());
                 output.accept(HV_WIRE.get());
+                output.accept(COPPER_CABLE_ITEM.get());
+                output.accept(IRON_CABLE_ITEM.get());
+                output.accept(GOLDEN_CABLE_ITEM.get());
+                output.accept(DIAMOND_CABLE_ITEM.get());
                 output.accept(FAST_HEAT_PIPE_ITEM.get());
             })
             .build());
@@ -132,5 +163,6 @@ public final class PylonRegistry {
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, PYLON_FORK_BE.get(), PylonForkBlockEntity::getEnergyHandler);
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, HV_CONNECTOR_BE.get(), HvConnectorBlockEntity::getEnergyHandler);
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, PYLON_TRANSFORMER_BE.get(), PylonTransformerBlockEntity::getEnergyHandler);
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, WALL_CABLE_BE.get(), WallCableBlockEntity::getEnergyHandler);
     }
 }

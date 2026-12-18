@@ -68,6 +68,13 @@ jobs:
           name: "Create: New Age Stirling Patch v${{ steps.version.outputs.version }}"
           target_commitish: ${{ github.sha }}
           body: |
+            **v1.2.12 — Create: New Age Wall Cables, Universal Block Mask, Goggles Highlight & Wire Hiding:**
+            - Added 4 wall-routable Create: New Age cable blocks (`copper_cable` 1024 FE/t, `iron_cable` 2048 FE/t, `golden_cable` 4096 FE/t, `diamond_cable` 8192 FE/t) in Create's black industrial shaft style with tier color accents and `create:mechanical_crafting` recipes.
+            - Cables route through solid walls as full blocks and connect directly on all 6 sides to Create: New Age electrical connectors, Pylon Base, and Pylon Transformer.
+            - Universal decorative camouflage: right-click an uncased cable with any solid non-container block to copy its model & textures (`encased=true/false`, invariant full-block hitbox, continuous FE flow). Breaking an encased cable drops the mask block and reveals the cable; breaking the uncased cable drops the cable.
+            - Temporary Goggles highlight: wearing Create's Engineering Goggles and right-clicking a hidden cable highlights the connected hidden cable path through walls for 4 seconds (80 ticks), then fades out.
+            - Shift+RMB on standard Create: New Age electrical connectors hides/shows connected standard New Age wires without affecting power-line wires or energy transfer.
+
             **Create: New Age Stirling Patch v${{ steps.version.outputs.version }}** for Minecraft 1.21.1 (NeoForge 21.1.219), Create 6.0.x, Create: New Age 1.2.0+.
 
             - Right-click a Create: New Age **Stirling Engine** with an **empty hand** to open a slider GUI.

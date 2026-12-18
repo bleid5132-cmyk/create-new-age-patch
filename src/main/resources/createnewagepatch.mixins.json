@@ -5,9 +5,12 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "StirlingEngineBlockEntityMixin",
-    "EnergiserBlockMixin"
+    "EnergiserBlockMixin",
+    "AbstractElectricalConnectorMixin"
   ],
-  "client": [],
+  "client": [
+    "ElectricalConnectorRendererMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }

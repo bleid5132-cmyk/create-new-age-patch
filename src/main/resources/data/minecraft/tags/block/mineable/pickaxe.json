@@ -8,6 +8,10 @@
     "createnewagepatch:hv_connector",
     "createnewagepatch:pylon_transformer",
     "createnewagepatch:fast_heat_pipe",
-    "createnewagepatch:underground_cable"
+    "createnewagepatch:underground_cable",
+    "createnewagepatch:copper_cable",
+    "createnewagepatch:iron_cable",
+    "createnewagepatch:golden_cable",
+    "createnewagepatch:diamond_cable"
   ]
 }

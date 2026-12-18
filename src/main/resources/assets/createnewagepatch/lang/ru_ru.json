@@ -67,5 +67,14 @@
   "createnewagepatch.casing.brass": "Латунный корпус",
   "createnewagepatch.casing.copper": "Медный корпус",
   "createnewagepatch.goggles.casing.installed": "Обшивка: %s",
-  "createnewagepatch.goggles.casing.remove_hint": "ПКМ пустой рукой или гаечным ключом — снять обшивку"
+  "createnewagepatch.goggles.casing.remove_hint": "ПКМ пустой рукой или гаечным ключом — снять обшивку",
+  "block.createnewagepatch.copper_cable": "Медный кабель",
+  "block.createnewagepatch.iron_cable": "Железный кабель",
+  "block.createnewagepatch.golden_cable": "Золотой кабель",
+  "block.createnewagepatch.diamond_cable": "Алмазный кабель",
+  "tooltip.createnewagepatch.wall_cable.rate": "Пропускная способность: %s FE/т",
+  "tooltip.createnewagepatch.wall_cable.desc": "Прокладывается сквозь стены. ПКМ любым твёрдым блоком — маскировка; сломайте корпус, чтобы открыть кабель.",
+  "tooltip.createnewagepatch.wall_cable.goggles": "В инженерных очках: ПКМ по скрытому кабелю подсветит трассу на 4 сек.",
+  "tooltip.createnewagepatch.cna_wires_hidden": "Провода скрыты (энергия продолжает течь)",
+  "tooltip.createnewagepatch.cna_wires_shown": "Провода показаны"
 }

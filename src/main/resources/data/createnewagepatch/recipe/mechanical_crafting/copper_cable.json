@@ -1,0 +1,29 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "create:andesite_alloy"
+    },
+    "I": {
+      "item": "create:iron_sheet"
+    },
+    "S": {
+      "item": "create:shaft"
+    },
+    "W": {
+      "item": "create_new_age:copper_wire"
+    }
+  },
+  "pattern": [
+    " I ",
+    "WSW",
+    " A "
+  ],
+  "result": {
+    "count": 8,
+    "id": "createnewagepatch:copper_cable"
+  },
+  "show_notification": false
+}

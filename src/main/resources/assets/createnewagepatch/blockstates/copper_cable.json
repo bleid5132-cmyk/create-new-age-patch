@@ -1,0 +1,79 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "encased": "false"
+      },
+      "apply": {
+        "model": "createnewagepatch:block/wall_cable_core_copper_cable"
+      }
+    },
+    {
+      "when": {
+        "encased": "false",
+        "north": "true"
+      },
+      "apply": {
+        "model": "createnewagepatch:block/wall_cable_arm_copper_cable"
+      }
+    },
+    {
+      "when": {
+        "encased": "false",
+        "south": "true"
+      },
+      "apply": {
+        "model": "createnewagepatch:block/wall_cable_arm_copper_cable",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "encased": "false",
+        "east": "true"
+      },
+      "apply": {
+        "model": "createnewagepatch:block/wall_cable_arm_copper_cable",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "encased": "false",
+        "west": "true"
+      },
+      "apply": {
+        "model": "createnewagepatch:block/wall_cable_arm_copper_cable",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "encased": "false",
+        "up": "true"
+      },
+      "apply": {
+        "model": "createnewagepatch:block/wall_cable_arm_copper_cable",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "encased": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "createnewagepatch:block/wall_cable_arm_copper_cable",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "encased": "true"
+      },
+      "apply": {
+        "model": "createnewagepatch:block/wall_cable_empty"
+      }
+    }
+  ]
+}
