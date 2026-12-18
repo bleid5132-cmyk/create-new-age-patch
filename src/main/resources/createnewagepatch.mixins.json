@@ -11,7 +11,9 @@
     "GroupedItemsAccessor"
   ],
   "client": [
-    "ElectricalConnectorRendererMixin"
+    "ElectricalConnectorRendererMixin",
+    "TitleScreenBackgroundMixin",
+    "LogoRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

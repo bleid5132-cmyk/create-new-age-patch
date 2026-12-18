@@ -2,6 +2,21 @@
 
 A small patch for **Create: New Age** on Minecraft **1.21.1** (NeoForge 21.1.219, Create 6.0.11, Create: New Age 1.2.0).
 
+## v1.2.20 — All of Create Main Menu Customization
+
+- Flat custom main menu background replaces the rotating panorama. Variants: 1 Forest Mill, 2 Canopy Workshop, 3 Timber Aqueduct (default). Drawn with an aspect-preserving center crop.
+- The mod draws its own golden blocky ALL OF CREATE / CUSTOM EDITION logo at the top center of the main menu, independent of Paxi resource pack logo textures.
+- Client config config/createnewagepatch-client.toml: mainMenuCustomBackgroundEnabled (default true), mainMenuBackgroundVariant (1..3, default 3), moveDeepCreateConfigButtonToBottomLeft (default true).
+- The Deep Create Config (Create Deep Seas) button is moved to the bottom-left corner of the main menu, next to the Create button if it is there.
+- Menu buttons (Singleplayer, Multiplayer, Mods, Realms, Rent a Server, Options, Quit Game) are not moved or restyled.
+
+### По-русски (v1.2.20)
+
+- Вращающаяся панорама главного меню заменена плоским фоном. Варианты: 1 — лесная мельница, 2 — лесная мастерская, 3 — мост и акведук (по умолчанию). Фон обрезается по центру с сохранением пропорций.
+- Сверху по центру мод сам рисует золотой блочный логотип ALL OF CREATE с надписью CUSTOM EDITION, независимо от текстур логотипа в ресурспаках Paxi.
+- Кнопка Deep Create Config перенесена в левый нижний угол главного меню, рядом с кнопкой Create, если она там есть.
+- Кнопки меню (Singleplayer, Multiplayer, Mods, Rent a Server, Options, Quit Game) не тронуты.
+
 ## What it does
 
 - **Right-click** a Create: New Age **Stirling Engine** (`create_new_age:stirling_engine`) with an **empty main hand** (not sneaking) to open a GUI with a slider.

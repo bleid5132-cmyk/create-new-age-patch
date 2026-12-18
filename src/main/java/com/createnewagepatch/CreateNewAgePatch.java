@@ -3,7 +3,10 @@ package com.createnewagepatch;
 import com.createnewagepatch.network.SetStirlingHeatPayload;
 import com.createnewagepatch.pylon.PylonRegistry;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
+import com.createnewagepatch.menu.client.PatchClientConfig;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
@@ -12,7 +15,8 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 public class CreateNewAgePatch {
     public static final String MODID = "createnewagepatch";
 
-    public CreateNewAgePatch(IEventBus modBus) {
+    public CreateNewAgePatch(IEventBus modBus, ModContainer container) {
+        container.registerConfig(ModConfig.Type.CLIENT, PatchClientConfig.SPEC);
         modBus.addListener(this::registerPayloads);
         PylonRegistry.register(modBus);
     }

@@ -1,3 +1,18 @@
+**v1.2.20 — All of Create main menu: custom background, ALL OF CREATE logo, Deep Create Config button moved:**
+- **Custom flat main menu background** instead of the rotating panorama. Three backgrounds from the first preview batch are included:
+  1. **Forest Mill** — night water mill by the river.
+  2. **Canopy Workshop** — jungle workshop with gears.
+  3. **Timber Aqueduct** — bridge and wooden aqueduct **(default)**.
+  The image is drawn full-screen with an aspect-preserving center crop, so it never stretches on ultrawide or 4:3 screens.
+- **Golden blocky ALL OF CREATE + CUSTOM EDITION logo** is drawn by the mod itself at the top center of the main menu, above the buttons. It does not depend on resource pack (Paxi) logo textures.
+- **Client config** (config/createnewagepatch-client.toml):
+  - mainMenuCustomBackgroundEnabled (default true) — set to false to restore the vanilla panorama and logo.
+  - mainMenuBackgroundVariant (1..3, default 3).
+  - moveDeepCreateConfigButtonToBottomLeft (default true).
+- **Deep Create Config button** (Create Deep Seas goggles icon) on the main menu is moved to the **bottom-left corner**, right next to the Create button if that one sits in the bottom-left, without overlapping other widgets.
+- **Menu buttons are untouched:** Singleplayer, Multiplayer, Mods, Realms, Rent a Server, Options and Quit Game keep their positions, sizes and rendering.
+- Everything from v1.2.19 is unchanged.
+
 **v1.2.19 — Neodymium Magnet: 3-stage craft, seamless monolith textures, magnetic field effects:**
 - **Simplified 3-stage Mechanical Crafter chain** (no Ancient Debris, no Nether Star), using the **Neodymium Ingot** and **Boron Dust**:
   1. **Netherite Magnetic Core** (3x3): 1 Charged Netherite Ingot (centre) + 4 Neodymium Ingots (`#c:ingots/neodymium`, edges) + 4 Redstone (corners).
