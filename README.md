@@ -2,6 +2,22 @@
 
 A small patch for **Create: New Age** on Minecraft **1.21.1** (NeoForge 21.1.219, Create 6.0.11, Create: New Age 1.2.0).
 
+## v1.2.21 — All of Create Main Menu: pixel-art buttons and lowered logo
+
+- Standard text buttons on the main menu (Singleplayer, Multiplayer, Mods, Realms / Rent a Server, Options, Quit Game and other text buttons) get a custom pixel-art look matching the Timber Aqueduct background: dark night timber/iron body, riveted aged-brass frame, warm golden frame with glowing rivets and golden text on hover, muted slate for disabled buttons. Drawn as a crisp 9-slice, so full-width (200x20) and half-width (98x20) buttons keep sharp corners.
+- Button positions, sizes and click behaviour are unchanged. Small icon buttons (language, accessibility, Create, Deep Create Config, 30 px wide or less) keep their original look.
+- The ALL OF CREATE / CUSTOM EDITION logo is moved 12 GUI pixels lower (y = 26) into the night sky above the bridge, and is always kept above the Singleplayer button.
+- New client config options in config/createnewagepatch-client.toml: mainMenuCustomButtonsEnabled (default true), mainMenuLogoOffsetY (-30..60, default 12).
+- Everything from v1.2.20 is unchanged.
+
+### По-русски (v1.2.21)
+
+- Текстовые кнопки главного меню (Singleplayer, Multiplayer, Mods, Realms / Rent a Server, Options, Quit Game и другие) получили новый пиксель-арт дизайн в стиле фона «Мост и акведук»: тёмный корпус из ночного дерева и железа, клёпаная рамка из состаренной латуни, при наведении — золотая рамка со светящимися заклёпками и золотой текст, неактивные кнопки — приглушённый тёмный сланец. Кнопки рисуются чётко через 9-slice, поэтому и широкие (200x20), и половинные (98x20) кнопки сохраняют резкие углы.
+- Расположение, размеры и нажатие кнопок не изменены. Маленькие кнопки-иконки (язык, доступность, Create, Deep Create Config, шириной до 30 px) остаются как были.
+- Логотип ALL OF CREATE / CUSTOM EDITION опущен на 12 GUI-пикселей ниже (y = 26), в ночное небо над мостом, и всегда остаётся выше кнопки Singleplayer.
+- Новые настройки в config/createnewagepatch-client.toml: mainMenuCustomButtonsEnabled (по умолчанию true), mainMenuLogoOffsetY (-30..60, по умолчанию 12).
+- Всё из v1.2.20 сохранено.
+
 ## v1.2.20 — All of Create Main Menu Customization
 
 - Flat custom main menu background replaces the rotating panorama. Variants: 1 Forest Mill, 2 Canopy Workshop, 3 Timber Aqueduct (default). Drawn with an aspect-preserving center crop.

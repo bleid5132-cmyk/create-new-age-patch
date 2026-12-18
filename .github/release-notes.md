@@ -1,3 +1,13 @@
+**v1.2.21 — All of Create main menu: pixel-art buttons and lowered logo:**
+- **Custom pixel-art main menu buttons** in the style of the Timber Aqueduct (bridge and aqueduct) background: dark night timber/iron body, riveted aged-brass frame with a crisp pixel bevel. On hover the frame turns bright gold with glowing corner rivets and the text turns golden; disabled buttons are muted dark slate. Applies to Singleplayer, Multiplayer, Mods, Realms / Rent a Server, Options, Quit Game and other text buttons on the main menu.
+- Buttons are drawn as a nearest-neighbour **9-slice**, so both full-width (200x20) and half-width (98x20) buttons keep sharp, unstretched corner rivets. Text: warm parchment normally, bright gold on hover/focus, muted grey when disabled.
+- **Positions, sizes and click behaviour of all buttons are unchanged.** Small icon buttons (language, accessibility, Create, Deep Create Config; 30 px wide or less) keep their original icons.
+- **Logo lowered:** ALL OF CREATE / CUSTOM EDITION now sits 12 GUI pixels lower (y = 26), in the night sky above the bridge, and is always kept above the Singleplayer button.
+- **Client config** (config/createnewagepatch-client.toml): new mainMenuCustomButtonsEnabled (default true) and mainMenuLogoOffsetY (-30..60, default 12).
+- Everything from v1.2.20 is unchanged: the three custom backgrounds (default 3, Timber Aqueduct), the Deep Create Config button in the bottom-left corner, and all earlier features.
+
+**v1.2.21:** кнопки главного меню All of Create получили пиксель-арт дизайн в стиле фона «Мост и акведук» (тёмное дерево и железо, клёпаная латунная рамка, золотая подсветка при наведении), их расположение и размеры не изменены, маленькие кнопки-иконки не тронуты. Логотип ALL OF CREATE / CUSTOM EDITION опущен чуть ниже, в ночное небо над мостом.
+
 **v1.2.20 — All of Create main menu: custom background, ALL OF CREATE logo, Deep Create Config button moved:**
 - **Custom flat main menu background** instead of the rotating panorama. Three backgrounds from the first preview batch are included:
   1. **Forest Mill** — night water mill by the river.

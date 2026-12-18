@@ -56,8 +56,10 @@ public final class MainMenuRenderer {
     /** @return true if the custom logo was drawn. */
     public static boolean drawLogo(GuiGraphics g, int screenWidth) {
         int screenHeight = g.guiHeight();
-        int y = 14;
-        int maxBottom = screenHeight / 4 + 26;
+        // Base y = 14; default offset +12 puts the logo at y = 26 (lowered into the night sky above the bridge).
+        int y = Math.max(0, 14 + PatchClientConfig.logoOffsetY());
+        // Keep the logo bottom above the first menu button (Singleplayer starts at screenHeight / 4 + 32).
+        int maxBottom = screenHeight / 4 + 28;
         int logoW = Math.min(280, (int) (screenWidth * 0.58f));
         int logoH = Math.round(logoW * (float) LOGO_H / LOGO_W);
         if (y + logoH > maxBottom) {

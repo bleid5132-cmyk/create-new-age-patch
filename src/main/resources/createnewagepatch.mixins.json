@@ -13,7 +13,8 @@
   "client": [
     "ElectricalConnectorRendererMixin",
     "TitleScreenBackgroundMixin",
-    "LogoRendererMixin"
+    "LogoRendererMixin",
+    "AbstractButtonTitleMixin"
   ],
   "injectors": {
     "defaultRequire": 1
